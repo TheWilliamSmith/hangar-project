@@ -6,6 +6,15 @@ export default defineNuxtConfig({
     head: {
       title: 'Hangar',
       htmlAttrs: { lang: 'en' },
+      meta: [
+        { name: 'theme-color', content: '#efeff0' },
+        { name: 'application-name', content: 'Hangar' },
+      ],
+      link: [
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/icons/icon.svg' },
+        { rel: 'apple-touch-icon', href: '/icons/apple-touch-icon.png' },
+      ],
     },
   },
   runtimeConfig: {

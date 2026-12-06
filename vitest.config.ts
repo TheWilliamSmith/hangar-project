@@ -7,7 +7,7 @@ export default defineConfig({
       {
         test: {
           name: 'unit',
-          include: ['tests/server/**/*.test.ts', 'tests/shared/**/*.test.ts', 'tests/app/utils/**/*.test.ts'],
+          include: ['tests/server/**/*.test.ts', 'tests/shared/**/*.test.ts', 'tests/app/utils/**/*.test.ts', 'tests/public/**/*.test.ts'],
           environment: 'node',
           testTimeout: 20000,
           hookTimeout: 20000,
