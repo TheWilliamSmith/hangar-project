@@ -13,41 +13,34 @@ describe('ProjectCardView', () => {
   const group = node({ id: 'group', name: 'group', path: '/Users/dev/group' }, [api, web])
   const solo = node({ id: 'solo', name: 'solo', path: '/Users/dev/solo', pinned: true })
 
-  const mount = (projects = [group], collapsed = new Set<string>(), insights: ProjectInsights = {}) =>
+  const mount = (projects = [group, solo], collapsed = new Set<string>(), insights: ProjectInsights = {}) =>
     mountSuspended(ProjectCardView, { props: { projects, insights, collapsed, now } })
 
-  it('shows standalone projects first, then one section per group', async () => {
-    const wrapper = await mount([group, solo])
+  const sectionTitles = (wrapper: Awaited<ReturnType<typeof mount>>) =>
+    wrapper.findAll('[data-testid="card-section"] .section-title').map(title => title.text())
 
-    expect(wrapper.find('.standalone').findAll('[data-testid="project-card"] .name').map(card => card.text())).toEqual(['solo'])
-    expect(wrapper.findAll('[data-testid="project-group"] > .group-head .group-name').map(name => name.text())).toEqual(['group', 'web'])
-  })
-
-  it('nests sub-groups inside their group', async () => {
+  it('lists one flat section per group with its trail, standalone projects first', async () => {
     const wrapper = await mount()
 
-    const root = wrapper.find('[data-testid="project-group"]')
-    expect(root.find('.group-count').text()).toBe('3')
-    expect(root.find('.list').findAll('.name').map(name => name.text())).toEqual(['api'])
-
-    const sub = root.find('.group-body [data-testid="project-group"]')
-    expect(sub.find('.group-name').text()).toBe('web')
-    expect(sub.find('[data-testid="project-card"]').text()).toContain('vue')
+    expect(sectionTitles(wrapper)).toEqual(['Projects', 'group', 'group/web'])
+    expect(wrapper.findAll('[data-testid="card-section"]').map(section => section.findAll('.name').map(name => name.text())))
+      .toEqual([['solo'], ['api'], ['ui']])
+    expect(wrapper.findAll('.section-count').map(count => count.text())).toEqual(['1', '1', '1'])
   })
 
-  it('hides the group path when it repeats the group name', async () => {
-    const renamed = node({ id: 'group', name: 'group', path: '/Users/dev/group' }, [{ ...web, name: 'web' }])
-    const wrapper = await mount([renamed])
+  it('only makes group sections collapsible', async () => {
+    const wrapper = await mount()
 
-    expect(wrapper.find('.group-body [data-testid="project-group"] .group-path').exists()).toBe(false)
+    const toggles = wrapper.findAll('[data-testid="card-section"]').map(section => section.find('.group-toggle').exists())
+    expect(toggles).toEqual([false, true, true])
   })
 
-  it('hides the content of a collapsed group and emits the toggle', async () => {
+  it('hides the cards of a collapsed section and emits toggles from the chevron and the header', async () => {
     const wrapper = await mount([group], new Set(['web']))
 
     expect(wrapper.findAll('[data-testid="project-card"] .name').map(card => card.text())).toEqual(['api'])
     await wrapper.find('[aria-label="Expand web"]').trigger('click')
-    await wrapper.find('[aria-label="Collapse group"]').trigger('click')
+    await wrapper.findAll('.section-head')[0]?.trigger('click')
 
     expect(wrapper.emitted('toggle-group')).toEqual([['web'], ['group']])
   })
@@ -55,34 +48,26 @@ describe('ProjectCardView', () => {
   it('passes each project its insight', async () => {
     const wrapper = await mount([group, solo], new Set<string>(), {
       solo: { stacks: ['python'], branch: 'main' },
-      web: { stacks: ['docker'], branch: null },
       ui: { stacks: ['vite', 'typescript'], branch: 'dev' },
     })
 
-    const stack = (selector: string) => wrapper.find(`${selector} .tech-art`).attributes('data-stack')
-    expect(stack('.standalone [data-testid="project-card"]')).toBe('python')
-    expect(stack('.group-body [data-testid="project-group"] [data-testid="project-card"]')).toBe('vite')
-    expect(wrapper.find('.group-body [data-testid="project-group"] > .group-head [data-testid="stack-badge"]').text()).toBe('Docker')
-    expect(wrapper.find('.standalone .meta').text()).toBe('main · never opened')
+    const cards = wrapper.findAll('[data-testid="project-card"]')
+    expect(cards.map(card => card.find('.tech-art').attributes('data-stack'))).toEqual(['python', 'none', 'vite'])
+    expect(cards[0]?.find('.meta').text()).toBe('main · never opened')
   })
 
-  it('forwards actions from nested cards and group headers', async () => {
+  it('forwards card actions', async () => {
     const wrapper = await mount()
 
     await wrapper.find('[aria-label="Open api in VS Code"]').trigger('click')
-    await wrapper.find('[title="Open group in VS Code"]').trigger('click')
     await wrapper.find('[aria-label="Open ui in Warp"]').trigger('click')
-    await wrapper.find('[aria-label="Actions for ui"]').trigger('click')
+    await wrapper.find('[aria-label="Actions for solo"]').trigger('click')
     await wrapper.find('[data-key="edit"]').trigger('click')
-    await wrapper.find('[aria-label="Actions for web"]').trigger('click')
-    await wrapper.find('[data-key="toggle-pin"]').trigger('click')
 
     expect(wrapper.emitted('action')).toEqual([
       ['vscode', api],
-      ['vscode', group],
       ['warp-tab', ui],
-      ['edit', ui],
-      ['toggle-pin', web],
+      ['edit', solo],
     ])
   })
 })

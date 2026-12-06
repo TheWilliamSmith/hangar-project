@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isOpenTarget, isProjectAction, projectMenuItems } from '../../../app/utils/project-menu'
 import {
+  cardSections,
   computeProjectStats,
   descendantIds,
   displayPath,
@@ -164,5 +165,23 @@ describe('project utils', () => {
     expect(projectMeta(opened, 'main', now)).toBe('main · opened 30 min. ago')
     expect(projectMeta(opened, null, now)).toBe('opened 30 min. ago')
     expect(projectMeta(project(), 'dev', now)).toBe('dev · never opened')
+  })
+
+  it('splits the tree into flat card sections in tree order', () => {
+    const sections = cardSections(tree)
+
+    expect(sections.map(section => [section.group?.id ?? null, section.trail.join('/'), section.projects.map(item => item.id)])).toEqual([
+      [null, 'Projects', ['solo']],
+      ['group', 'group', ['api']],
+      ['web', 'group/web', ['ui']],
+    ])
+  })
+
+  it('skips groups that only contain sub-groups', () => {
+    const leaf = node({ id: 'leaf' })
+    const inner = node({ id: 'inner', name: 'inner' }, [leaf])
+    const outer = node({ id: 'outer', name: 'outer' }, [inner])
+
+    expect(cardSections([outer]).map(section => section.trail.join('/'))).toEqual(['outer/inner'])
   })
 })

@@ -32,6 +32,25 @@ export function isGroup(node: ProjectNode): boolean {
   return node.children.length > 0
 }
 
+export interface CardSection {
+  group: ProjectNode | null
+  trail: string[]
+  projects: ProjectNode[]
+}
+
+function groupSections(group: ProjectNode, parentTrail: string[]): CardSection[] {
+  const trail = [...parentTrail, group.name]
+  const projects = group.children.filter(child => !isGroup(child))
+  const own: CardSection[] = projects.length ? [{ group, trail, projects }] : []
+  return [...own, ...group.children.filter(isGroup).flatMap(child => groupSections(child, trail))]
+}
+
+export function cardSections(nodes: ProjectNode[]): CardSection[] {
+  const standalone = nodes.filter(node => !isGroup(node))
+  const own: CardSection[] = standalone.length ? [{ group: null, trail: ['Projects'], projects: standalone }] : []
+  return [...own, ...nodes.filter(isGroup).flatMap(group => groupSections(group, []))]
+}
+
 export function groupIds(nodes: ProjectNode[]): string[] {
   return flattenProjects(nodes).filter(isGroup).map(node => node.id)
 }
