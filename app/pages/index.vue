@@ -13,6 +13,7 @@ import SegmentedControl from '../components/SegmentedControl.vue'
 import StatCard from '../components/StatCard.vue'
 import TreeControls from '../components/TreeControls.vue'
 import { isOpenTarget, type ProjectAction } from '../utils/project-menu'
+import { stackLabels } from '../utils/stacks'
 import {
   computeProjectStats,
   descendantIds,
@@ -40,8 +41,11 @@ const viewOptions = [
   { value: 'cards' as const, label: 'Cards', icon: LayoutGrid },
 ]
 
+const { stacks, stacksOf } = useStacks()
 const query = ref('')
-const visibleProjects = computed(() => filterProjectTree(projects.value, query.value))
+const visibleProjects = computed(() =>
+  filterProjectTree(projects.value, query.value, project => stackLabels(stacksOf(project.id))),
+)
 
 const { open } = useLauncher()
 const { collapsed, toggle: toggleGroup, collapseAll, expandAll } = useCollapsedGroups()
@@ -189,7 +193,7 @@ function confirmDelete(): Promise<void> {
             />
             <label class="search">
               <Search :size="15" />
-              <input v-model="query" type="search" name="search" placeholder="Search name, path or tag" autocomplete="off">
+              <input v-model="query" type="search" name="search" placeholder="Search name, tag or stack" autocomplete="off">
             </label>
           </div>
         </header>
@@ -201,6 +205,7 @@ function confirmDelete(): Promise<void> {
           <ProjectTable
             v-else-if="view === 'table'"
             :projects="visibleProjects"
+            :stacks="stacks ?? {}"
             :collapsed="visibleCollapsed"
             :now="now"
             @action="onAction"
@@ -209,6 +214,7 @@ function confirmDelete(): Promise<void> {
           <ProjectCardView
             v-else
             :projects="visibleProjects"
+            :stacks="stacks ?? {}"
             :collapsed="visibleCollapsed"
             @action="onAction"
             @toggle-group="toggleGroup"

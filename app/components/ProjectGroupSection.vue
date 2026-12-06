@@ -2,14 +2,17 @@
 import { FolderTree, Pin } from 'lucide-vue-next'
 import { computed } from 'vue'
 import type { Project, ProjectNode } from '../../shared/types/project'
+import type { ProjectStacks } from '../../shared/types/stack'
 import type { ProjectAction } from '../utils/project-menu'
 import { descendantIds, isGroup, relativePath } from '../utils/projects'
 import GroupToggle from './GroupToggle.vue'
 import ProjectCard from './ProjectCard.vue'
 import ProjectQuickActions from './ProjectQuickActions.vue'
+import StackBadges from './StackBadges.vue'
 
 const props = defineProps<{
   group: ProjectNode
+  stacks: ProjectStacks
   parentPath: string | null
   collapsed: Set<string>
 }>()
@@ -44,6 +47,7 @@ function forward(action: ProjectAction, project: Project): void {
       <Pin v-if="group.pinned" :size="12" class="pin" aria-label="Pinned" />
       <span class="group-count mono">{{ total }}</span>
       <span v-if="path !== group.name" class="group-path mono" :title="group.path">{{ path }}</span>
+      <StackBadges :stacks="stacks[group.id] ?? []" />
       <ProjectQuickActions :project="group" class="group-menu" @action="forward" />
     </header>
 
@@ -53,6 +57,7 @@ function forward(action: ProjectAction, project: Project): void {
           v-for="child in leaves"
           :key="child.id"
           :project="child"
+          :stacks="stacks[child.id] ?? []"
           :parent-path="group.path"
           @action="forward"
         />
@@ -61,6 +66,7 @@ function forward(action: ProjectAction, project: Project): void {
         v-for="subgroup in subgroups"
         :key="subgroup.id"
         :group="subgroup"
+        :stacks="stacks"
         :parent-path="group.path"
         :collapsed="collapsed"
         @action="forward"

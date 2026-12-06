@@ -11,7 +11,7 @@ describe('ProjectTable', () => {
   const projects = [node({ id: 'group', name: 'group', path: '/Users/dev/group', pinned: true }, [web]), node({ id: 'solo', name: 'solo' })]
 
   it('renders every level of the tree with its depth', async () => {
-    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, collapsed: new Set<string>() } })
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, stacks: {}, collapsed: new Set<string>() } })
 
     const rows = wrapper.findAll('[data-testid="project-row"]')
     expect(rows.map(row => row.find('.name-text').text())).toEqual(['group', 'web', 'ui', 'solo'])
@@ -21,7 +21,7 @@ describe('ProjectTable', () => {
   })
 
   it('opens the row menu with open, pin, edit and delete', async () => {
-    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, collapsed: new Set<string>() } })
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, stacks: {}, collapsed: new Set<string>() } })
 
     await wrapper.find('[aria-label="Actions for solo"]').trigger('click')
 
@@ -36,7 +36,7 @@ describe('ProjectTable', () => {
   })
 
   it('hides the children of a collapsed group', async () => {
-    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, collapsed: new Set(['web']) } })
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, stacks: {}, collapsed: new Set(['web']) } })
 
     expect(wrapper.findAll('[data-testid="project-row"] .name-text').map(name => name.text())).toEqual(['group', 'web', 'solo'])
     expect(wrapper.find('[aria-label="Expand web"]').attributes('aria-expanded')).toBe('false')
@@ -44,7 +44,7 @@ describe('ProjectTable', () => {
   })
 
   it('emits the toggled group', async () => {
-    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, collapsed: new Set<string>() } })
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, stacks: {}, collapsed: new Set<string>() } })
 
     await wrapper.find('[aria-label="Collapse web"]').trigger('click')
 
@@ -52,7 +52,7 @@ describe('ProjectTable', () => {
   })
 
   it('opens in VS Code from the name or its button and in Warp from the terminal button', async () => {
-    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, collapsed: new Set<string>() } })
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, stacks: {}, collapsed: new Set<string>() } })
 
     await wrapper.find('[title="Open ui in VS Code"]').trigger('click')
     await wrapper.find('[aria-label="Open solo in VS Code"]').trigger('click')
@@ -67,21 +67,32 @@ describe('ProjectTable', () => {
 
   it('shows when each project was last opened', async () => {
     const opened = [node({ id: 'a', name: 'a', lastOpenedAt: '2026-12-06T11:00:00.000Z' }), node({ id: 'b', name: 'b' })]
-    const wrapper = await mountSuspended(ProjectTable, { props: { projects: opened, now, collapsed: new Set<string>() } })
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects: opened, now, stacks: {}, collapsed: new Set<string>() } })
 
     expect(wrapper.findAll('.updated').map(cell => cell.text())).toEqual(['1 hr. ago', 'never'])
   })
 
   it('offers to unpin a pinned project', async () => {
-    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, collapsed: new Set<string>() } })
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, stacks: {}, collapsed: new Set<string>() } })
 
     await wrapper.find('[aria-label="Actions for group"]').trigger('click')
 
     expect(wrapper.find('[data-key="toggle-pin"]').text()).toBe('Unpin')
   })
 
+  it('shows the detected stack of each project', async () => {
+    const wrapper = await mountSuspended(ProjectTable, {
+      props: { projects, now, stacks: { web: ['nuxt', 'node', 'docker'] }, collapsed: new Set<string>() },
+    })
+
+    const rows = wrapper.findAll('[data-testid="project-row"]')
+    expect(rows[1]?.findAll('[data-testid="stack-badge"]').map(badge => badge.text())).toEqual(['Nuxt', 'Node'])
+    expect(rows[1]?.find('.stack-more').text()).toBe('+1')
+    expect(rows[0]?.findAll('[data-testid="stack-badge"]')).toHaveLength(0)
+  })
+
   it.each(['vscode', 'warp-tab', 'warp-window', 'toggle-pin', 'edit', 'remove'])('emits the %s action from the menu', async (action) => {
-    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, collapsed: new Set<string>() } })
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, stacks: {}, collapsed: new Set<string>() } })
 
     await wrapper.find('[aria-label="Actions for ui"]').trigger('click')
     await wrapper.find(`[data-key="${action}"]`).trigger('click')

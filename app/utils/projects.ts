@@ -47,20 +47,23 @@ export function groupOptions(nodes: ProjectNode[], excludedId: string | null): G
     .map(item => ({ id: item.node.id, label: `${'\u00A0'.repeat(item.depth * 3)}${item.node.name}` }))
 }
 
-function matches(project: Project, query: string): boolean {
-  return [project.name, project.path, ...project.tags].some(value => value.toLowerCase().includes(query))
+type ExtraTerms = (project: Project) => string[]
+
+function matches(project: Project, query: string, extraTerms: ExtraTerms): boolean {
+  return [project.name, project.path, ...project.tags, ...extraTerms(project)]
+    .some(value => value.toLowerCase().includes(query))
 }
 
-export function filterProjectTree(nodes: ProjectNode[], query: string): ProjectNode[] {
+export function filterProjectTree(nodes: ProjectNode[], query: string, extraTerms: ExtraTerms = () => []): ProjectNode[] {
   const normalized = query.trim().toLowerCase()
   if (!normalized) {
     return nodes
   }
   return nodes.flatMap((node) => {
-    if (matches(node, normalized)) {
+    if (matches(node, normalized, extraTerms)) {
       return [node]
     }
-    const children = filterProjectTree(node.children, normalized)
+    const children = filterProjectTree(node.children, normalized, extraTerms)
     return children.length > 0 ? [{ ...node, children }] : []
   })
 }

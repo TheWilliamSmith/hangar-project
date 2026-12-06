@@ -2,14 +2,17 @@
 import { Folder, FolderTree, Pin } from 'lucide-vue-next'
 import { computed } from 'vue'
 import type { Project, ProjectNode } from '../../shared/types/project'
+import type { ProjectStacks } from '../../shared/types/stack'
 import type { ProjectAction } from '../utils/project-menu'
 import { descendantIds, formatRelativeTime } from '../utils/projects'
 import { flattenTree } from '../utils/tree'
 import GroupToggle from './GroupToggle.vue'
 import ProjectQuickActions from './ProjectQuickActions.vue'
+import StackBadges from './StackBadges.vue'
 
 const props = defineProps<{
   projects: ProjectNode[]
+  stacks: ProjectStacks
   collapsed: Set<string>
   now: Date
 }>()
@@ -28,6 +31,7 @@ const rows = computed(() => flattenTree(props.projects, node => !props.collapsed
       <tr>
         <th class="mono-label">Project</th>
         <th class="mono-label">Folder</th>
+        <th class="mono-label">Stack</th>
         <th class="mono-label">Tags</th>
         <th class="mono-label">Opened</th>
         <th><span class="sr-only">Actions</span></th>
@@ -68,6 +72,9 @@ const rows = computed(() => flattenTree(props.projects, node => !props.collapsed
         </td>
         <td class="path mono" :title="row.node.path">{{ row.node.path }}</td>
         <td>
+          <StackBadges :stacks="stacks[row.node.id] ?? []" :max="2" nowrap />
+        </td>
+        <td>
           <div class="tags">
             <span v-for="tag in row.node.tags" :key="tag" class="tag">{{ tag }}</span>
           </div>
@@ -97,18 +104,22 @@ th {
 }
 
 th:nth-child(1) {
-  width: 30%;
+  width: 26%;
 }
 
 th:nth-child(2) {
-  width: 34%;
+  width: 20%;
 }
 
-th:nth-child(4) {
-  width: 110px;
+th:nth-child(3) {
+  width: 200px;
 }
 
 th:nth-child(5) {
+  width: 100px;
+}
+
+th:nth-child(6) {
   width: 116px;
 }
 

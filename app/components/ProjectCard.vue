@@ -2,12 +2,15 @@
 import { Folder, Pin } from 'lucide-vue-next'
 import { computed } from 'vue'
 import type { Project } from '../../shared/types/project'
+import type { StackId } from '../../shared/types/stack'
 import type { ProjectAction } from '../utils/project-menu'
 import { relativePath } from '../utils/projects'
 import ProjectQuickActions from './ProjectQuickActions.vue'
+import StackBadges from './StackBadges.vue'
 
 const props = defineProps<{
   project: Project
+  stacks: StackId[]
   parentPath: string | null
 }>()
 
@@ -34,6 +37,7 @@ const emit = defineEmits<{
       <ProjectQuickActions :project="project" class="menu" @action="(action, target) => emit('action', action, target)" />
     </div>
     <p v-if="path !== project.name" class="path mono" :title="project.path">{{ path }}</p>
+    <StackBadges :stacks="stacks" :max="4" />
     <div v-if="project.tags.length" class="tags">
       <span v-for="tag in project.tags" :key="tag" class="tag">{{ tag }}</span>
     </div>

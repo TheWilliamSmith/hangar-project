@@ -85,6 +85,13 @@ describe('project utils', () => {
     expect(flattenProjects(filterProjectTree(tree, 'group')).map(item => item.id)).toEqual(['group', 'api', 'web', 'ui'])
   })
 
+  it('matches extra terms such as stack labels', () => {
+    const stacks: Record<string, string[]> = { api: ['Docker'] }
+    const result = filterProjectTree(tree, 'docker', project => stacks[project.id] ?? [])
+
+    expect(flattenProjects(result).map(item => item.id)).toEqual(['group', 'api'])
+  })
+
   it('matches the path', () => {
     expect(flattenProjects(filterProjectTree(tree, '/dev/solo')).map(item => item.id)).toEqual(['solo'])
   })

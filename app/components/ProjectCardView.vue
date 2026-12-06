@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Project, ProjectNode } from '../../shared/types/project'
+import type { ProjectStacks } from '../../shared/types/stack'
 import type { ProjectAction } from '../utils/project-menu'
 import { isGroup } from '../utils/projects'
 import ProjectCard from './ProjectCard.vue'
@@ -8,6 +9,7 @@ import ProjectGroupSection from './ProjectGroupSection.vue'
 
 const props = defineProps<{
   projects: ProjectNode[]
+  stacks: ProjectStacks
   collapsed: Set<string>
 }>()
 
@@ -33,6 +35,7 @@ function forward(action: ProjectAction, project: Project): void {
           v-for="project in standalone"
           :key="project.id"
           :project="project"
+          :stacks="stacks[project.id] ?? []"
           :parent-path="null"
           @action="forward"
         />
@@ -43,6 +46,7 @@ function forward(action: ProjectAction, project: Project): void {
       v-for="group in groups"
       :key="group.id"
       :group="group"
+      :stacks="stacks"
       :parent-path="null"
       :collapsed="collapsed"
       @action="forward"

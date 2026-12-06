@@ -13,14 +13,18 @@ export function useProjects() {
     return `/api/projects/${encodeURIComponent(id)}`
   }
 
+  async function refreshAll(): Promise<void> {
+    await Promise.all([refresh(), refreshNuxtData('stacks')])
+  }
+
   async function create(input: CreateProjectInput): Promise<void> {
     await $fetch('/api/projects', { method: 'POST', body: input })
-    await refresh()
+    await refreshAll()
   }
 
   async function update(id: string, input: UpdateProjectInput): Promise<void> {
     await $fetch(projectUrl(id), { method: 'PATCH', body: input })
-    await refresh()
+    await refreshAll()
   }
 
   async function remove(id: string): Promise<void> {

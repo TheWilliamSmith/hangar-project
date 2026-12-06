@@ -11,7 +11,7 @@ describe('ProjectCardView', () => {
   const solo = node({ id: 'solo', name: 'solo', path: '/Users/dev/solo', pinned: true })
 
   it('shows standalone projects first, then one section per group', async () => {
-    const wrapper = await mountSuspended(ProjectCardView, { props: { projects: [group, solo], collapsed: new Set<string>() } })
+    const wrapper = await mountSuspended(ProjectCardView, { props: { projects: [group, solo], stacks: {}, collapsed: new Set<string>() } })
 
     const standalone = wrapper.find('.standalone')
     expect(standalone.findAll('[data-testid="project-card"] .name').map(card => card.text())).toEqual(['solo'])
@@ -19,7 +19,7 @@ describe('ProjectCardView', () => {
   })
 
   it('nests sub-groups inside their group with paths relative to it', async () => {
-    const wrapper = await mountSuspended(ProjectCardView, { props: { projects: [group], collapsed: new Set<string>() } })
+    const wrapper = await mountSuspended(ProjectCardView, { props: { projects: [group], stacks: {}, collapsed: new Set<string>() } })
 
     const root = wrapper.find('[data-testid="project-group"]')
     expect(root.find('.group-count').text()).toBe('3')
@@ -32,20 +32,20 @@ describe('ProjectCardView', () => {
   })
 
   it('hides the path when it repeats the project name', async () => {
-    const wrapper = await mountSuspended(ProjectCardView, { props: { projects: [group], collapsed: new Set<string>() } })
+    const wrapper = await mountSuspended(ProjectCardView, { props: { projects: [group], stacks: {}, collapsed: new Set<string>() } })
 
     expect(wrapper.find('[data-testid="project-card"]').find('.path').exists()).toBe(false)
   })
 
   it('hides the group path when it repeats the group name', async () => {
     const renamed = node({ id: 'group', name: 'group', path: '/Users/dev/group' }, [{ ...web, name: 'web' }])
-    const wrapper = await mountSuspended(ProjectCardView, { props: { projects: [renamed], collapsed: new Set<string>() } })
+    const wrapper = await mountSuspended(ProjectCardView, { props: { projects: [renamed], stacks: {}, collapsed: new Set<string>() } })
 
     expect(wrapper.find('.group-body [data-testid="project-group"] .group-path').exists()).toBe(false)
   })
 
   it('hides the content of a collapsed group and emits the toggle', async () => {
-    const wrapper = await mountSuspended(ProjectCardView, { props: { projects: [group], collapsed: new Set(['web']) } })
+    const wrapper = await mountSuspended(ProjectCardView, { props: { projects: [group], stacks: {}, collapsed: new Set(['web']) } })
 
     expect(wrapper.findAll('[data-testid="project-card"] .name').map(card => card.text())).toEqual(['api'])
     await wrapper.find('[aria-label="Expand web"]').trigger('click')
@@ -55,7 +55,7 @@ describe('ProjectCardView', () => {
   })
 
   it('opens a project in VS Code from its name and in Warp from the terminal button', async () => {
-    const wrapper = await mountSuspended(ProjectCardView, { props: { projects: [group], collapsed: new Set<string>() } })
+    const wrapper = await mountSuspended(ProjectCardView, { props: { projects: [group], stacks: {}, collapsed: new Set<string>() } })
 
     await wrapper.find('[title="Open api in VS Code"]').trigger('click')
     await wrapper.find('[title="Open group in VS Code"]').trigger('click')
@@ -70,8 +70,19 @@ describe('ProjectCardView', () => {
     ])
   })
 
+  it('shows stack badges on cards and group headers', async () => {
+    const wrapper = await mountSuspended(ProjectCardView, {
+      props: { projects: [group, solo], stacks: { solo: ['python'], web: ['docker'], ui: ['vite', 'typescript'] }, collapsed: new Set<string>() },
+    })
+
+    const badges = (selector: string) => wrapper.find(selector).findAll('[data-testid="stack-badge"]').map(badge => badge.text())
+    expect(badges('.standalone [data-testid="project-card"]')).toEqual(['Python'])
+    expect(badges('.group-body [data-testid="project-group"] > .group-head')).toEqual(['Docker'])
+    expect(badges('.group-body [data-testid="project-group"] [data-testid="project-card"]')).toEqual(['Vite', 'TypeScript'])
+  })
+
   it('forwards actions from nested cards and group headers', async () => {
-    const wrapper = await mountSuspended(ProjectCardView, { props: { projects: [group], collapsed: new Set<string>() } })
+    const wrapper = await mountSuspended(ProjectCardView, { props: { projects: [group], stacks: {}, collapsed: new Set<string>() } })
 
     await wrapper.find('[aria-label="Actions for ui"]').trigger('click')
     await wrapper.find('[data-key="edit"]').trigger('click')
