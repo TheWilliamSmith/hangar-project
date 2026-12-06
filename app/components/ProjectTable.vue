@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { Folder, FolderTree, Pencil, Pin, Trash2 } from 'lucide-vue-next'
+import { Folder, FolderTree, Pencil, Pin, PinOff, Trash2 } from 'lucide-vue-next'
 import { computed } from 'vue'
 import type { Project, ProjectNode } from '../../shared/types/project'
+import type { ActionMenuItem } from '../types/action-menu'
 import { formatRelativeTime } from '../utils/projects'
+import ActionMenu from './ActionMenu.vue'
 
 interface Row {
   project: Project
@@ -16,8 +18,9 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  edit: [project: Project]
-  remove: [project: Project]
+  'toggle-pin': [project: Project]
+  'edit': [project: Project]
+  'remove': [project: Project]
 }>()
 
 const rows = computed<Row[]>(() =>
@@ -26,6 +29,28 @@ const rows = computed<Row[]>(() =>
     ...node.children.map(child => ({ project: child, nested: true, childCount: 0 })),
   ]),
 )
+
+function menuItems(project: Project): ActionMenuItem[] {
+  return [
+    project.pinned
+      ? { key: 'toggle-pin', label: 'Unpin', icon: PinOff }
+      : { key: 'toggle-pin', label: 'Pin', icon: Pin },
+    { key: 'edit', label: 'Edit', icon: Pencil },
+    { key: 'remove', label: 'Delete', icon: Trash2, danger: true },
+  ]
+}
+
+function onSelect(project: Project, key: string): void {
+  if (key === 'toggle-pin') {
+    emit('toggle-pin', project)
+  }
+  else if (key === 'edit') {
+    emit('edit', project)
+  }
+  else if (key === 'remove') {
+    emit('remove', project)
+  }
+}
 </script>
 
 <template>
@@ -61,12 +86,11 @@ const rows = computed<Row[]>(() =>
         <td class="updated mono">{{ formatRelativeTime(row.project.updatedAt, now) }}</td>
         <td>
           <div class="actions">
-            <button type="button" class="icon-btn" :aria-label="`Edit ${row.project.name}`" @click="emit('edit', row.project)">
-              <Pencil :size="15" />
-            </button>
-            <button type="button" class="icon-btn danger" :aria-label="`Delete ${row.project.name}`" @click="emit('remove', row.project)">
-              <Trash2 :size="15" />
-            </button>
+            <ActionMenu
+              :label="`Actions for ${row.project.name}`"
+              :items="menuItems(row.project)"
+              @select="key => onSelect(row.project, key)"
+            />
           </div>
         </td>
       </tr>
@@ -100,7 +124,7 @@ th:nth-child(4) {
 }
 
 th:nth-child(5) {
-  width: 84px;
+  width: 56px;
 }
 
 td {

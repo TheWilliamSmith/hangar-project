@@ -138,10 +138,6 @@ select {
   color: var(--color-text);
 }
 
-.icon-btn.danger:hover {
-  color: var(--color-danger);
-}
-
 .field {
   display: grid;
   gap: 6px;

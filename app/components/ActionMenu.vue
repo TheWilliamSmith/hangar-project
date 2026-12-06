@@ -1,0 +1,144 @@
+<script setup lang="ts">
+import { Menu } from 'lucide-vue-next'
+import { onBeforeUnmount, ref, watch } from 'vue'
+import type { ActionMenuItem } from '../types/action-menu'
+
+defineProps<{
+  label: string
+  items: ActionMenuItem[]
+}>()
+
+const emit = defineEmits<{
+  select: [key: string]
+}>()
+
+const open = ref(false)
+const root = ref<HTMLElement | null>(null)
+const trigger = ref<HTMLButtonElement | null>(null)
+
+function close(): void {
+  open.value = false
+}
+
+function onPointerDown(event: MouseEvent): void {
+  if (root.value && !root.value.contains(event.target as Node)) {
+    close()
+  }
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape') {
+    close()
+    trigger.value?.focus()
+  }
+}
+
+function select(key: string): void {
+  close()
+  emit('select', key)
+}
+
+watch(open, (value) => {
+  if (value) {
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeydown)
+  }
+  else {
+    document.removeEventListener('mousedown', onPointerDown)
+    document.removeEventListener('keydown', onKeydown)
+  }
+})
+
+onBeforeUnmount(close)
+</script>
+
+<template>
+  <div ref="root" class="menu">
+    <button
+      ref="trigger"
+      type="button"
+      class="icon-btn"
+      :class="{ active: open }"
+      :aria-label="label"
+      aria-haspopup="menu"
+      :aria-expanded="open"
+      @click="open = !open"
+    >
+      <Menu :size="16" />
+    </button>
+    <ul v-if="open" class="menu-list" role="menu">
+      <li v-for="item in items" :key="item.key" role="none">
+        <button
+          type="button"
+          role="menuitem"
+          class="menu-item"
+          :class="{ danger: item.danger }"
+          :data-key="item.key"
+          @click="select(item.key)"
+        >
+          <component :is="item.icon" :size="15" />
+          {{ item.label }}
+        </button>
+      </li>
+    </ul>
+  </div>
+</template>
+
+<style scoped>
+.menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.icon-btn.active {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  gap: 2px;
+  min-width: 168px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-dialog);
+  list-style: none;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--color-surface-hover);
+  outline: none;
+}
+
+.menu-item.danger {
+  color: var(--color-danger);
+}
+
+.menu-item.danger:hover,
+.menu-item.danger:focus-visible {
+  background: var(--color-danger-soft);
+}
+</style>

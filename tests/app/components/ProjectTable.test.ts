@@ -19,13 +19,32 @@ describe('ProjectTable', () => {
     expect(rows[1]?.text()).toContain('nuxt')
   })
 
-  it('emits edit and remove with the project', async () => {
+  it('opens the row menu with pin, edit and delete', async () => {
     const wrapper = await mountSuspended(ProjectTable, { props: { projects, now } })
 
-    await wrapper.find('[aria-label="Edit api"]').trigger('click')
-    await wrapper.find('[aria-label="Delete solo"]').trigger('click')
+    await wrapper.find('[aria-label="Actions for solo"]').trigger('click')
 
-    expect(wrapper.emitted('edit')?.[0]).toEqual([api])
-    expect(wrapper.emitted('remove')?.[0]?.[0]).toMatchObject({ id: 'solo' })
+    expect(wrapper.findAll('[role="menuitem"]').map(item => item.text())).toEqual(['Pin', 'Edit', 'Delete'])
+  })
+
+  it('offers to unpin a pinned project', async () => {
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now } })
+
+    await wrapper.find('[aria-label="Actions for group"]').trigger('click')
+
+    expect(wrapper.find('[data-key="toggle-pin"]').text()).toBe('Unpin')
+  })
+
+  it.each([
+    ['toggle-pin', 'toggle-pin'],
+    ['edit', 'edit'],
+    ['remove', 'remove'],
+  ])('emits %s with the project', async (key, event) => {
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now } })
+
+    await wrapper.find('[aria-label="Actions for api"]').trigger('click')
+    await wrapper.find(`[data-key="${key}"]`).trigger('click')
+
+    expect(wrapper.emitted(event)?.[0]).toEqual([api])
   })
 })

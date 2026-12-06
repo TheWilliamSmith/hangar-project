@@ -79,6 +79,13 @@ function submitForm(input: CreateProjectInput): Promise<void> {
   )
 }
 
+function togglePin(project: Project): Promise<void> {
+  return run(
+    () => update(project.id, { pinned: !project.pinned }),
+    () => {},
+  )
+}
+
 function confirmDelete(): Promise<void> {
   const target = deleting.value
   if (!target) {
@@ -131,7 +138,16 @@ function confirmDelete(): Promise<void> {
           </div>
         </header>
 
-        <ProjectTable v-if="projects.length" :projects="projects" :now="now" @edit="openEdit" @remove="openDelete" />
+        <p v-if="actionError && !formOpen && !deleting" class="list-error" role="alert">{{ actionError }}</p>
+
+        <ProjectTable
+          v-if="projects.length"
+          :projects="projects"
+          :now="now"
+          @toggle-pin="togglePin"
+          @edit="openEdit"
+          @remove="openDelete"
+        />
 
         <div v-else class="empty">
           <span class="empty-icon"><FolderPlus :size="22" /></span>
@@ -235,6 +251,15 @@ function confirmDelete(): Promise<void> {
 .list-subtitle {
   margin-top: 2px;
   color: var(--color-text-muted);
+}
+
+.list-error {
+  margin: 0 12px 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: 13px;
 }
 
 .empty {
