@@ -1,0 +1,10 @@
+import { createHealthChecker } from '../services/health'
+
+export default defineEventHandler(async (event) => {
+  const { projectsRoot } = useRuntimeConfig(event)
+  const report = await createHealthChecker(projectsRoot).check()
+  if (report.status !== 'ok') {
+    setResponseStatus(event, 503)
+  }
+  return report
+})

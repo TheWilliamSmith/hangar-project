@@ -1,0 +1,21 @@
+name: hangar
+
+services:
+  app:
+    build: .
+    image: hangar:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NUXT_PROJECTS_ROOT: ${PROJECTS_ROOT}
+      DATABASE_URL: file:/data/hangar.db
+    volumes:
+      - ${PROJECTS_ROOT}:${PROJECTS_ROOT}:ro
+      - hangar-data:/data
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  hangar-data:
