@@ -17,13 +17,6 @@ describe('StackBadges', () => {
     expect(wrapper.find('.stack-more').attributes('title')).toBe('Prisma, Docker')
   })
 
-  it('marks only the primary stack in the chip variant', async () => {
-    const wrapper = await mountSuspended(StackBadges, { props: { stacks: ['nuxt', 'docker'], variant: 'chip' } })
-
-    expect(wrapper.find('.stack-badges').classes()).toContain('chip')
-    expect(wrapper.findAll('.stack-dot')).toHaveLength(1)
-  })
-
   it('respects a custom maximum', async () => {
     const wrapper = await mountSuspended(StackBadges, { props: { stacks: ['go', 'docker'], max: 4 } })
 

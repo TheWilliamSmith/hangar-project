@@ -59,10 +59,10 @@ describe('ProjectCardView', () => {
       ui: { stacks: ['vite', 'typescript'], branch: 'dev' },
     })
 
-    const badges = (selector: string) => wrapper.find(selector).findAll('[data-testid="stack-badge"]').map(badge => badge.text())
-    expect(badges('.standalone [data-testid="project-card"]')).toEqual(['Python'])
-    expect(badges('.group-body [data-testid="project-group"] > .group-head')).toEqual(['Docker'])
-    expect(badges('.group-body [data-testid="project-group"] [data-testid="project-card"]')).toEqual(['Vite', 'TypeScript'])
+    const stack = (selector: string) => wrapper.find(`${selector} .tech-art`).attributes('data-stack')
+    expect(stack('.standalone [data-testid="project-card"]')).toBe('python')
+    expect(stack('.group-body [data-testid="project-group"] [data-testid="project-card"]')).toBe('vite')
+    expect(wrapper.find('.group-body [data-testid="project-group"] > .group-head [data-testid="stack-badge"]').text()).toBe('Docker')
     expect(wrapper.find('.standalone .meta').text()).toBe('main · never opened')
   })
 

@@ -7,7 +7,6 @@ import type { ProjectAction } from '../utils/project-menu'
 import { displayPath, projectMeta } from '../utils/projects'
 import { primaryStack } from '../utils/stacks'
 import ProjectActionMenu from './ProjectActionMenu.vue'
-import StackBadges from './StackBadges.vue'
 import TechArt from './TechArt.vue'
 
 const props = defineProps<{
@@ -34,28 +33,27 @@ const primary = computed(() => primaryStack(props.insight.stacks))
         <span class="meta mono">{{ meta }}</span>
       </div>
       <p class="path mono" :title="project.path">{{ path }}</p>
-      <div v-if="insight.stacks.length || project.tags.length" class="badges">
-        <StackBadges :stacks="insight.stacks" :max="5" variant="chip" />
+      <div v-if="project.tags.length" class="tags">
         <span v-for="tag in project.tags" :key="tag" class="tag">{{ tag }}</span>
       </div>
       <div class="actions">
         <button
           type="button"
-          class="btn btn-primary"
+          class="action action-primary"
           :aria-label="`Open ${project.name} in VS Code`"
+          title="Open in VS Code"
           @click="emit('action', 'vscode', project)"
         >
           <Code2 :size="16" />
-          Open in VS Code
         </button>
         <button
           type="button"
-          class="btn"
+          class="action"
           :aria-label="`Open ${project.name} in Warp`"
+          title="Open in Warp tab"
           @click="emit('action', 'warp-tab', project)"
         >
           <SquareTerminal :size="16" />
-          Warp
         </button>
         <ProjectActionMenu :project="project" @action="(action, target) => emit('action', action, target)" />
       </div>
@@ -68,7 +66,6 @@ const primary = computed(() => primaryStack(props.insight.stacks))
 .project-card {
   position: relative;
   overflow: hidden;
-  min-height: 156px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -90,9 +87,9 @@ const primary = computed(() => primaryStack(props.insight.stacks))
   z-index: 1;
   display: grid;
   align-content: start;
-  gap: 10px;
-  max-width: calc(100% - 300px);
-  padding: 20px 24px;
+  gap: 8px;
+  max-width: calc(100% - 200px);
+  padding: 16px 20px;
 }
 
 .title {
@@ -105,7 +102,7 @@ const primary = computed(() => primaryStack(props.insight.stacks))
 .name {
   margin: 0;
   overflow: hidden;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 650;
   letter-spacing: -0.01em;
   text-overflow: ellipsis;
@@ -121,30 +118,58 @@ const primary = computed(() => primaryStack(props.insight.stacks))
 .meta {
   flex: none;
   color: var(--color-text-subtle);
-  font-size: 12px;
+  font-size: 11.5px;
 }
 
 .path {
-  margin: -4px 0 0;
+  margin: -2px 0 0;
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 12.5px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.badges {
+.tags {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 2px;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.action {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.action:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-hover);
+}
+
+.action-primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.action-primary:hover {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
 }
 
 .art {
@@ -152,11 +177,12 @@ const primary = computed(() => primaryStack(props.insight.stacks))
   top: 0;
   right: 0;
   bottom: 0;
+  width: 360px;
 }
 
-@container (max-width: 760px) {
+@container (max-width: 560px) {
   .art {
-    opacity: 0.3;
+    opacity: 0.4;
   }
 
   .body {

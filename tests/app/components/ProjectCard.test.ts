@@ -28,12 +28,10 @@ describe('ProjectCard', () => {
     expect(wrapper.find('.meta').text()).toBe('opened 2 hr. ago')
   })
 
-  it('lists every stack, marking the primary one, followed by tags', async () => {
+  it('shows tags but no stack badges', async () => {
     const wrapper = await mount()
 
-    const badges = wrapper.findAll('[data-testid="stack-badge"]')
-    expect(badges.map(badge => badge.text())).toEqual(['Nuxt', 'TypeScript', 'pnpm', 'Docker'])
-    expect(badges.map(badge => badge.find('.stack-dot').exists())).toEqual([true, false, false, false])
+    expect(wrapper.find('[data-testid="stack-badge"]').exists()).toBe(false)
     expect(wrapper.find('.tag').text()).toBe('tool')
   })
 
@@ -41,7 +39,7 @@ describe('ProjectCard', () => {
     const wrapper = await mount()
 
     expect(wrapper.find('.tech-art').attributes('data-stack')).toBe('nuxt')
-    expect(wrapper.find('[data-testid="tech-logo"]').attributes('d')).toBe(STACK_META.nuxt.icon)
+    expect(wrapper.find('[data-testid="tech-logo"] path').attributes('d')).toBe(STACK_META.nuxt.icon)
   })
 
   it('draws a neutral art without a logo when no stack is detected', async () => {
