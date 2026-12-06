@@ -1,5 +1,6 @@
 import { access, constants, stat } from 'node:fs/promises'
-import type { DatabaseProbe, HealthChecker, HealthReport } from '../types/health'
+import type { HealthReport } from '../../shared/types/health'
+import type { DatabaseProbe, HealthChecker } from '../types/health'
 
 async function isReadableDirectory(path: string): Promise<boolean> {
   if (!path) {

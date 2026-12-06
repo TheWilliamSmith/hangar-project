@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest'
+import { createProjectSchema, updateProjectSchema } from '../../shared/schemas/project'
+
+describe('createProjectSchema', () => {
+  it('applies defaults and normalizes values', () => {
+    expect(createProjectSchema.parse({ name: '  hangar ', path: ' /dev/hangar ', tags: ['Nuxt', 'nuxt', 'docker'] })).toEqual({
+      name: 'hangar',
+      path: '/dev/hangar',
+      parentId: null,
+      pinned: false,
+      tags: ['nuxt', 'docker'],
+    })
+  })
+
+  it.each([
+    ['an empty name', { name: ' ', path: '/dev/hangar' }],
+    ['a relative path', { name: 'hangar', path: 'dev/hangar' }],
+    ['a tag with a comma', { name: 'hangar', path: '/dev/hangar', tags: ['a,b'] }],
+    ['an empty parent id', { name: 'hangar', path: '/dev/hangar', parentId: '' }],
+  ])('rejects %s', (_, input) => {
+    expect(createProjectSchema.safeParse(input).success).toBe(false)
+  })
+})
+
+describe('updateProjectSchema', () => {
+  it('keeps absent fields undefined', () => {
+    expect(updateProjectSchema.parse({ pinned: true })).toEqual({ pinned: true })
+  })
+
+  it('accepts a null parent to leave a group', () => {
+    expect(updateProjectSchema.parse({ parentId: null })).toEqual({ parentId: null })
+  })
+})

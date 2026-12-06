@@ -1,8 +1,26 @@
+import { defineVitestProject } from '@nuxt/test-utils/config'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   test: {
-    include: ['tests/**/*.test.ts'],
-    environment: 'node',
+    projects: [
+      {
+        test: {
+          name: 'unit',
+          include: ['tests/server/**/*.test.ts', 'tests/shared/**/*.test.ts', 'tests/app/utils/**/*.test.ts'],
+          environment: 'node',
+        },
+      },
+      await defineVitestProject({
+        test: {
+          name: 'nuxt',
+          include: ['tests/app/components/**/*.test.ts'],
+          environment: 'nuxt',
+          environmentOptions: {
+            nuxt: { domEnvironment: 'happy-dom' },
+          },
+        },
+      }),
+    ],
   },
 })

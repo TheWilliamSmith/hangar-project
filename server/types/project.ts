@@ -1,0 +1,44 @@
+import type { CreateProjectInput, UpdateProjectInput } from '../../shared/schemas/project'
+import type { Project, ProjectNode } from '../../shared/types/project'
+
+export interface ProjectRecord {
+  id: string
+  name: string
+  path: string
+  parentId: string | null
+  pinned: boolean
+  tags: string
+  lastOpenedAt: Date | null
+  createdAt: Date
+  updatedAt: Date
+}
+
+export interface ProjectData {
+  name: string
+  path: string
+  parentId: string | null
+  pinned: boolean
+  tags: string
+}
+
+export interface ProjectRepository {
+  findAll(): Promise<ProjectRecord[]>
+  findById(id: string): Promise<ProjectRecord | null>
+  findByPath(path: string): Promise<ProjectRecord | null>
+  findChildren(id: string): Promise<ProjectRecord[]>
+  create(data: ProjectData): Promise<ProjectRecord>
+  update(id: string, data: Partial<ProjectData>): Promise<ProjectRecord>
+  delete(id: string): Promise<void>
+}
+
+export interface PathValidator {
+  resolve(path: string): Promise<string>
+}
+
+export interface ProjectService {
+  list(): Promise<ProjectNode[]>
+  get(id: string): Promise<Project>
+  create(input: CreateProjectInput): Promise<Project>
+  update(id: string, input: UpdateProjectInput): Promise<Project>
+  remove(id: string): Promise<void>
+}
