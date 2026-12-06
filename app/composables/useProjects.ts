@@ -14,7 +14,7 @@ export function useProjects() {
   }
 
   async function refreshAll(): Promise<void> {
-    await Promise.all([refresh(), refreshNuxtData('stacks')])
+    await Promise.all([refresh(), refreshNuxtData('insights')])
   }
 
   async function create(input: CreateProjectInput): Promise<void> {

@@ -1,3 +1,4 @@
+import type { ProjectInsight } from '../../shared/types/insight'
 import type { Project, ProjectNode } from '../../shared/types/project'
 import { flattenNodes, flattenTree } from './tree'
 
@@ -66,6 +67,17 @@ export function filterProjectTree(nodes: ProjectNode[], query: string, extraTerm
     const children = filterProjectTree(node.children, normalized, extraTerms)
     return children.length > 0 ? [{ ...node, children }] : []
   })
+}
+
+export const EMPTY_INSIGHT: ProjectInsight = { stacks: [], branch: null }
+
+export function displayPath(path: string): string {
+  return path.replace(/^\/(?:Users|home)\/[^/]+(?=\/|$)/, '~')
+}
+
+export function projectMeta(project: Project, branch: string | null, now: Date): string {
+  const opened = project.lastOpenedAt ? `opened ${formatRelativeTime(project.lastOpenedAt, now)}` : 'never opened'
+  return branch ? `${branch} · ${opened}` : opened
 }
 
 export function relativePath(path: string, parentPath: string | null): string {

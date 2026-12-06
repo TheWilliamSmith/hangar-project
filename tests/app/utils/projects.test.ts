@@ -3,6 +3,7 @@ import { isOpenTarget, isProjectAction, projectMenuItems } from '../../../app/ut
 import {
   computeProjectStats,
   descendantIds,
+  displayPath,
   errorMessage,
   filterProjectTree,
   findProject,
@@ -12,6 +13,7 @@ import {
   groupIds,
   groupOptions,
   parseTagInput,
+  projectMeta,
   relativePath,
 } from '../../../app/utils/projects'
 import { flattenTree } from '../../../app/utils/tree'
@@ -143,5 +145,24 @@ describe('project utils', () => {
     expect(errorMessage({ data: { message: 'Path does not exist' } })).toBe('Path does not exist')
     expect(errorMessage(new Error('Network error'))).toBe('Network error')
     expect(errorMessage(null)).toBe('Something went wrong')
+  })
+
+  it.each([
+    ['/Users/dev/perso/hangar', '~/perso/hangar'],
+    ['/home/dev/code', '~/code'],
+    ['/Users/dev', '~'],
+    ['/srv/projects/api', '/srv/projects/api'],
+    ['/Users/devops-tools', '~'],
+  ])('displays %s as %s', (path, expected) => {
+    expect(displayPath(path)).toBe(expected)
+  })
+
+  it('describes the branch and last opening of a project', () => {
+    const now = new Date('2026-12-06T12:00:00.000Z')
+    const opened = project({ lastOpenedAt: '2026-12-06T11:30:00.000Z' })
+
+    expect(projectMeta(opened, 'main', now)).toBe('main · opened 30 min. ago')
+    expect(projectMeta(opened, null, now)).toBe('opened 30 min. ago')
+    expect(projectMeta(project(), 'dev', now)).toBe('dev · never opened')
   })
 })

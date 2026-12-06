@@ -7,9 +7,11 @@ const props = withDefaults(defineProps<{
   stacks: StackId[]
   max?: number
   nowrap?: boolean
+  variant?: 'pill' | 'chip'
 }>(), {
   max: 3,
   nowrap: false,
+  variant: 'pill',
 })
 
 const visible = computed(() => props.stacks.slice(0, props.max))
@@ -18,9 +20,9 @@ const hiddenLabels = computed(() => hidden.value.map(id => STACK_META[id].label)
 </script>
 
 <template>
-  <div v-if="stacks.length" class="stack-badges" :class="{ nowrap }">
-    <span v-for="id in visible" :key="id" class="stack-badge" data-testid="stack-badge">
-      <span class="stack-dot" :style="{ background: STACK_META[id].color }" />
+  <div v-if="stacks.length" class="stack-badges" :class="[variant, { nowrap }]">
+    <span v-for="(id, index) in visible" :key="id" class="stack-badge" data-testid="stack-badge">
+      <span v-if="variant === 'pill' || index === 0" class="stack-dot" :style="{ background: STACK_META[id].color }" />
       {{ STACK_META[id].label }}
     </span>
     <span v-if="hidden.length" class="stack-more" :title="hiddenLabels">+{{ hidden.length }}</span>
@@ -59,6 +61,28 @@ const hiddenLabels = computed(() => hidden.value.map(id => STACK_META[id].label)
   width: 7px;
   height: 7px;
   border-radius: 50%;
+}
+
+.chip {
+  gap: 6px;
+}
+
+.chip .stack-badge {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 450;
+}
+
+.chip .stack-dot {
+  border-radius: 1px;
+}
+
+.chip .stack-more {
+  height: 26px;
+  border-radius: 5px;
 }
 
 .stack-more {

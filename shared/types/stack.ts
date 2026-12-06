@@ -21,6 +21,9 @@ export const STACK_IDS = [
   'dotnet',
   'prisma',
   'tailwind',
+  'pnpm',
+  'yarn',
+  'npm',
   'docker',
   'terraform',
   'helm',
@@ -28,5 +31,3 @@ export const STACK_IDS = [
 ] as const
 
 export type StackId = (typeof STACK_IDS)[number]
-
-export type ProjectStacks = Record<string, StackId[]>

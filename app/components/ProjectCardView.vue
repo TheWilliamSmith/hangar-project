@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Project, ProjectNode } from '../../shared/types/project'
-import type { ProjectStacks } from '../../shared/types/stack'
+import type { ProjectInsights } from '../../shared/types/insight'
 import type { ProjectAction } from '../utils/project-menu'
-import { isGroup } from '../utils/projects'
+import { EMPTY_INSIGHT, isGroup } from '../utils/projects'
 import ProjectCard from './ProjectCard.vue'
 import ProjectGroupSection from './ProjectGroupSection.vue'
 
 const props = defineProps<{
   projects: ProjectNode[]
-  stacks: ProjectStacks
+  insights: ProjectInsights
   collapsed: Set<string>
+  now: Date
 }>()
 
 const emit = defineEmits<{
@@ -30,13 +31,13 @@ function forward(action: ProjectAction, project: Project): void {
   <div class="cards">
     <section v-if="standalone.length" class="standalone">
       <h4 class="mono-label">Projects</h4>
-      <div class="grid">
+      <div class="list">
         <ProjectCard
           v-for="project in standalone"
           :key="project.id"
           :project="project"
-          :stacks="stacks[project.id] ?? []"
-          :parent-path="null"
+          :insight="insights[project.id] ?? EMPTY_INSIGHT"
+          :now="now"
           @action="forward"
         />
       </div>
@@ -46,8 +47,9 @@ function forward(action: ProjectAction, project: Project): void {
       v-for="group in groups"
       :key="group.id"
       :group="group"
-      :stacks="stacks"
+      :insights="insights"
       :parent-path="null"
+      :now="now"
       :collapsed="collapsed"
       @action="forward"
       @toggle-group="id => emit('toggle-group', id)"
@@ -71,9 +73,8 @@ function forward(action: ProjectAction, project: Project): void {
   margin: 0;
 }
 
-.grid {
+.list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 </style>

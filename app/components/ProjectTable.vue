@@ -2,9 +2,9 @@
 import { Folder, FolderTree, Pin } from 'lucide-vue-next'
 import { computed } from 'vue'
 import type { Project, ProjectNode } from '../../shared/types/project'
-import type { ProjectStacks } from '../../shared/types/stack'
+import type { ProjectInsights } from '../../shared/types/insight'
 import type { ProjectAction } from '../utils/project-menu'
-import { descendantIds, formatRelativeTime } from '../utils/projects'
+import { descendantIds, EMPTY_INSIGHT, formatRelativeTime } from '../utils/projects'
 import { flattenTree } from '../utils/tree'
 import GroupToggle from './GroupToggle.vue'
 import ProjectQuickActions from './ProjectQuickActions.vue'
@@ -12,7 +12,7 @@ import StackBadges from './StackBadges.vue'
 
 const props = defineProps<{
   projects: ProjectNode[]
-  stacks: ProjectStacks
+  insights: ProjectInsights
   collapsed: Set<string>
   now: Date
 }>()
@@ -72,7 +72,7 @@ const rows = computed(() => flattenTree(props.projects, node => !props.collapsed
         </td>
         <td class="path mono" :title="row.node.path">{{ row.node.path }}</td>
         <td>
-          <StackBadges :stacks="stacks[row.node.id] ?? []" :max="2" nowrap />
+          <StackBadges :stacks="(insights[row.node.id] ?? EMPTY_INSIGHT).stacks" :max="2" nowrap />
         </td>
         <td>
           <div class="tags">

@@ -10,7 +10,7 @@ export function useScan() {
 
   async function importProjects(items: ImportItem[]): Promise<ImportResult> {
     const result = await $fetch<ImportResult>('/api/scan/import', { method: 'POST', body: { items } })
-    await Promise.all([refresh(), refreshNuxtData(['projects', 'stacks'])])
+    await Promise.all([refresh(), refreshNuxtData(['projects', 'insights'])])
     return result
   }
 

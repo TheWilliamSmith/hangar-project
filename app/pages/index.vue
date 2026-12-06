@@ -41,10 +41,10 @@ const viewOptions = [
   { value: 'cards' as const, label: 'Cards', icon: LayoutGrid },
 ]
 
-const { stacks, stacksOf } = useStacks()
+const { insights, insightOf } = useInsights()
 const query = ref('')
 const visibleProjects = computed(() =>
-  filterProjectTree(projects.value, query.value, project => stackLabels(stacksOf(project.id))),
+  filterProjectTree(projects.value, query.value, project => stackLabels(insightOf(project.id).stacks)),
 )
 
 const { open } = useLauncher()
@@ -205,7 +205,7 @@ function confirmDelete(): Promise<void> {
           <ProjectTable
             v-else-if="view === 'table'"
             :projects="visibleProjects"
-            :stacks="stacks ?? {}"
+            :insights="insights ?? {}"
             :collapsed="visibleCollapsed"
             :now="now"
             @action="onAction"
@@ -214,8 +214,9 @@ function confirmDelete(): Promise<void> {
           <ProjectCardView
             v-else
             :projects="visibleProjects"
-            :stacks="stacks ?? {}"
+            :insights="insights ?? {}"
             :collapsed="visibleCollapsed"
+            :now="now"
             @action="onAction"
             @toggle-group="toggleGroup"
           />

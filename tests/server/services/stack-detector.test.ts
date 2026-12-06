@@ -30,9 +30,9 @@ describe('createStackDetector', () => {
   const detect = (path: string) => createStackDetector().detect(path)
 
   it('detects a Nuxt application in Docker', async () => {
-    const path = await project('hangar', ['package.json', 'nuxt.config.ts', 'tsconfig.json', 'Dockerfile', 'compose.yaml', 'prisma.config.ts'], ['prisma'])
+    const path = await project('hangar', ['package.json', 'pnpm-lock.yaml', 'nuxt.config.ts', 'tsconfig.json', 'Dockerfile', 'compose.yaml', 'prisma.config.ts'], ['prisma'])
 
-    await expect(detect(path)).resolves.toEqual(['nuxt', 'node', 'typescript', 'prisma', 'docker'])
+    await expect(detect(path)).resolves.toEqual(['nuxt', 'node', 'typescript', 'prisma', 'pnpm', 'docker'])
   })
 
   it.each([
@@ -49,6 +49,8 @@ describe('createStackDetector', () => {
     ['dotnet', ['App.sln'], ['dotnet']],
     ['infra', ['main.tf', 'Chart.yaml', 'ansible.cfg', 'Dockerfile.prod'], ['docker', 'terraform', 'helm', 'ansible']],
     ['deno', ['deno.jsonc'], ['deno']],
+    ['yarn', ['package.json', 'yarn.lock', '.yarnrc.yml'], ['node', 'yarn']],
+    ['npm', ['package.json', 'package-lock.json'], ['node', 'npm']],
   ])('detects the %s stack', async (name, files, expected) => {
     await expect(detect(await project(name, files))).resolves.toEqual(expected)
   })
