@@ -1,0 +1,24 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../server/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Project {
+  id           String    @id @default(cuid())
+  name         String
+  path         String    @unique
+  parentId     String?
+  parent       Project?  @relation("ProjectTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children     Project[] @relation("ProjectTree")
+  pinned       Boolean   @default(false)
+  tags         String    @default("")
+  lastOpenedAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([parentId])
+}

@@ -1,8 +1,9 @@
+import { createDatabaseProbe } from '../database/probe'
 import { createHealthChecker } from '../services/health'
 
 export default defineEventHandler(async (event) => {
   const { projectsRoot } = useRuntimeConfig(event)
-  const report = await createHealthChecker(projectsRoot).check()
+  const report = await createHealthChecker(projectsRoot, createDatabaseProbe(usePrisma)).check()
   if (report.status !== 'ok') {
     setResponseStatus(event, 503)
   }

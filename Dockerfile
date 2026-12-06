@@ -6,18 +6,27 @@ ARG PNPM_VERSION=12.15.0
 # -- Base stage --
 FROM node:${NODE_VERSION}-alpine AS base
 ARG PNPM_VERSION
+ENV DATABASE_URL=file:/data/hangar.db
 RUN npm install --global pnpm@${PNPM_VERSION}
 WORKDIR /app
 
 # -- Dependencies stage --
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile --ignore-scripts
+RUN pnpm install --frozen-lockfile --ignore-scripts && pnpm rebuild
 
 # -- Build stage --
 FROM deps AS build
 COPY . .
 RUN pnpm run postinstall && pnpm run build
+
+# -- Migration stage --
+FROM deps AS migrate
+COPY prisma.config.ts ./
+COPY prisma ./prisma
+RUN mkdir -p /data && chown node:node /data
+USER node
+CMD ["node_modules/.bin/prisma", "migrate", "deploy"]
 
 # -- Runtime stage --
 FROM node:${NODE_VERSION}-alpine AS runtime

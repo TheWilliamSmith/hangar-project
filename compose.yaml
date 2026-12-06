@@ -1,10 +1,29 @@
 name: hangar
 
 services:
+  migrate:
+    build:
+      context: .
+      target: migrate
+    image: hangar-migrate:latest
+    restart: "no"
+    environment:
+      DATABASE_URL: file:/data/hangar.db
+    volumes:
+      - hangar-data:/data
+    network_mode: none
+    security_opt:
+      - no-new-privileges:true
+
   app:
-    build: .
+    build:
+      context: .
+      target: runtime
     image: hangar:latest
     restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     environment:
       NUXT_PROJECTS_ROOT: ${PROJECTS_ROOT}
       DATABASE_URL: file:/data/hangar.db

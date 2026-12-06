@@ -2,6 +2,7 @@ node_modules
 .nuxt
 .output
 .data
+server/generated
 .git
 .env
 .env.*
