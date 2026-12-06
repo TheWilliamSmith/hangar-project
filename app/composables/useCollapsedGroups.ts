@@ -7,5 +7,13 @@ export function useCollapsedGroups() {
     cookie.value = collapsed.value.has(id) ? cookie.value.filter(item => item !== id) : [...cookie.value, id]
   }
 
-  return { collapsed, toggle }
+  function collapseAll(ids: string[]): void {
+    cookie.value = [...ids]
+  }
+
+  function expandAll(): void {
+    cookie.value = []
+  }
+
+  return { collapsed, toggle, collapseAll, expandAll }
 }

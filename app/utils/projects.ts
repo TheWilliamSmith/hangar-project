@@ -31,6 +31,10 @@ export function isGroup(node: ProjectNode): boolean {
   return node.children.length > 0
 }
 
+export function groupIds(nodes: ProjectNode[]): string[] {
+  return flattenProjects(nodes).filter(isGroup).map(node => node.id)
+}
+
 export function groupOptions(nodes: ProjectNode[], excludedId: string | null): GroupOption[] {
   const excluded = new Set<string>()
   const target = excludedId ? findProject(nodes, excludedId) : null

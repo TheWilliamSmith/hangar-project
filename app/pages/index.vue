@@ -11,6 +11,7 @@ import ProjectFormDialog from '../components/ProjectFormDialog.vue'
 import ProjectTable from '../components/ProjectTable.vue'
 import SegmentedControl from '../components/SegmentedControl.vue'
 import StatCard from '../components/StatCard.vue'
+import TreeControls from '../components/TreeControls.vue'
 import { isOpenTarget, type ProjectAction } from '../utils/project-menu'
 import {
   computeProjectStats,
@@ -18,6 +19,7 @@ import {
   errorMessage,
   filterProjectTree,
   findProject,
+  groupIds,
   groupOptions,
 } from '../utils/projects'
 
@@ -42,8 +44,12 @@ const query = ref('')
 const visibleProjects = computed(() => filterProjectTree(projects.value, query.value))
 
 const { open } = useLauncher()
-const { collapsed, toggle: toggleGroup } = useCollapsedGroups()
-const visibleCollapsed = computed(() => (query.value.trim() ? new Set<string>() : collapsed.value))
+const { collapsed, toggle: toggleGroup, collapseAll, expandAll } = useCollapsedGroups()
+const searching = computed(() => query.value.trim().length > 0)
+const visibleCollapsed = computed(() => (searching.value ? new Set<string>() : collapsed.value))
+const allGroupIds = computed(() => groupIds(projects.value))
+const canCollapse = computed(() => !searching.value && allGroupIds.value.some(id => !collapsed.value.has(id)))
+const canExpand = computed(() => !searching.value && allGroupIds.value.some(id => collapsed.value.has(id)))
 
 const formOpen = ref(false)
 const editing = ref<Project | null>(null)
@@ -174,10 +180,18 @@ function confirmDelete(): Promise<void> {
             <h3 class="list-title">All projects</h3>
             <p class="list-subtitle">Pinned first, then alphabetical. Groups list their sub-projects.</p>
           </div>
-          <label class="search">
-            <Search :size="15" />
-            <input v-model="query" type="search" name="search" placeholder="Search name, path or tag" autocomplete="off">
-          </label>
+          <div class="list-tools">
+            <TreeControls
+              :can-expand="canExpand"
+              :can-collapse="canCollapse"
+              @expand-all="expandAll"
+              @collapse-all="collapseAll(allGroupIds)"
+            />
+            <label class="search">
+              <Search :size="15" />
+              <input v-model="query" type="search" name="search" placeholder="Search name, path or tag" autocomplete="off">
+            </label>
+          </div>
         </header>
 
         <p v-if="actionError && !formOpen && !deleting" class="banner banner-danger list-error" role="alert">{{ actionError }}</p>
@@ -245,6 +259,12 @@ function confirmDelete(): Promise<void> {
 
 .list {
   padding: 22px 12px 8px;
+}
+
+.list-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .search {

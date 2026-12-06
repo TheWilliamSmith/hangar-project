@@ -9,6 +9,7 @@ import {
   flattenProjects,
   folderName,
   formatRelativeTime,
+  groupIds,
   groupOptions,
   parseTagInput,
   relativePath,
@@ -46,6 +47,10 @@ describe('project utils', () => {
     expect(findProject(tree, 'ui')?.name).toBe('ui')
     expect(findProject(tree, 'missing')).toBeNull()
     expect(group && descendantIds(group)).toEqual(['api', 'web', 'ui'])
+  })
+
+  it('lists the ids of every group at any depth', () => {
+    expect(groupIds(tree)).toEqual(['group', 'web'])
   })
 
   it('computes dashboard stats', () => {
