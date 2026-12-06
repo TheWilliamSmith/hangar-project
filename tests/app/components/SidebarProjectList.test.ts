@@ -13,9 +13,11 @@ describe('SidebarProjectList', () => {
     })
 
     await wrapper.find('[title="Open hangar in VS Code"]').trigger('click')
+    await wrapper.find('[aria-label="Open hangar in VS Code"]').trigger('click')
     await wrapper.find('[aria-label="Open hangar in Warp"]').trigger('click')
 
     expect(wrapper.emitted('launch')).toEqual([
+      [hangar, 'vscode'],
       [hangar, 'vscode'],
       [hangar, 'warp-tab'],
     ])

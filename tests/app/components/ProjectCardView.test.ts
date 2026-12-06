@@ -60,11 +60,13 @@ describe('ProjectCardView', () => {
     await wrapper.find('[title="Open api in VS Code"]').trigger('click')
     await wrapper.find('[title="Open group in VS Code"]').trigger('click')
     await wrapper.find('[aria-label="Open ui in Warp"]').trigger('click')
+    await wrapper.find('[aria-label="Open web in VS Code"]').trigger('click')
 
     expect(wrapper.emitted('action')).toEqual([
       ['vscode', api],
       ['vscode', group],
       ['warp-tab', ui],
+      ['vscode', web],
     ])
   })
 

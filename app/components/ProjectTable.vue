@@ -109,7 +109,7 @@ th:nth-child(4) {
 }
 
 th:nth-child(5) {
-  width: 84px;
+  width: 116px;
 }
 
 td {

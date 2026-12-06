@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FolderGit2, SquareTerminal } from 'lucide-vue-next'
+import { Code2, FolderGit2, SquareTerminal } from 'lucide-vue-next'
 import type { Component } from 'vue'
 import type { OpenTarget } from '../../shared/types/launch'
 import type { Project } from '../../shared/types/project'
@@ -35,7 +35,16 @@ const emit = defineEmits<{
         </button>
         <button
           type="button"
-          class="item-terminal"
+          class="item-action"
+          :aria-label="`Open ${project.name} in VS Code`"
+          title="Open in VS Code"
+          @click="emit('launch', project, 'vscode')"
+        >
+          <Code2 :size="14" />
+        </button>
+        <button
+          type="button"
+          class="item-action"
           :aria-label="`Open ${project.name} in Warp`"
           title="Open in Warp tab"
           @click="emit('launch', project, 'warp-tab')"
@@ -111,7 +120,7 @@ const emit = defineEmits<{
   white-space: nowrap;
 }
 
-.item-terminal {
+.item-action {
   display: grid;
   flex: none;
   place-items: center;
@@ -126,12 +135,12 @@ const emit = defineEmits<{
   cursor: pointer;
 }
 
-.item:hover .item-terminal,
-.item-terminal:focus-visible {
+.item:hover .item-action,
+.item-action:focus-visible {
   opacity: 1;
 }
 
-.item-terminal:hover {
+.item-action:hover {
   background: var(--color-surface);
   color: var(--color-text);
 }

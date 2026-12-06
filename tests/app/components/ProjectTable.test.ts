@@ -51,14 +51,16 @@ describe('ProjectTable', () => {
     expect(wrapper.emitted('toggle-group')).toEqual([['web']])
   })
 
-  it('opens in VS Code from the name and in Warp from the terminal button', async () => {
+  it('opens in VS Code from the name or its button and in Warp from the terminal button', async () => {
     const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, collapsed: new Set<string>() } })
 
     await wrapper.find('[title="Open ui in VS Code"]').trigger('click')
+    await wrapper.find('[aria-label="Open solo in VS Code"]').trigger('click')
     await wrapper.find('[aria-label="Open solo in Warp"]').trigger('click')
 
     expect(wrapper.emitted('action')).toEqual([
       ['vscode', ui],
+      ['vscode', projects[1]],
       ['warp-tab', projects[1]],
     ])
   })
