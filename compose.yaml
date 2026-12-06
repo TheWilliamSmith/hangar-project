@@ -34,19 +34,27 @@ services:
     read_only: true
     security_opt:
       - no-new-privileges:true
-    networks:
-      - devproxy
-    labels:
-      traefik.enable: "true"
-      traefik.docker.network: devproxy
-      traefik.http.routers.hangar.entrypoints: web
-      traefik.http.routers.hangar.rule: Host(`hangar.localhost`)
-      traefik.http.routers.hangar.service: hangar
-      traefik.http.services.hangar.loadbalancer.server.port: "3000"
 
-networks:
-  devproxy:
-    external: true
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    init: true
+    user: "1000:1000"
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-80}:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    tmpfs:
+      - /data:uid=1000,gid=1000,mode=0700
+      - /config:uid=1000,gid=1000,mode=0700
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
 
 volumes:
   hangar-data:
