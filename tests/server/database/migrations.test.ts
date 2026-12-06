@@ -5,8 +5,8 @@ describe('Prisma migrations', () => {
   it('match the Prisma schema', () => {
     expect(() =>
       execFileSync(
-        'pnpm',
-        ['exec', 'prisma', 'migrate', 'diff', '--from-migrations', 'prisma/migrations', '--to-schema', 'prisma/schema.prisma', '--exit-code'],
+        'node_modules/.bin/prisma',
+        ['migrate', 'diff', '--from-migrations', 'prisma/migrations', '--to-schema', 'prisma/schema.prisma', '--exit-code'],
         { stdio: 'pipe' },
       ),
     ).not.toThrow()

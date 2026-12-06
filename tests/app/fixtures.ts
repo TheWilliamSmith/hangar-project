@@ -15,6 +15,6 @@ export function project(overrides: Partial<Project> = {}): Project {
   }
 }
 
-export function node(overrides: Partial<Project> = {}, children: Project[] = []): ProjectNode {
+export function node(overrides: Partial<Project> = {}, children: ProjectNode[] = []): ProjectNode {
   return { ...project(overrides), children }
 }

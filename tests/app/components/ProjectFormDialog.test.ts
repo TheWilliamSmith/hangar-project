@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import ProjectFormDialog from '../../../app/components/ProjectFormDialog.vue'
 import { project } from '../fixtures'
 
-const baseProps = { open: true, project: null, groups: [], isGroup: false, pending: false, error: null }
+const baseProps = { open: true, project: null, groups: [], pending: false, error: null }
 
 function field(name: string): HTMLInputElement | HTMLSelectElement {
   const element = document.body.querySelector<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`)
@@ -32,7 +32,7 @@ describe('ProjectFormDialog', () => {
 
   it('emits a normalized payload for a new project', async () => {
     const wrapper = await mountSuspended(ProjectFormDialog, {
-      props: { ...baseProps, groups: [project({ id: 'group', name: 'group' })] },
+      props: { ...baseProps, groups: [{ id: 'group', label: 'group' }] },
     })
 
     await type('path', '/Users/dev/group/api')
@@ -57,23 +57,17 @@ describe('ProjectFormDialog', () => {
     expect(document.body.textContent).toContain('Name is required')
   })
 
-  it('prefills the form when editing and hides the project from the groups', async () => {
+  it('prefills the form when editing', async () => {
     const editing = project({ id: 'api', name: 'api', path: '/Users/dev/group/api', parentId: 'group', tags: ['nuxt'], pinned: true })
     await mountSuspended(ProjectFormDialog, {
-      props: { ...baseProps, project: editing, groups: [project({ id: 'group', name: 'group' }), editing] },
+      props: { ...baseProps, project: editing, groups: [{ id: 'group', label: 'group' }, { id: 'web', label: '\u00A0\u00A0\u00A0web' }] },
     })
 
     expect(field('name').value).toBe('api')
     expect(field('tags').value).toBe('nuxt')
     expect(field('parentId').value).toBe('group')
-    expect([...field('parentId').querySelectorAll('option')].map(option => option.textContent?.trim())).toEqual(['No group', 'group'])
+    expect([...field('parentId').querySelectorAll('option')].map(option => option.value)).toEqual(['', 'group', 'web'])
     expect(document.body.textContent).toContain('Save changes')
-  })
-
-  it('disables the group select for a group', async () => {
-    await mountSuspended(ProjectFormDialog, { props: { ...baseProps, project: project(), isGroup: true } })
-
-    expect(field('parentId').disabled).toBe(true)
   })
 
   it('shows the server error', async () => {

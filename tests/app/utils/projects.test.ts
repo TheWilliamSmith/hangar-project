@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest'
+import { isProjectAction, projectMenuItems } from '../../../app/utils/project-menu'
 import {
   computeProjectStats,
+  descendantIds,
   errorMessage,
+  filterProjectTree,
+  findProject,
   flattenProjects,
+  flattenTree,
   folderName,
   formatRelativeTime,
+  groupOptions,
   parseTagInput,
+  relativePath,
 } from '../../../app/utils/projects'
 import { node, project } from '../fixtures'
 
@@ -13,19 +20,81 @@ const now = new Date('2026-12-06T12:00:00.000Z')
 
 describe('project utils', () => {
   const tree = [
-    node({ id: 'group', name: 'group', pinned: true }, [
-      project({ id: 'api', parentId: 'group', lastOpenedAt: '2026-12-05T12:00:00.000Z' }),
-      project({ id: 'web', parentId: 'group', lastOpenedAt: '2026-11-20T12:00:00.000Z' }),
+    node({ id: 'group', name: 'group', path: '/dev/group', pinned: true }, [
+      node({ id: 'api', name: 'api', path: '/dev/group/api', parentId: 'group', lastOpenedAt: '2026-12-05T12:00:00.000Z' }),
+      node({ id: 'web', name: 'web', path: '/dev/group/web', parentId: 'group', lastOpenedAt: '2026-11-20T12:00:00.000Z' }, [
+        node({ id: 'ui', name: 'ui', path: '/dev/group/web/ui', parentId: 'web', tags: ['vue'] }),
+      ]),
     ]),
-    node({ id: 'solo', pinned: true }),
+    node({ id: 'solo', name: 'solo', path: '/dev/solo', pinned: true }),
   ]
 
-  it('flattens groups and their children', () => {
-    expect(flattenProjects(tree).map(item => item.id)).toEqual(['group', 'api', 'web', 'solo'])
+  it('flattens the tree in display order with depth', () => {
+    expect(flattenTree(tree).map(item => [item.project.id, item.depth])).toEqual([
+      ['group', 0],
+      ['api', 1],
+      ['web', 1],
+      ['ui', 2],
+      ['solo', 0],
+    ])
+    expect(flattenProjects(tree).map(item => item.id)).toEqual(['group', 'api', 'web', 'ui', 'solo'])
+  })
+
+  it('finds a project and its descendants at any depth', () => {
+    const group = findProject(tree, 'group')
+
+    expect(findProject(tree, 'ui')?.name).toBe('ui')
+    expect(findProject(tree, 'missing')).toBeNull()
+    expect(group && descendantIds(group)).toEqual(['api', 'web', 'ui'])
   })
 
   it('computes dashboard stats', () => {
-    expect(computeProjectStats(tree, now)).toEqual({ projects: 4, groups: 1, pinned: 2, openedThisWeek: 1 })
+    expect(computeProjectStats(tree, now)).toEqual({ projects: 5, groups: 2, pinned: 2, openedThisWeek: 1 })
+  })
+
+  it('lists group options indented by depth', () => {
+    expect(groupOptions(tree, null).map(option => option.label)).toEqual([
+      'group',
+      '\u00A0\u00A0\u00A0api',
+      '\u00A0\u00A0\u00A0web',
+      '\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0ui',
+      'solo',
+    ])
+  })
+
+  it('excludes the edited project and its descendants from group options', () => {
+    expect(groupOptions(tree, 'web').map(option => option.id)).toEqual(['group', 'api', 'solo'])
+  })
+
+  it('keeps the whole tree for an empty query', () => {
+    expect(filterProjectTree(tree, '  ')).toBe(tree)
+  })
+
+  it('keeps the ancestors of a match and drops other branches', () => {
+    const result = filterProjectTree(tree, 'VUE')
+
+    expect(flattenTree(result).map(item => item.project.id)).toEqual(['group', 'web', 'ui'])
+  })
+
+  it('keeps every child of a matching group', () => {
+    expect(flattenProjects(filterProjectTree(tree, 'group')).map(item => item.id)).toEqual(['group', 'api', 'web', 'ui'])
+  })
+
+  it('matches the path', () => {
+    expect(flattenProjects(filterProjectTree(tree, '/dev/solo')).map(item => item.id)).toEqual(['solo'])
+  })
+
+  it('shortens a path relative to its group', () => {
+    expect(relativePath('/dev/group/web/ui', '/dev/group')).toBe('web/ui')
+    expect(relativePath('/dev/groupie', '/dev/group')).toBe('/dev/groupie')
+    expect(relativePath('/dev/solo', null)).toBe('/dev/solo')
+  })
+
+  it('builds the project menu', () => {
+    expect(projectMenuItems(project({ pinned: false })).map(item => item.label)).toEqual(['Pin', 'Edit', 'Delete'])
+    expect(projectMenuItems(project({ pinned: true }))[0]?.label).toBe('Unpin')
+    expect(isProjectAction('edit')).toBe(true)
+    expect(isProjectAction('open')).toBe(false)
   })
 
   it('parses tags separated by commas or spaces', () => {

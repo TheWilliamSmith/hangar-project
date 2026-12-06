@@ -2,7 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { createProjectSchema, type CreateProjectInput } from '../../shared/schemas/project'
 import type { Project } from '../../shared/types/project'
-import { folderName, parseTagInput } from '../utils/projects'
+import { folderName, parseTagInput, type GroupOption } from '../utils/projects'
 import AppDialog from './AppDialog.vue'
 
 type Field = 'name' | 'path' | 'parentId' | 'tags'
@@ -10,8 +10,7 @@ type Field = 'name' | 'path' | 'parentId' | 'tags'
 const props = defineProps<{
   open: boolean
   project: Project | null
-  groups: Project[]
-  isGroup: boolean
+  groups: GroupOption[]
   pending: boolean
   error: string | null
 }>()
@@ -25,7 +24,6 @@ const form = reactive({ name: '', path: '', parentId: '', tags: '', pinned: fals
 const fieldErrors = ref<Partial<Record<Field, string>>>({})
 
 const editing = computed(() => props.project !== null)
-const groupOptions = computed(() => props.groups.filter(group => group.id !== props.project?.id))
 
 watch(
   () => props.open,
@@ -110,15 +108,14 @@ function submit(): void {
 
       <label class="field">
         <span class="field-label">Group</span>
-        <select v-model="form.parentId" name="parentId" class="input" :disabled="isGroup">
+        <select v-model="form.parentId" name="parentId" class="input">
           <option value="">No group</option>
-          <option v-for="group in groupOptions" :key="group.id" :value="group.id">
-            {{ group.name }}
+          <option v-for="group in groups" :key="group.id" :value="group.id">
+            {{ group.label }}
           </option>
         </select>
         <span v-if="fieldErrors.parentId" class="field-error">{{ fieldErrors.parentId }}</span>
-        <span v-else-if="isGroup" class="field-hint">This project is a group, it cannot join another group.</span>
-        <span v-else class="field-hint">The group folder must contain this project folder.</span>
+        <span v-else class="field-hint">Any project can be a group. Its folder must contain this project folder.</span>
       </label>
 
       <label class="field">

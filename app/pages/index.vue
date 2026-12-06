@@ -1,13 +1,25 @@
 <script setup lang="ts">
-import { FolderPlus, Plus } from 'lucide-vue-next'
+import { FolderPlus, LayoutGrid, Plus, Rows3, Search } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import type { CreateProjectInput } from '../../shared/schemas/project'
 import type { Project } from '../../shared/types/project'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
+import ProjectCardView from '../components/ProjectCardView.vue'
 import ProjectFormDialog from '../components/ProjectFormDialog.vue'
 import ProjectTable from '../components/ProjectTable.vue'
+import SegmentedControl from '../components/SegmentedControl.vue'
 import StatCard from '../components/StatCard.vue'
-import { computeProjectStats, errorMessage } from '../utils/projects'
+import type { ProjectAction } from '../utils/project-menu'
+import {
+  computeProjectStats,
+  descendantIds,
+  errorMessage,
+  filterProjectTree,
+  findProject,
+  groupOptions,
+} from '../utils/projects'
+
+type ProjectView = 'table' | 'cards'
 
 useHead({ title: 'Projects · Hangar' })
 
@@ -16,8 +28,16 @@ const { health } = useHealth()
 
 const now = ref(new Date())
 const stats = computed(() => computeProjectStats(projects.value, now.value))
-const groups = computed<Project[]>(() => projects.value)
 const healthy = computed(() => health.value?.status === 'ok')
+
+const view = useCookie<ProjectView>('hangar-view', { default: () => 'table', sameSite: 'lax' })
+const viewOptions = [
+  { value: 'table' as const, label: 'Table', icon: Rows3 },
+  { value: 'cards' as const, label: 'Cards', icon: LayoutGrid },
+]
+
+const query = ref('')
+const visibleProjects = computed(() => filterProjectTree(projects.value, query.value))
 
 const formOpen = ref(false)
 const editing = ref<Project | null>(null)
@@ -25,13 +45,11 @@ const deleting = ref<Project | null>(null)
 const pending = ref(false)
 const actionError = ref<string | null>(null)
 
-const editingIsGroup = computed(() =>
-  editing.value !== null && projects.value.some(node => node.id === editing.value?.id && node.children.length > 0),
-)
+const groups = computed(() => groupOptions(projects.value, editing.value?.id ?? null))
 
 const deleteMessage = computed(() => {
-  const target = projects.value.find(node => node.id === deleting.value?.id)
-  const children = target?.children.length ?? 0
+  const target = deleting.value ? findProject(projects.value, deleting.value.id) : null
+  const children = target ? descendantIds(target).length : 0
   const suffix = children > 0 ? ` Its ${children} sub-project${children > 1 ? 's' : ''} will be removed too.` : ''
   return `"${deleting.value?.name}" will be removed from Hangar. The folder on disk is not touched.${suffix}`
 })
@@ -86,6 +104,16 @@ function togglePin(project: Project): Promise<void> {
   )
 }
 
+const actions: Record<ProjectAction, (project: Project) => unknown> = {
+  'toggle-pin': togglePin,
+  'edit': openEdit,
+  'remove': openDelete,
+}
+
+function onAction(action: ProjectAction, project: Project): void {
+  actions[action](project)
+}
+
 function confirmDelete(): Promise<void> {
   const target = deleting.value
   if (!target) {
@@ -104,14 +132,17 @@ function confirmDelete(): Promise<void> {
   <div class="page">
     <header class="topbar">
       <h1 class="topbar-title">Projects</h1>
-      <button type="button" class="btn btn-primary" @click="openCreate">
-        <Plus :size="16" />
-        New project
-      </button>
+      <div class="topbar-actions">
+        <SegmentedControl v-model="view" label="View" :options="viewOptions" />
+        <button type="button" class="btn btn-primary" @click="openCreate">
+          <Plus :size="16" />
+          New project
+        </button>
+      </div>
     </header>
 
     <div class="content">
-      <section class="intro">
+      <section v-if="view === 'table'" class="intro">
         <div>
           <h2 class="intro-title">Your workspace</h2>
           <p class="intro-text">
@@ -123,7 +154,7 @@ function confirmDelete(): Promise<void> {
         </span>
       </section>
 
-      <section class="stats">
+      <section v-if="view === 'table'" class="stats">
         <StatCard label="Projects" :value="stats.projects" hint="Registered in Hangar" accent="var(--color-accent)" />
         <StatCard label="Groups" :value="stats.groups" hint="Folders with sub-projects" accent="#7c5cff" />
         <StatCard label="Pinned" :value="stats.pinned" hint="Always on top" accent="#2f7df6" />
@@ -136,18 +167,19 @@ function confirmDelete(): Promise<void> {
             <h3 class="list-title">All projects</h3>
             <p class="list-subtitle">Pinned first, then alphabetical. Groups list their sub-projects.</p>
           </div>
+          <label class="search">
+            <Search :size="15" />
+            <input v-model="query" type="search" name="search" placeholder="Search name, path or tag" autocomplete="off">
+          </label>
         </header>
 
         <p v-if="actionError && !formOpen && !deleting" class="list-error" role="alert">{{ actionError }}</p>
 
-        <ProjectTable
-          v-if="projects.length"
-          :projects="projects"
-          :now="now"
-          @toggle-pin="togglePin"
-          @edit="openEdit"
-          @remove="openDelete"
-        />
+        <template v-if="projects.length">
+          <p v-if="!visibleProjects.length" class="no-match">No project matches "{{ query }}".</p>
+          <ProjectTable v-else-if="view === 'table'" :projects="visibleProjects" :now="now" @action="onAction" />
+          <ProjectCardView v-else :projects="visibleProjects" @action="onAction" />
+        </template>
 
         <div v-else class="empty">
           <span class="empty-icon"><FolderPlus :size="22" /></span>
@@ -165,7 +197,6 @@ function confirmDelete(): Promise<void> {
       :open="formOpen"
       :project="editing"
       :groups="groups"
-      :is-group="editingIsGroup"
       :pending="pending"
       :error="actionError"
       @close="formOpen = false"
@@ -238,9 +269,49 @@ function confirmDelete(): Promise<void> {
 
 .list-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
   padding: 0 12px 18px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 260px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-subtle);
+}
+
+.search:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.no-match {
+  padding: 32px 12px 40px;
+  color: var(--color-text-muted);
+  text-align: center;
 }
 
 .list-title {

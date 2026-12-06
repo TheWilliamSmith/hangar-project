@@ -32,12 +32,6 @@ export function createProjectService(repository: ProjectRepository, paths: PathV
     if (!parent) {
       throw new DomainError('invalid_parent', 'Group not found')
     }
-    if (parent.parentId !== null) {
-      throw new DomainError('invalid_parent', 'Groups cannot be nested')
-    }
-    if (self && (await repository.findChildren(self.id)).length > 0) {
-      throw new DomainError('invalid_parent', 'A group cannot belong to another group')
-    }
     if (!isInside(path, parent.path)) {
       throw new DomainError('invalid_parent', 'Project folder must be inside its group folder')
     }

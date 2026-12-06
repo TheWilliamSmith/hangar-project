@@ -27,9 +27,9 @@ export function toProject(record: ProjectRecord): Project {
 
 export function toProjectTree(records: ProjectRecord[]): ProjectNode[] {
   const projects = records.map(toProject)
-  const roots = projects.filter(project => project.parentId === null)
-  return roots.map(root => ({
-    ...root,
-    children: projects.filter(project => project.parentId === root.id),
-  }))
+  const build = (parentId: string | null): ProjectNode[] =>
+    projects
+      .filter(project => project.parentId === parentId)
+      .map(project => ({ ...project, children: build(project.id) }))
+  return build(null)
 }

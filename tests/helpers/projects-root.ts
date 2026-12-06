@@ -15,7 +15,7 @@ export async function createProjectsRoot(): Promise<ProjectsRootFixture> {
   const outside = join(base, 'outside')
   await mkdir(join(root, 'hangar'), { recursive: true })
   await mkdir(join(root, 'group', 'api'), { recursive: true })
-  await mkdir(join(root, 'group', 'web'), { recursive: true })
+  await mkdir(join(root, 'group', 'web', 'packages', 'ui'), { recursive: true })
   await mkdir(join(root, 'other'), { recursive: true })
   await mkdir(outside, { recursive: true })
   await writeFile(join(root, 'notes.txt'), '')

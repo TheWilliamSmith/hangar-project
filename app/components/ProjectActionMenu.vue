@@ -1,0 +1,26 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { Project } from '../../shared/types/project'
+import { isProjectAction, projectMenuItems, type ProjectAction } from '../utils/project-menu'
+import ActionMenu from './ActionMenu.vue'
+
+const props = defineProps<{
+  project: Project
+}>()
+
+const emit = defineEmits<{
+  action: [action: ProjectAction, project: Project]
+}>()
+
+const items = computed(() => projectMenuItems(props.project))
+
+function onSelect(key: string): void {
+  if (isProjectAction(key)) {
+    emit('action', key, props.project)
+  }
+}
+</script>
+
+<template>
+  <ActionMenu :label="`Actions for ${project.name}`" :items="items" @select="onSelect" />
+</template>

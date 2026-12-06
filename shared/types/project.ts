@@ -11,5 +11,5 @@ export interface Project {
 }
 
 export interface ProjectNode extends Project {
-  children: Project[]
+  children: ProjectNode[]
 }

@@ -31,6 +31,16 @@ describe('project mapper', () => {
     })
   })
 
+  it('nests sub-groups at any depth', () => {
+    const tree = toProjectTree([
+      record({ id: 'a' }),
+      record({ id: 'a1', parentId: 'a' }),
+      record({ id: 'a11', parentId: 'a1' }),
+    ])
+
+    expect(tree[0]?.children[0]?.children.map(child => child.id)).toEqual(['a11'])
+  })
+
   it('nests children under their group and keeps the order', () => {
     const tree = toProjectTree([
       record({ id: 'b', name: 'b' }),

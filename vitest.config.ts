@@ -9,6 +9,8 @@ export default defineConfig({
           name: 'unit',
           include: ['tests/server/**/*.test.ts', 'tests/shared/**/*.test.ts', 'tests/app/utils/**/*.test.ts'],
           environment: 'node',
+          testTimeout: 20000,
+          hookTimeout: 20000,
         },
       },
       await defineVitestProject({

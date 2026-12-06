@@ -86,17 +86,28 @@ describe('ProjectService', () => {
       ).rejects.toMatchObject({ kind: 'invalid_parent', message: 'Group not found' })
     })
 
-    it('rejects nested groups', async () => {
+    it('attaches a project to a sub-group', async () => {
       const group = await createGroup()
-      const api = await service.create({ name: 'api', path: fixture.dir('group', 'api'), parentId: group.id, pinned: false, tags: [] })
+      const web = await service.create({ name: 'web', path: fixture.dir('group', 'web'), parentId: group.id, pinned: false, tags: [] })
 
-      await expect(
-        service.create({ name: 'web', path: fixture.dir('group', 'web'), parentId: api.id, pinned: false, tags: [] }),
-      ).rejects.toMatchObject({ kind: 'invalid_parent', message: 'Groups cannot be nested' })
+      const ui = await service.create({ name: 'ui', path: fixture.dir('group', 'web', 'packages', 'ui'), parentId: web.id, pinned: false, tags: [] })
+
+      expect(ui.parentId).toBe(web.id)
     })
   })
 
   describe('list', () => {
+    it('nests sub-groups at any depth', async () => {
+      const group = await createGroup()
+      const web = await service.create({ name: 'web', path: fixture.dir('group', 'web'), parentId: group.id, pinned: false, tags: [] })
+      await service.create({ name: 'ui', path: fixture.dir('group', 'web', 'packages', 'ui'), parentId: web.id, pinned: false, tags: [] })
+
+      const [root] = await service.list()
+
+      expect(root?.children[0]?.name).toBe('web')
+      expect(root?.children[0]?.children.map(child => child.name)).toEqual(['ui'])
+    })
+
     it('returns top-level projects with their children, pinned first', async () => {
       const group = await createGroup()
       await service.create({ name: 'web', path: fixture.dir('group', 'web'), parentId: group.id, pinned: false, tags: [] })
@@ -140,12 +151,22 @@ describe('ProjectService', () => {
       await expect(service.update(group.id, { parentId: group.id })).rejects.toMatchObject({ kind: 'invalid_parent' })
     })
 
-    it('rejects moving a group with children into another group', async () => {
+    it('moves a group with its children into another group', async () => {
+      const web = await service.create({ name: 'web', path: fixture.dir('group', 'web'), parentId: null, pinned: false, tags: [] })
+      await service.create({ name: 'ui', path: fixture.dir('group', 'web', 'packages', 'ui'), parentId: web.id, pinned: false, tags: [] })
       const group = await createGroup()
-      await service.create({ name: 'api', path: fixture.dir('group', 'api'), parentId: group.id, pinned: false, tags: [] })
-      const other = await service.create({ name: 'other', path: fixture.dir('other'), parentId: null, pinned: false, tags: [] })
 
-      await expect(service.update(group.id, { parentId: other.id })).rejects.toMatchObject({ kind: 'invalid_parent' })
+      await service.update(web.id, { parentId: group.id })
+
+      const [root] = await service.list()
+      expect(root?.children[0]?.children.map(child => child.name)).toEqual(['ui'])
+    })
+
+    it('rejects a descendant as group', async () => {
+      const group = await createGroup()
+      const web = await service.create({ name: 'web', path: fixture.dir('group', 'web'), parentId: group.id, pinned: false, tags: [] })
+
+      await expect(service.update(group.id, { parentId: web.id })).rejects.toMatchObject({ kind: 'invalid_parent' })
     })
 
     it('rejects a group path that no longer contains its children', async () => {

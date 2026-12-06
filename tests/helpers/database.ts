@@ -15,7 +15,7 @@ export async function createTestDatabase(options: { migrate: boolean } = { migra
   const directory = await mkdtemp(join(tmpdir(), 'hangar-db-'))
   const url = `file:${join(directory, 'test.db')}`
   if (options.migrate) {
-    execFileSync('pnpm', ['exec', 'prisma', 'migrate', 'deploy'], {
+    execFileSync('node_modules/.bin/prisma', ['migrate', 'deploy'], {
       env: { ...process.env, DATABASE_URL: url },
       stdio: 'ignore',
     })
