@@ -5,18 +5,21 @@ import type { Project, ProjectNode } from '../../shared/types/project'
 import type { ProjectAction } from '../utils/project-menu'
 import { descendantIds, formatRelativeTime } from '../utils/projects'
 import { flattenTree } from '../utils/tree'
-import ProjectActionMenu from './ProjectActionMenu.vue'
+import GroupToggle from './GroupToggle.vue'
+import ProjectQuickActions from './ProjectQuickActions.vue'
 
 const props = defineProps<{
   projects: ProjectNode[]
+  collapsed: Set<string>
   now: Date
 }>()
 
 const emit = defineEmits<{
-  action: [action: ProjectAction, project: Project]
+  'action': [action: ProjectAction, project: Project]
+  'toggle-group': [id: string]
 }>()
 
-const rows = computed(() => flattenTree(props.projects))
+const rows = computed(() => flattenTree(props.projects, node => !props.collapsed.has(node.id)))
 </script>
 
 <template>
@@ -26,7 +29,7 @@ const rows = computed(() => flattenTree(props.projects))
         <th class="mono-label">Project</th>
         <th class="mono-label">Folder</th>
         <th class="mono-label">Tags</th>
-        <th class="mono-label">Updated</th>
+        <th class="mono-label">Opened</th>
         <th><span class="sr-only">Actions</span></th>
       </tr>
     </thead>
@@ -40,11 +43,25 @@ const rows = computed(() => flattenTree(props.projects))
       >
         <td>
           <div class="name">
+            <GroupToggle
+              v-if="row.node.children.length > 0"
+              :name="row.node.name"
+              :expanded="!collapsed.has(row.node.id)"
+              @toggle="emit('toggle-group', row.node.id)"
+            />
+            <span v-else class="toggle-spacer" />
             <span class="name-icon" :class="{ group: row.node.children.length > 0 }">
               <FolderTree v-if="row.node.children.length > 0" :size="15" />
               <Folder v-else :size="15" />
             </span>
-            <span class="name-text">{{ row.node.name }}</span>
+            <button
+              type="button"
+              class="name-text"
+              :title="`Open ${row.node.name} in VS Code`"
+              @click="emit('action', 'vscode', row.node)"
+            >
+              {{ row.node.name }}
+            </button>
             <Pin v-if="row.node.pinned" :size="13" class="pin" aria-label="Pinned" />
             <span v-if="row.node.children.length > 0" class="count mono">{{ descendantIds(row.node).length }}</span>
           </div>
@@ -55,10 +72,10 @@ const rows = computed(() => flattenTree(props.projects))
             <span v-for="tag in row.node.tags" :key="tag" class="tag">{{ tag }}</span>
           </div>
         </td>
-        <td class="updated mono">{{ formatRelativeTime(row.node.updatedAt, now) }}</td>
+        <td class="updated mono">{{ row.node.lastOpenedAt ? formatRelativeTime(row.node.lastOpenedAt, now) : 'never' }}</td>
         <td>
           <div class="actions">
-            <ProjectActionMenu :project="row.node" @action="(action, project) => emit('action', action, project)" />
+            <ProjectQuickActions :project="row.node" @action="(action, project) => emit('action', action, project)" />
           </div>
         </td>
       </tr>
@@ -92,7 +109,7 @@ th:nth-child(4) {
 }
 
 th:nth-child(5) {
-  width: 56px;
+  width: 84px;
 }
 
 td {
@@ -109,8 +126,13 @@ tr:hover td {
 .name {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
+}
+
+.toggle-spacer {
+  flex: none;
+  width: 20px;
 }
 
 .nested .name {
@@ -122,8 +144,8 @@ tr:hover td {
   content: "";
   position: absolute;
   top: -27px;
-  left: calc(var(--depth) * 26px - 13px);
-  width: 9px;
+  left: calc(var(--depth) * 26px - 16px);
+  width: 12px;
   height: 36px;
   border-bottom: 1px solid var(--color-border-strong);
   border-left: 1px solid var(--color-border-strong);
@@ -148,9 +170,20 @@ tr:hover td {
 
 .name-text {
   overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
   font-weight: 500;
+  text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.name-text:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .pin {

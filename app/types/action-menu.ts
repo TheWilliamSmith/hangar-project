@@ -5,4 +5,5 @@ export interface ActionMenuItem {
   label: string
   icon: Component
   danger?: boolean
+  divider?: boolean
 }

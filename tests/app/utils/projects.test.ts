@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isProjectAction, projectMenuItems } from '../../../app/utils/project-menu'
+import { isOpenTarget, isProjectAction, projectMenuItems } from '../../../app/utils/project-menu'
 import {
   computeProjectStats,
   descendantIds,
@@ -91,10 +91,21 @@ describe('project utils', () => {
   })
 
   it('builds the project menu', () => {
-    expect(projectMenuItems(project({ pinned: false })).map(item => item.label)).toEqual(['Pin', 'Edit', 'Delete'])
-    expect(projectMenuItems(project({ pinned: true }))[0]?.label).toBe('Unpin')
+    expect(projectMenuItems(project({ pinned: false })).map(item => item.key)).toEqual([
+      'vscode',
+      'warp-tab',
+      'warp-window',
+      'toggle-pin',
+      'edit',
+      'remove',
+    ])
+    expect(projectMenuItems(project({ pinned: false })).find(item => item.key === 'toggle-pin')).toMatchObject({ label: 'Pin', divider: true })
+    expect(projectMenuItems(project({ pinned: true })).find(item => item.key === 'toggle-pin')?.label).toBe('Unpin')
     expect(isProjectAction('edit')).toBe(true)
+    expect(isProjectAction('warp-window')).toBe(true)
     expect(isProjectAction('open')).toBe(false)
+    expect(isOpenTarget('vscode')).toBe(true)
+    expect(isOpenTarget('edit')).toBe(false)
   })
 
   it('parses tags separated by commas or spaces', () => {

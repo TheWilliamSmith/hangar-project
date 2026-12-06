@@ -21,6 +21,10 @@ describe('tree utils', () => {
     ])
   })
 
+  it('skips the children of nodes that are not expanded', () => {
+    expect(flattenTree(tree, item => item.id !== 'a1').map(item => item.node.id)).toEqual(['a', 'a1', 'b'])
+  })
+
   it('returns the nodes only', () => {
     expect(flattenNodes(tree).map(item => item.id)).toEqual(['a', 'a1', 'a11', 'b'])
   })

@@ -11,6 +11,7 @@ export function createProjectRepository(prisma: PrismaClient): ProjectRepository
     findChildren: id => prisma.project.findMany({ where: { parentId: id }, orderBy: ORDER }),
     create: data => prisma.project.create({ data }),
     update: (id, data) => prisma.project.update({ where: { id }, data }),
+    markOpened: (id, at) => prisma.project.update({ where: { id }, data: { lastOpenedAt: at } }),
     async delete(id) {
       await prisma.project.delete({ where: { id } })
     },

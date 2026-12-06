@@ -188,6 +188,23 @@ describe('ProjectService', () => {
     })
   })
 
+  describe('open', () => {
+    it('records the opening time and returns the deep link', async () => {
+      const openedAt = new Date('2026-12-06T09:30:00.000Z')
+      const clocked = createProjectService(createProjectRepository(database.prisma), createPathValidator(fixture.root), () => openedAt)
+      const project = await clocked.create({ name: 'hangar', path: fixture.dir('hangar'), parentId: null, pinned: false, tags: [] })
+
+      const result = await clocked.open(project.id, 'warp-tab')
+
+      expect(result).toEqual({ url: `warp://action/new_tab?path=${encodeURIComponent(fixture.dir('hangar'))}` })
+      await expect(clocked.get(project.id)).resolves.toMatchObject({ lastOpenedAt: openedAt.toISOString() })
+    })
+
+    it('rejects an unknown id', async () => {
+      await expect(service.open('missing', 'vscode')).rejects.toMatchObject({ kind: 'not_found' })
+    })
+  })
+
   describe('remove', () => {
     it('deletes a group with its children', async () => {
       const group = await createGroup()

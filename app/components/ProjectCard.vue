@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import type { Project } from '../../shared/types/project'
 import type { ProjectAction } from '../utils/project-menu'
 import { relativePath } from '../utils/projects'
-import ProjectActionMenu from './ProjectActionMenu.vue'
+import ProjectQuickActions from './ProjectQuickActions.vue'
 
 const props = defineProps<{
   project: Project
@@ -22,9 +22,16 @@ const emit = defineEmits<{
   <article class="project-card" :class="{ pinned: project.pinned }" data-testid="project-card">
     <div class="head">
       <Folder :size="15" class="icon" />
-      <span class="name" :title="project.name">{{ project.name }}</span>
+      <button
+        type="button"
+        class="name"
+        :title="`Open ${project.name} in VS Code`"
+        @click="emit('action', 'vscode', project)"
+      >
+        {{ project.name }}
+      </button>
       <Pin v-if="project.pinned" :size="12" class="pin" aria-label="Pinned" />
-      <ProjectActionMenu :project="project" class="menu" @action="(action, target) => emit('action', action, target)" />
+      <ProjectQuickActions :project="project" class="menu" @action="(action, target) => emit('action', action, target)" />
     </div>
     <p v-if="path !== project.name" class="path mono" :title="project.path">{{ path }}</p>
     <div v-if="project.tags.length" class="tags">
@@ -69,9 +76,20 @@ const emit = defineEmits<{
 
 .name {
   overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
   font-weight: 550;
+  text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.name:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .pin {

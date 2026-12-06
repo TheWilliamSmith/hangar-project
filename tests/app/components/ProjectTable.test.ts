@@ -11,7 +11,7 @@ describe('ProjectTable', () => {
   const projects = [node({ id: 'group', name: 'group', path: '/Users/dev/group', pinned: true }, [web]), node({ id: 'solo', name: 'solo' })]
 
   it('renders every level of the tree with its depth', async () => {
-    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now } })
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, collapsed: new Set<string>() } })
 
     const rows = wrapper.findAll('[data-testid="project-row"]')
     expect(rows.map(row => row.find('.name-text').text())).toEqual(['group', 'web', 'ui', 'solo'])
@@ -20,24 +20,66 @@ describe('ProjectTable', () => {
     expect(rows[1]?.text()).toContain('nuxt')
   })
 
-  it('opens the row menu with pin, edit and delete', async () => {
-    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now } })
+  it('opens the row menu with open, pin, edit and delete', async () => {
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, collapsed: new Set<string>() } })
 
     await wrapper.find('[aria-label="Actions for solo"]').trigger('click')
 
-    expect(wrapper.findAll('[role="menuitem"]').map(item => item.text())).toEqual(['Pin', 'Edit', 'Delete'])
+    expect(wrapper.findAll('[role="menuitem"]').map(item => item.text())).toEqual([
+      'Open in VS Code',
+      'Open in Warp tab',
+      'Open in Warp window',
+      'Pin',
+      'Edit',
+      'Delete',
+    ])
+  })
+
+  it('hides the children of a collapsed group', async () => {
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, collapsed: new Set(['web']) } })
+
+    expect(wrapper.findAll('[data-testid="project-row"] .name-text').map(name => name.text())).toEqual(['group', 'web', 'solo'])
+    expect(wrapper.find('[aria-label="Expand web"]').attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('[aria-label="Collapse group"]').attributes('aria-expanded')).toBe('true')
+  })
+
+  it('emits the toggled group', async () => {
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, collapsed: new Set<string>() } })
+
+    await wrapper.find('[aria-label="Collapse web"]').trigger('click')
+
+    expect(wrapper.emitted('toggle-group')).toEqual([['web']])
+  })
+
+  it('opens in VS Code from the name and in Warp from the terminal button', async () => {
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, collapsed: new Set<string>() } })
+
+    await wrapper.find('[title="Open ui in VS Code"]').trigger('click')
+    await wrapper.find('[aria-label="Open solo in Warp"]').trigger('click')
+
+    expect(wrapper.emitted('action')).toEqual([
+      ['vscode', ui],
+      ['warp-tab', projects[1]],
+    ])
+  })
+
+  it('shows when each project was last opened', async () => {
+    const opened = [node({ id: 'a', name: 'a', lastOpenedAt: '2026-12-06T11:00:00.000Z' }), node({ id: 'b', name: 'b' })]
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects: opened, now, collapsed: new Set<string>() } })
+
+    expect(wrapper.findAll('.updated').map(cell => cell.text())).toEqual(['1 hr. ago', 'never'])
   })
 
   it('offers to unpin a pinned project', async () => {
-    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now } })
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, collapsed: new Set<string>() } })
 
     await wrapper.find('[aria-label="Actions for group"]').trigger('click')
 
     expect(wrapper.find('[data-key="toggle-pin"]').text()).toBe('Unpin')
   })
 
-  it.each(['toggle-pin', 'edit', 'remove'])('emits the %s action with the project', async (action) => {
-    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now } })
+  it.each(['vscode', 'warp-tab', 'warp-window', 'toggle-pin', 'edit', 'remove'])('emits the %s action from the menu', async (action) => {
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, collapsed: new Set<string>() } })
 
     await wrapper.find('[aria-label="Actions for ui"]').trigger('click')
     await wrapper.find(`[data-key="${action}"]`).trigger('click')

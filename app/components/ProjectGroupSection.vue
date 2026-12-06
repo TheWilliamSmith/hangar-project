@@ -4,17 +4,22 @@ import { computed } from 'vue'
 import type { Project, ProjectNode } from '../../shared/types/project'
 import type { ProjectAction } from '../utils/project-menu'
 import { descendantIds, isGroup, relativePath } from '../utils/projects'
-import ProjectActionMenu from './ProjectActionMenu.vue'
+import GroupToggle from './GroupToggle.vue'
 import ProjectCard from './ProjectCard.vue'
+import ProjectQuickActions from './ProjectQuickActions.vue'
 
 const props = defineProps<{
   group: ProjectNode
   parentPath: string | null
+  collapsed: Set<string>
 }>()
 
 const emit = defineEmits<{
-  action: [action: ProjectAction, project: Project]
+  'action': [action: ProjectAction, project: Project]
+  'toggle-group': [id: string]
 }>()
+
+const expanded = computed(() => !props.collapsed.has(props.group.id))
 
 const leaves = computed(() => props.group.children.filter(child => !isGroup(child)))
 const subgroups = computed(() => props.group.children.filter(isGroup))
@@ -29,15 +34,20 @@ function forward(action: ProjectAction, project: Project): void {
 <template>
   <section class="group" data-testid="project-group">
     <header class="group-head">
+      <GroupToggle :name="group.name" :expanded="expanded" @toggle="emit('toggle-group', group.id)" />
       <span class="group-icon"><FolderTree :size="15" /></span>
-      <h4 class="group-name">{{ group.name }}</h4>
+      <h4 class="group-name">
+        <button type="button" :title="`Open ${group.name} in VS Code`" @click="forward('vscode', group)">
+          {{ group.name }}
+        </button>
+      </h4>
       <Pin v-if="group.pinned" :size="12" class="pin" aria-label="Pinned" />
       <span class="group-count mono">{{ total }}</span>
       <span v-if="path !== group.name" class="group-path mono" :title="group.path">{{ path }}</span>
-      <ProjectActionMenu :project="group" class="group-menu" @action="forward" />
+      <ProjectQuickActions :project="group" class="group-menu" @action="forward" />
     </header>
 
-    <div class="group-body">
+    <div v-if="expanded" class="group-body">
       <div v-if="leaves.length" class="grid">
         <ProjectCard
           v-for="child in leaves"
@@ -52,7 +62,9 @@ function forward(action: ProjectAction, project: Project): void {
         :key="subgroup.id"
         :group="subgroup"
         :parent-path="group.path"
+        :collapsed="collapsed"
         @action="forward"
+        @toggle-group="id => emit('toggle-group', id)"
       />
     </div>
   </section>
@@ -91,6 +103,20 @@ function forward(action: ProjectAction, project: Project): void {
   white-space: nowrap;
 }
 
+.group-name button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: inherit;
+  cursor: pointer;
+}
+
+.group-name button:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .pin {
   flex: none;
   color: var(--color-accent);
@@ -120,7 +146,7 @@ function forward(action: ProjectAction, project: Project): void {
 .group-body {
   display: grid;
   gap: 16px;
-  margin-left: 12px;
+  margin-left: 9px;
   padding-left: 20px;
   border-left: 1px solid var(--color-border);
 }

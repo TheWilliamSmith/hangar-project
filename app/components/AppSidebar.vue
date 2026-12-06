@@ -1,13 +1,20 @@
 <script setup lang="ts">
-import { FolderGit2, FolderSearch, LayoutGrid, Pin, Warehouse } from 'lucide-vue-next'
+import { Clock, FolderSearch, LayoutGrid, Pin, Search, Warehouse } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { flattenProjects } from '../utils/projects'
+import { recentProjects } from '../utils/search'
+import SidebarProjectList from './SidebarProjectList.vue'
+
+const RECENT_LIMIT = 5
 
 const { projects } = useProjects()
 const { health } = useHealth()
+const { open } = useLauncher()
+const palette = useCommandPalette()
 
-const total = computed(() => flattenProjects(projects.value).length)
-const pinned = computed(() => flattenProjects(projects.value).filter(project => project.pinned))
+const all = computed(() => flattenProjects(projects.value))
+const pinned = computed(() => all.value.filter(project => project.pinned))
+const recent = computed(() => recentProjects(all.value, RECENT_LIMIT))
 const rootReady = computed(() => health.value?.projectsRootReadable === true)
 </script>
 
@@ -18,11 +25,17 @@ const rootReady = computed(() => health.value?.projectsRootReadable === true)
       <span class="brand-name">hangar</span>
     </div>
 
+    <button type="button" class="search" @click="palette.open">
+      <Search :size="15" />
+      <span>Search projects</span>
+      <span class="search-keys"><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd></span>
+    </button>
+
     <nav class="nav">
       <NuxtLink to="/" class="nav-item" exact-active-class="active">
         <LayoutGrid :size="17" />
         <span>Projects</span>
-        <span class="nav-count mono">{{ total }}</span>
+        <span class="nav-count mono">{{ all.length }}</span>
       </NuxtLink>
       <NuxtLink to="/import" class="nav-item" active-class="active">
         <FolderSearch :size="17" />
@@ -30,19 +43,8 @@ const rootReady = computed(() => health.value?.projectsRootReadable === true)
       </NuxtLink>
     </nav>
 
-    <section class="section">
-      <h2 class="section-title">
-        <Pin :size="13" />
-        Pinned
-      </h2>
-      <ul v-if="pinned.length" class="pinned">
-        <li v-for="project in pinned" :key="project.id" class="pinned-item">
-          <FolderGit2 :size="15" />
-          <span class="pinned-name">{{ project.name }}</span>
-        </li>
-      </ul>
-      <p v-else class="section-empty">Pin a project to keep it here.</p>
-    </section>
+    <SidebarProjectList title="Pinned" :icon="Pin" :projects="pinned" empty="Pin a project to keep it here." @launch="open" />
+    <SidebarProjectList title="Recent" :icon="Clock" :projects="recent" empty="Projects you open show up here." @launch="open" />
 
     <div class="root-card">
       <div class="root-head">
@@ -85,6 +87,30 @@ const rootReady = computed(() => health.value?.projectsRootReadable === true)
   letter-spacing: -0.01em;
 }
 
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  margin-top: -8px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-subtle);
+  cursor: pointer;
+}
+
+.search:hover {
+  border-color: var(--color-border-strong);
+}
+
+.search-keys {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: auto;
+}
+
 .nav {
   display: grid;
   gap: 2px;
@@ -114,53 +140,6 @@ const rootReady = computed(() => health.value?.projectsRootReadable === true)
 .nav-count {
   margin-left: auto;
   color: var(--color-text-subtle);
-}
-
-.section {
-  display: grid;
-  gap: 8px;
-  padding: 0 4px;
-}
-
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 8px;
-  color: var(--color-text-muted);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.section-empty {
-  padding: 0 8px;
-  color: var(--color-text-subtle);
-  font-size: 13px;
-}
-
-.pinned {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pinned-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 34px;
-  padding: 0 8px;
-  border-radius: var(--radius-sm);
-  color: var(--color-text-muted);
-}
-
-.pinned-name {
-  overflow: hidden;
-  color: var(--color-text);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .root-card {

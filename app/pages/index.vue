@@ -2,6 +2,7 @@
 import { FolderPlus, LayoutGrid, Plus, Rows3, Search } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import type { CreateProjectInput } from '../../shared/schemas/project'
+import type { OpenTarget } from '../../shared/types/launch'
 import type { Project } from '../../shared/types/project'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import PageHeader from '../components/PageHeader.vue'
@@ -10,7 +11,7 @@ import ProjectFormDialog from '../components/ProjectFormDialog.vue'
 import ProjectTable from '../components/ProjectTable.vue'
 import SegmentedControl from '../components/SegmentedControl.vue'
 import StatCard from '../components/StatCard.vue'
-import type { ProjectAction } from '../utils/project-menu'
+import { isOpenTarget, type ProjectAction } from '../utils/project-menu'
 import {
   computeProjectStats,
   descendantIds,
@@ -39,6 +40,10 @@ const viewOptions = [
 
 const query = ref('')
 const visibleProjects = computed(() => filterProjectTree(projects.value, query.value))
+
+const { open } = useLauncher()
+const { collapsed, toggle: toggleGroup } = useCollapsedGroups()
+const visibleCollapsed = computed(() => (query.value.trim() ? new Set<string>() : collapsed.value))
 
 const formOpen = ref(false)
 const editing = ref<Project | null>(null)
@@ -105,13 +110,17 @@ function togglePin(project: Project): Promise<void> {
   )
 }
 
-const actions: Record<ProjectAction, (project: Project) => unknown> = {
+const actions: Record<Exclude<ProjectAction, OpenTarget>, (project: Project) => unknown> = {
   'toggle-pin': togglePin,
   'edit': openEdit,
   'remove': openDelete,
 }
 
 function onAction(action: ProjectAction, project: Project): void {
+  if (isOpenTarget(action)) {
+    open(project, action)
+    return
+  }
   actions[action](project)
 }
 
@@ -175,8 +184,21 @@ function confirmDelete(): Promise<void> {
 
         <template v-if="projects.length">
           <p v-if="!visibleProjects.length" class="no-match">No project matches "{{ query }}".</p>
-          <ProjectTable v-else-if="view === 'table'" :projects="visibleProjects" :now="now" @action="onAction" />
-          <ProjectCardView v-else :projects="visibleProjects" @action="onAction" />
+          <ProjectTable
+            v-else-if="view === 'table'"
+            :projects="visibleProjects"
+            :collapsed="visibleCollapsed"
+            :now="now"
+            @action="onAction"
+            @toggle-group="toggleGroup"
+          />
+          <ProjectCardView
+            v-else
+            :projects="visibleProjects"
+            :collapsed="visibleCollapsed"
+            @action="onAction"
+            @toggle-group="toggleGroup"
+          />
         </template>
 
         <div v-else class="empty">

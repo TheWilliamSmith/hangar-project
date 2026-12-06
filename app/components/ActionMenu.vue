@@ -67,7 +67,7 @@ onBeforeUnmount(close)
       <Menu :size="16" />
     </button>
     <ul v-if="open" class="menu-list" role="menu">
-      <li v-for="item in items" :key="item.key" role="none">
+      <li v-for="item in items" :key="item.key" role="none" :class="{ divider: item.divider }">
         <button
           type="button"
           role="menuitem"
@@ -103,7 +103,7 @@ onBeforeUnmount(close)
   z-index: 20;
   display: grid;
   gap: 2px;
-  min-width: 168px;
+  min-width: 200px;
   margin: 0;
   padding: 6px;
   border: 1px solid var(--color-border);
@@ -111,6 +111,12 @@ onBeforeUnmount(close)
   background: var(--color-surface);
   box-shadow: var(--shadow-dialog);
   list-style: none;
+}
+
+.divider {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--color-border);
 }
 
 .menu-item {

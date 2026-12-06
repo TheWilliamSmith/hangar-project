@@ -8,10 +8,12 @@ import ProjectGroupSection from './ProjectGroupSection.vue'
 
 const props = defineProps<{
   projects: ProjectNode[]
+  collapsed: Set<string>
 }>()
 
 const emit = defineEmits<{
-  action: [action: ProjectAction, project: Project]
+  'action': [action: ProjectAction, project: Project]
+  'toggle-group': [id: string]
 }>()
 
 const standalone = computed(() => props.projects.filter(project => !isGroup(project)))
@@ -42,7 +44,9 @@ function forward(action: ProjectAction, project: Project): void {
       :key="group.id"
       :group="group"
       :parent-path="null"
+      :collapsed="collapsed"
       @action="forward"
+      @toggle-group="id => emit('toggle-group', id)"
     />
   </div>
 </template>

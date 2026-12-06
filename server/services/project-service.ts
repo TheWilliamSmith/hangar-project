@@ -2,10 +2,15 @@ import type { CreateProjectInput, UpdateProjectInput } from '../../shared/schema
 import type { Project } from '../../shared/types/project'
 import { DomainError } from '../errors/domain-error'
 import { serializeTags, toProject, toProjectTree } from '../mappers/project'
+import { buildDeepLink } from './deep-links'
 import type { PathValidator, ProjectRecord, ProjectRepository, ProjectService } from '../types/project'
 import { isInside } from './path-validator'
 
-export function createProjectService(repository: ProjectRepository, paths: PathValidator): ProjectService {
+export function createProjectService(
+  repository: ProjectRepository,
+  paths: PathValidator,
+  now: () => Date = () => new Date(),
+): ProjectService {
   async function findOrFail(id: string): Promise<ProjectRecord> {
     const project = await repository.findById(id)
     if (!project) {
@@ -93,6 +98,12 @@ export function createProjectService(repository: ProjectRepository, paths: PathV
     async remove(id) {
       await findOrFail(id)
       await repository.delete(id)
+    },
+
+    async open(id, target) {
+      const project = await findOrFail(id)
+      await repository.markOpened(project.id, now())
+      return { url: buildDeepLink(target, project.path) }
     },
   }
 }

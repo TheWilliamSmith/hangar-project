@@ -1,4 +1,5 @@
 import type { CreateProjectInput, UpdateProjectInput } from '../../shared/schemas/project'
+import type { OpenResult, OpenTarget } from '../../shared/types/launch'
 import type { Project, ProjectNode } from '../../shared/types/project'
 
 export interface ProjectRecord {
@@ -28,6 +29,7 @@ export interface ProjectRepository {
   findChildren(id: string): Promise<ProjectRecord[]>
   create(data: ProjectData): Promise<ProjectRecord>
   update(id: string, data: Partial<ProjectData>): Promise<ProjectRecord>
+  markOpened(id: string, at: Date): Promise<ProjectRecord>
   delete(id: string): Promise<void>
 }
 
@@ -41,4 +43,5 @@ export interface ProjectService {
   create(input: CreateProjectInput): Promise<Project>
   update(id: string, input: UpdateProjectInput): Promise<Project>
   remove(id: string): Promise<void>
+  open(id: string, target: OpenTarget): Promise<OpenResult>
 }

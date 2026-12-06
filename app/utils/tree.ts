@@ -7,8 +7,15 @@ export interface FlatNode<T> {
   depth: number
 }
 
-export function flattenTree<T extends TreeNode<T>>(nodes: T[], depth = 0): FlatNode<T>[] {
-  return nodes.flatMap(node => [{ node, depth }, ...flattenTree(node.children, depth + 1)])
+export function flattenTree<T extends TreeNode<T>>(
+  nodes: T[],
+  expand: (node: T) => boolean = () => true,
+  depth = 0,
+): FlatNode<T>[] {
+  return nodes.flatMap(node => [
+    { node, depth },
+    ...(expand(node) ? flattenTree(node.children, expand, depth + 1) : []),
+  ])
 }
 
 export function flattenNodes<T extends TreeNode<T>>(nodes: T[]): T[] {
