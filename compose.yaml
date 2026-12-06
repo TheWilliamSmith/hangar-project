@@ -5,8 +5,6 @@ services:
     build: .
     image: hangar:latest
     restart: unless-stopped
-    ports:
-      - "3000:3000"
     environment:
       NUXT_PROJECTS_ROOT: ${PROJECTS_ROOT}
       DATABASE_URL: file:/data/hangar.db
@@ -16,6 +14,19 @@ services:
     read_only: true
     security_opt:
       - no-new-privileges:true
+    networks:
+      - devproxy
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: devproxy
+      traefik.http.routers.hangar.entrypoints: web
+      traefik.http.routers.hangar.rule: Host(`hangar.localhost`)
+      traefik.http.routers.hangar.service: hangar
+      traefik.http.services.hangar.loadbalancer.server.port: "3000"
+
+networks:
+  devproxy:
+    external: true
 
 volumes:
   hangar-data:
