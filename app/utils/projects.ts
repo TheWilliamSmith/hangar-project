@@ -1,15 +1,11 @@
 import type { Project, ProjectNode } from '../../shared/types/project'
+import { flattenNodes, flattenTree } from './tree'
 
 export interface ProjectStats {
   projects: number
   groups: number
   pinned: number
   openedThisWeek: number
-}
-
-export interface FlatProject {
-  project: ProjectNode
-  depth: number
 }
 
 export interface GroupOption {
@@ -19,12 +15,8 @@ export interface GroupOption {
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
-export function flattenTree(nodes: ProjectNode[], depth = 0): FlatProject[] {
-  return nodes.flatMap(node => [{ project: node, depth }, ...flattenTree(node.children, depth + 1)])
-}
-
 export function flattenProjects(nodes: ProjectNode[]): ProjectNode[] {
-  return flattenTree(nodes).map(item => item.project)
+  return flattenNodes(nodes)
 }
 
 export function findProject(nodes: ProjectNode[], id: string): ProjectNode | null {
@@ -47,8 +39,8 @@ export function groupOptions(nodes: ProjectNode[], excludedId: string | null): G
     descendantIds(target).forEach(id => excluded.add(id))
   }
   return flattenTree(nodes)
-    .filter(item => !excluded.has(item.project.id))
-    .map(item => ({ id: item.project.id, label: `${'\u00A0'.repeat(item.depth * 3)}${item.project.name}` }))
+    .filter(item => !excluded.has(item.node.id))
+    .map(item => ({ id: item.node.id, label: `${'\u00A0'.repeat(item.depth * 3)}${item.node.name}` }))
 }
 
 function matches(project: Project, query: string): boolean {

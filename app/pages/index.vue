@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import type { CreateProjectInput } from '../../shared/schemas/project'
 import type { Project } from '../../shared/types/project'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
+import PageHeader from '../components/PageHeader.vue'
 import ProjectCardView from '../components/ProjectCardView.vue'
 import ProjectFormDialog from '../components/ProjectFormDialog.vue'
 import ProjectTable from '../components/ProjectTable.vue'
@@ -130,22 +131,19 @@ function confirmDelete(): Promise<void> {
 
 <template>
   <div class="page">
-    <header class="topbar">
-      <h1 class="topbar-title">Projects</h1>
-      <div class="topbar-actions">
-        <SegmentedControl v-model="view" label="View" :options="viewOptions" />
-        <button type="button" class="btn btn-primary" @click="openCreate">
-          <Plus :size="16" />
-          New project
-        </button>
-      </div>
-    </header>
+    <PageHeader title="Projects">
+      <SegmentedControl v-model="view" label="View" :options="viewOptions" />
+      <button type="button" class="btn btn-primary" @click="openCreate">
+        <Plus :size="16" />
+        New project
+      </button>
+    </PageHeader>
 
-    <div class="content">
-      <section v-if="view === 'table'" class="intro">
+    <div class="page-content">
+      <section v-if="view === 'table'" class="page-intro">
         <div>
-          <h2 class="intro-title">Your workspace</h2>
-          <p class="intro-text">
+          <h2 class="page-intro-title">Your workspace</h2>
+          <p class="page-intro-text">
             {{ stats.projects }} project{{ stats.projects === 1 ? '' : 's' }} registered, {{ stats.groups }} group{{ stats.groups === 1 ? '' : 's' }}.
           </p>
         </div>
@@ -173,7 +171,7 @@ function confirmDelete(): Promise<void> {
           </label>
         </header>
 
-        <p v-if="actionError && !formOpen && !deleting" class="list-error" role="alert">{{ actionError }}</p>
+        <p v-if="actionError && !formOpen && !deleting" class="banner banner-danger list-error" role="alert">{{ actionError }}</p>
 
         <template v-if="projects.length">
           <p v-if="!visibleProjects.length" class="no-match">No project matches "{{ query }}".</p>
@@ -217,46 +215,6 @@ function confirmDelete(): Promise<void> {
 </template>
 
 <style scoped>
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 76px;
-  padding: 0 28px;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.topbar-title {
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.content {
-  display: grid;
-  gap: 24px;
-  padding: 28px;
-}
-
-.intro {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.intro-title {
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.intro-text {
-  margin-top: 4px;
-  color: var(--color-text-muted);
-  font-size: 15px;
-}
-
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -265,21 +223,6 @@ function confirmDelete(): Promise<void> {
 
 .list {
   padding: 22px 12px 8px;
-}
-
-.list-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 12px 18px;
-}
-
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 
 .search {
@@ -314,53 +257,8 @@ function confirmDelete(): Promise<void> {
   text-align: center;
 }
 
-.list-title {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.list-subtitle {
-  margin-top: 2px;
-  color: var(--color-text-muted);
-}
-
 .list-error {
   margin: 0 12px 14px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-  font-size: 13px;
-}
-
-.empty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 48px 24px 56px;
-  text-align: center;
-}
-
-.empty-icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 6px;
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-
-.empty-title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.empty-text {
-  margin-bottom: 10px;
-  color: var(--color-text-muted);
 }
 
 @media (width <= 1100px) {

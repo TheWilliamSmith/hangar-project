@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FolderGit2, LayoutGrid, Pin, Warehouse } from 'lucide-vue-next'
+import { FolderGit2, FolderSearch, LayoutGrid, Pin, Warehouse } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { flattenProjects } from '../utils/projects'
 
@@ -19,10 +19,14 @@ const rootReady = computed(() => health.value?.projectsRootReadable === true)
     </div>
 
     <nav class="nav">
-      <NuxtLink to="/" class="nav-item" active-class="active">
+      <NuxtLink to="/" class="nav-item" exact-active-class="active">
         <LayoutGrid :size="17" />
         <span>Projects</span>
         <span class="nav-count mono">{{ total }}</span>
+      </NuxtLink>
+      <NuxtLink to="/import" class="nav-item" active-class="active">
+        <FolderSearch :size="17" />
+        <span>Import</span>
       </NuxtLink>
     </nav>
 

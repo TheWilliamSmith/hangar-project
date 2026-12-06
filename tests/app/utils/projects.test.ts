@@ -7,13 +7,13 @@ import {
   filterProjectTree,
   findProject,
   flattenProjects,
-  flattenTree,
   folderName,
   formatRelativeTime,
   groupOptions,
   parseTagInput,
   relativePath,
 } from '../../../app/utils/projects'
+import { flattenTree } from '../../../app/utils/tree'
 import { node, project } from '../fixtures'
 
 const now = new Date('2026-12-06T12:00:00.000Z')
@@ -30,7 +30,7 @@ describe('project utils', () => {
   ]
 
   it('flattens the tree in display order with depth', () => {
-    expect(flattenTree(tree).map(item => [item.project.id, item.depth])).toEqual([
+    expect(flattenTree(tree).map(item => [item.node.id, item.depth])).toEqual([
       ['group', 0],
       ['api', 1],
       ['web', 1],
@@ -73,7 +73,7 @@ describe('project utils', () => {
   it('keeps the ancestors of a match and drops other branches', () => {
     const result = filterProjectTree(tree, 'VUE')
 
-    expect(flattenTree(result).map(item => item.project.id)).toEqual(['group', 'web', 'ui'])
+    expect(flattenTree(result).map(item => item.node.id)).toEqual(['group', 'web', 'ui'])
   })
 
   it('keeps every child of a matching group', () => {

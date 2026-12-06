@@ -140,7 +140,7 @@ function submit(): void {
         </span>
       </label>
 
-      <p v-if="error" class="server-error" role="alert">{{ error }}</p>
+      <p v-if="error" class="banner banner-danger" role="alert">{{ error }}</p>
 
       <footer class="footer">
         <button type="button" class="btn" @click="emit('close')">Cancel</button>
@@ -178,14 +178,6 @@ function submit(): void {
 .toggle input {
   margin-top: 3px;
   accent-color: var(--color-accent);
-}
-
-.server-error {
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
-  font-size: 13px;
 }
 
 .footer {

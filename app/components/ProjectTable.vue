@@ -3,7 +3,8 @@ import { Folder, FolderTree, Pin } from 'lucide-vue-next'
 import { computed } from 'vue'
 import type { Project, ProjectNode } from '../../shared/types/project'
 import type { ProjectAction } from '../utils/project-menu'
-import { descendantIds, flattenTree, formatRelativeTime } from '../utils/projects'
+import { descendantIds, formatRelativeTime } from '../utils/projects'
+import { flattenTree } from '../utils/tree'
 import ProjectActionMenu from './ProjectActionMenu.vue'
 
 const props = defineProps<{
@@ -32,32 +33,32 @@ const rows = computed(() => flattenTree(props.projects))
     <tbody>
       <tr
         v-for="row in rows"
-        :key="row.project.id"
+        :key="row.node.id"
         :class="{ nested: row.depth > 0 }"
         :style="{ '--depth': row.depth }"
         data-testid="project-row"
       >
         <td>
           <div class="name">
-            <span class="name-icon" :class="{ group: row.project.children.length > 0 }">
-              <FolderTree v-if="row.project.children.length > 0" :size="15" />
+            <span class="name-icon" :class="{ group: row.node.children.length > 0 }">
+              <FolderTree v-if="row.node.children.length > 0" :size="15" />
               <Folder v-else :size="15" />
             </span>
-            <span class="name-text">{{ row.project.name }}</span>
-            <Pin v-if="row.project.pinned" :size="13" class="pin" aria-label="Pinned" />
-            <span v-if="row.project.children.length > 0" class="count mono">{{ descendantIds(row.project).length }}</span>
+            <span class="name-text">{{ row.node.name }}</span>
+            <Pin v-if="row.node.pinned" :size="13" class="pin" aria-label="Pinned" />
+            <span v-if="row.node.children.length > 0" class="count mono">{{ descendantIds(row.node).length }}</span>
           </div>
         </td>
-        <td class="path mono" :title="row.project.path">{{ row.project.path }}</td>
+        <td class="path mono" :title="row.node.path">{{ row.node.path }}</td>
         <td>
           <div class="tags">
-            <span v-for="tag in row.project.tags" :key="tag" class="tag">{{ tag }}</span>
+            <span v-for="tag in row.node.tags" :key="tag" class="tag">{{ tag }}</span>
           </div>
         </td>
-        <td class="updated mono">{{ formatRelativeTime(row.project.updatedAt, now) }}</td>
+        <td class="updated mono">{{ formatRelativeTime(row.node.updatedAt, now) }}</td>
         <td>
           <div class="actions">
-            <ProjectActionMenu :project="row.project" @action="(action, project) => emit('action', action, project)" />
+            <ProjectActionMenu :project="row.node" @action="(action, project) => emit('action', action, project)" />
           </div>
         </td>
       </tr>

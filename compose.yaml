@@ -21,6 +21,7 @@ services:
       target: runtime
     image: hangar:latest
     restart: unless-stopped
+    init: true
     depends_on:
       migrate:
         condition: service_completed_successfully
