@@ -1,7 +1,7 @@
 import type { CreateProjectInput, UpdateProjectInput } from '../../shared/schemas/project'
 import type { Project } from '../../shared/types/project'
 import { DomainError } from '../errors/domain-error'
-import { serializeTags, toProject, toProjectTree } from '../mappers/project'
+import { serializeLinks, serializeTags, toProject, toProjectTree } from '../mappers/project'
 import { buildDeepLink } from './deep-links'
 import type { PathValidator, ProjectRecord, ProjectRepository, ProjectService } from '../types/project'
 import { isInside } from './path-validator'
@@ -70,6 +70,7 @@ export function createProjectService(
         pinned: input.pinned,
         hideChanges: false,
         tags: serializeTags(input.tags),
+        links: '',
       })
       return toProject(created)
     },
@@ -93,6 +94,7 @@ export function createProjectService(
         pinned: input.pinned,
         hideChanges: input.hideChanges,
         tags: input.tags === undefined ? undefined : serializeTags(input.tags),
+        links: input.links === undefined ? undefined : serializeLinks(input.links),
       })
       return toProject(updated)
     },

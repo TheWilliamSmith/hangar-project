@@ -147,6 +147,20 @@ describe('ProjectService', () => {
       expect(renamed).toMatchObject({ name: 'Hangar', hideChanges: true })
     })
 
+    it('starts without links, replaces them on update and keeps them on other edits', async () => {
+      const project = await service.create({ name: 'hangar', path: fixture.dir('hangar'), parentId: null, pinned: false, tags: [] })
+      const links = [
+        { label: 'Local', url: 'http://localhost:3000/', icon: 'laptop' as const },
+        { label: 'Mockups', url: 'https://www.figma.com/design/abc', icon: 'figma' as const },
+      ]
+
+      expect(project.links).toEqual([])
+      await expect(service.update(project.id, { links })).resolves.toMatchObject({ links })
+      await expect(service.update(project.id, { pinned: true })).resolves.toMatchObject({ links })
+      await expect(service.update(project.id, { links: [] })).resolves.toMatchObject({ links: [] })
+      await expect(database.prisma.project.findUniqueOrThrow({ where: { id: project.id } })).resolves.toMatchObject({ links: '' })
+    })
+
     it('moves a project into a group and out of it', async () => {
       const group = await createGroup()
       const api = await service.create({ name: 'api', path: fixture.dir('group', 'api'), parentId: null, pinned: false, tags: [] })

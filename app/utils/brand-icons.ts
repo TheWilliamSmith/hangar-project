@@ -17,7 +17,7 @@ function square(size: number): { width: string, height: string } {
   return { width: `${size}px`, height: `${size}px` }
 }
 
-function brandSvg(path: string, size: number, attributes: Record<string, string>): VNode {
+export function brandSvg(path: string, size: number, attributes: Record<string, string>): VNode {
   return h('svg', {
     'width': size,
     'height': size,

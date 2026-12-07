@@ -53,7 +53,7 @@ function onChange(place: ShortcutPlace, shortcut: Shortcut, enabled: boolean): v
         </tr>
       </tbody>
     </table>
-    <p class="note">The ☰ menu always lists every action. The remote repository shortcut only shows for projects with a git remote.</p>
+    <p class="note">The ☰ menu always lists every action. The remote repository shortcut only shows for projects with a git remote, and each link shortcut only for projects where that link is saved.</p>
     <p v-if="error" class="banner banner-danger" role="alert">{{ error }}</p>
   </div>
 </template>

@@ -23,8 +23,15 @@ describe('ShortcutMatrix', () => {
   it('shows one switch per shortcut and place, checked from the settings', async () => {
     const wrapper = await mountSuspended(ShortcutMatrix)
 
-    expect(wrapper.findAll('[data-testid="shortcut-row"] th').map(cell => cell.text())).toEqual(['VS Code', 'Warp tab', 'Warp window', 'Remote repository', 'Details page'])
-    expect(wrapper.findAll('input[data-place="cards"]').map(input => (input.element as HTMLInputElement).checked)).toEqual([true, true, false, false, false])
+    expect(wrapper.findAll('[data-testid="shortcut-row"] th').map(cell => cell.text())).toEqual([
+      'VS Code',
+      'Warp tab',
+      'Warp window',
+      'Remote repository',
+      'Project links',
+      'Details page',
+    ])
+    expect(wrapper.findAll('input[data-place="cards"]').map(input => (input.element as HTMLInputElement).checked)).toEqual([true, true, false, false, false, false])
   })
 
   it('saves the new list for the changed place', async () => {

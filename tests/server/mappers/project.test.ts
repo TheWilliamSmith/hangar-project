@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseTags, serializeTags, toProject, toProjectTree } from '../../../server/mappers/project'
+import { parseLinks, parseTags, serializeLinks, serializeTags, toProject, toProjectTree } from '../../../server/mappers/project'
 import type { ProjectRecord } from '../../../server/types/project'
 
 function record(overrides: Partial<ProjectRecord>): ProjectRecord {
@@ -9,7 +9,9 @@ function record(overrides: Partial<ProjectRecord>): ProjectRecord {
     path: '/dev/name',
     parentId: null,
     pinned: false,
+    hideChanges: false,
     tags: '',
+    links: '',
     lastOpenedAt: null,
     createdAt: new Date('2026-12-01T10:00:00.000Z'),
     updatedAt: new Date('2026-12-02T10:00:00.000Z'),
@@ -21,6 +23,24 @@ describe('project mapper', () => {
   it('round-trips tags', () => {
     expect(parseTags(serializeTags(['nuxt', 'docker']))).toEqual(['nuxt', 'docker'])
     expect(parseTags('')).toEqual([])
+  })
+
+  it('round-trips links and stores no links as an empty string', () => {
+    const links = [
+      { label: 'Local', url: 'http://localhost:3000/', icon: 'laptop' as const },
+      { label: 'Board', url: 'https://linear.app/team/project/hangar', icon: 'linear' as const },
+    ]
+
+    expect(parseLinks(serializeLinks(links))).toEqual(links)
+    expect(serializeLinks([])).toBe('')
+    expect(parseLinks('')).toEqual([])
+    expect(toProject(record({ links: serializeLinks(links) })).links).toEqual(links)
+  })
+
+  it('ignores stored links that are malformed or unsafe', () => {
+    expect(parseLinks('{not json')).toEqual([])
+    expect(parseLinks(JSON.stringify([{ label: 'x', url: 'javascript:alert(1)', icon: 'link' }]))).toEqual([])
+    expect(parseLinks(JSON.stringify({ local: 'http://localhost:3000' }))).toEqual([])
   })
 
   it('serializes dates as ISO strings', () => {

@@ -1,8 +1,10 @@
-import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { mountSuspended, registerEndpoint } from '@nuxt/test-utils/runtime'
 import { describe, expect, it } from 'vitest'
 import ProjectDetailsView from '../../../app/components/ProjectDetailsView.vue'
 import type { ProjectDetails } from '../../../shared/types/details'
 import { node } from '../fixtures'
+
+registerEndpoint('/api/projects', { method: 'GET', handler: () => [] })
 
 const now = new Date('2026-12-07T12:00:00.000Z')
 const group = node({ id: 'group', name: 'group', path: '/dev/group' })
@@ -28,7 +30,7 @@ const details: ProjectDetails = {
   files: ['readme', 'tests'],
 }
 
-function mount(overrides: Partial<{ details: ProjectDetails | null }> = {}) {
+function mount(overrides: Partial<{ details: ProjectDetails | null, project: typeof api }> = {}) {
   return mountSuspended(ProjectDetailsView, { props: { project: api, ancestors: [group], details, now, ...overrides } })
 }
 
@@ -80,6 +82,31 @@ describe('ProjectDetailsView', () => {
     await shortcuts[1]?.trigger('click')
 
     expect(wrapper.emitted('launch')?.[0]?.[0]).toBe('warp-tab')
+  })
+
+  it('lists the saved links and opens them from the hero', async () => {
+    const linked = {
+      ...api,
+      links: [
+        { label: 'Local', url: 'http://localhost:4000/', icon: 'laptop' as const },
+        { label: 'Production', url: 'https://api.example.com/', icon: 'rocket' as const },
+      ],
+    }
+    const wrapper = await mount({ project: linked })
+    const rows = wrapper.findAll('[data-testid="project-link"]')
+    const hero = wrapper.findAll('a[data-shortcut="links"]')
+
+    expect(rows.map(row => row.find('a').attributes('href'))).toEqual(['http://localhost:4000/', 'https://api.example.com/'])
+    expect(hero.map(link => link.attributes('aria-label'))).toEqual(['Open Local for api', 'Open Production for api'])
+    expect(hero[0]?.attributes()).toMatchObject({ target: '_blank', rel: 'noopener noreferrer' })
+  })
+
+  it('offers to add a link when none are saved', async () => {
+    const wrapper = await mount()
+
+    expect(wrapper.findAll('[data-testid="project-link"]')).toHaveLength(0)
+    expect(wrapper.find('[data-testid="add-link"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('No links yet')
   })
 
   it('warns when the folder cannot be read', async () => {

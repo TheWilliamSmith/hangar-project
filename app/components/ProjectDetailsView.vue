@@ -13,15 +13,17 @@ import {
   projectPagePath,
   relativePath,
 } from '../utils/projects'
+import type { LaunchShortcut } from '../utils/shortcuts'
 import { primaryStack } from '../utils/stacks'
 import DetailSection from './DetailSection.vue'
 import GitDetailsSection from './GitDetailsSection.vue'
 import PackageDetailsSection from './PackageDetailsSection.vue'
+import ProjectLinksSection from './ProjectLinksSection.vue'
 import ProjectShortcuts from './ProjectShortcuts.vue'
 import StackBadges from './StackBadges.vue'
 import TechArt from './TechArt.vue'
 
-const LAUNCH_SHORTCUTS: Shortcut[] = ['vscode', 'warp-tab', 'warp-window', 'remote']
+const HERO_SHORTCUTS: Shortcut[] = ['vscode', 'warp-tab', 'warp-window', 'remote', 'links']
 
 const props = defineProps<{
   project: ProjectNode
@@ -31,7 +33,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  launch: [shortcut: Shortcut, project: Project]
+  launch: [shortcut: LaunchShortcut, project: Project]
 }>()
 
 const insight = computed(() => props.details?.insight ?? EMPTY_INSIGHT)
@@ -68,7 +70,7 @@ const children = computed(() => props.project.children.map((child) => {
         <div class="hero-actions">
           <ProjectShortcuts
             :project="project"
-            :shortcuts="LAUNCH_SHORTCUTS"
+            :shortcuts="HERO_SHORTCUTS"
             :remote="insight.remote"
             variant="card"
             @action="(shortcut, target) => emit('launch', shortcut, target)"
@@ -132,6 +134,8 @@ const children = computed(() => props.project.children.map((child) => {
           </li>
         </ul>
       </DetailSection>
+
+      <ProjectLinksSection :project="project" class="wide" />
 
       <PackageDetailsSection :manifest="details?.manifest ?? null" class="wide" />
 

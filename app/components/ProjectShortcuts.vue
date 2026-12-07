@@ -3,7 +3,8 @@ import { computed } from 'vue'
 import type { RemoteRepository } from '../../shared/types/insight'
 import type { Project } from '../../shared/types/project'
 import type { Shortcut } from '../../shared/types/settings'
-import { shortcutAriaLabel, shortcutTitle, visibleShortcuts } from '../utils/shortcuts'
+import { LinkIconView } from '../utils/link-icons'
+import { linkAriaLabel, shortcutAriaLabel, shortcutTitle, visibleShortcuts, type LaunchShortcut } from '../utils/shortcuts'
 import ShortcutIcon from './ShortcutIcon.vue'
 
 const props = defineProps<{
@@ -14,27 +15,48 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  action: [shortcut: Shortcut, project: Project]
+  action: [shortcut: LaunchShortcut, project: Project]
 }>()
 
-const visible = computed(() => visibleShortcuts(props.shortcuts, props.remote))
+const visible = computed(() => visibleShortcuts(props.shortcuts, props.project.links, props.remote))
 const iconSize = computed(() => (props.variant === 'card' ? 16 : 15))
+
+function buttonClass(index: number): string | (string | Record<string, boolean>)[] {
+  return props.variant === 'card' ? ['card-btn', { primary: index === 0 }] : 'icon-btn'
+}
 </script>
 
 <template>
   <div v-if="visible.length" class="shortcuts" :class="variant">
-    <button
-      v-for="(shortcut, index) in visible"
-      :key="shortcut"
-      type="button"
-      :class="variant === 'card' ? ['card-btn', { primary: index === 0 }] : 'icon-btn'"
-      :aria-label="shortcutAriaLabel(shortcut, project.name, remote)"
-      :title="shortcutTitle(shortcut, remote)"
-      :data-shortcut="shortcut"
-      @click.stop="emit('action', shortcut, project)"
-    >
-      <ShortcutIcon :shortcut="shortcut" :remote="remote" :size="iconSize" />
-    </button>
+    <template v-for="(shortcut, index) in visible" :key="shortcut">
+      <template v-if="shortcut === 'links'">
+        <a
+          v-for="(link, position) in project.links"
+          :key="`link-${position}`"
+          :href="link.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          :class="buttonClass(index + position)"
+          :aria-label="linkAriaLabel(link, project.name)"
+          :title="`${link.label} · ${link.url}`"
+          data-shortcut="links"
+          @click.stop
+        >
+          <LinkIconView :icon="link.icon" :size="iconSize" />
+        </a>
+      </template>
+      <button
+        v-else
+        type="button"
+        :class="buttonClass(index)"
+        :aria-label="shortcutAriaLabel(shortcut, project.name, remote)"
+        :title="shortcutTitle(shortcut, remote)"
+        :data-shortcut="shortcut"
+        @click.stop="emit('action', shortcut, project)"
+      >
+        <ShortcutIcon :shortcut="shortcut" :remote="remote" :size="iconSize" />
+      </button>
+    </template>
   </div>
 </template>
 
@@ -54,6 +76,7 @@ const iconSize = computed(() => (props.variant === 'card' ? 16 : 15))
 
 .card-btn {
   display: inline-grid;
+  text-decoration: none;
   place-items: center;
   width: 34px;
   height: 34px;

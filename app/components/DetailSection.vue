@@ -9,10 +9,13 @@ defineProps<{
 
 <template>
   <section class="card detail-section">
-    <h2 class="detail-title">
-      <component :is="icon" :size="15" />
-      {{ title }}
-    </h2>
+    <header class="detail-head">
+      <h2 class="detail-title">
+        <component :is="icon" :size="15" />
+        {{ title }}
+      </h2>
+      <slot name="actions" />
+    </header>
     <slot />
   </section>
 </template>
@@ -24,6 +27,14 @@ defineProps<{
   gap: 16px;
   min-width: 0;
   padding: 20px 22px 22px;
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 22px;
 }
 
 .detail-title {

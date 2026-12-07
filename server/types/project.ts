@@ -11,6 +11,7 @@ export interface ProjectRecord {
   pinned: boolean
   hideChanges: boolean
   tags: string
+  links: string
   lastOpenedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -23,6 +24,7 @@ export interface ProjectData {
   pinned: boolean
   hideChanges: boolean
   tags: string
+  links: string
 }
 
 export interface ProjectRepository {

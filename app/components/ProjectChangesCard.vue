@@ -7,6 +7,7 @@ import type { Shortcut } from '../../shared/types/settings'
 import { FILE_STATUS_META, statusCounts, type ChangesEntry } from '../utils/changes'
 import { counted } from '../utils/details'
 import { displayPath, formatDateTime, formatRelativeTime, projectPagePath } from '../utils/projects'
+import type { LaunchShortcut } from '../utils/shortcuts'
 import ProjectShortcuts from './ProjectShortcuts.vue'
 
 const FILE_PREVIEW = 8
@@ -19,7 +20,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  'launch': [shortcut: Shortcut, project: Project]
+  'launch': [shortcut: LaunchShortcut, project: Project]
   'toggle-hidden': [project: Project]
 }>()
 

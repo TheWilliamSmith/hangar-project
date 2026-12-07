@@ -1,15 +1,21 @@
-import { PanelsTopLeft } from 'lucide-vue-next'
+import { Link, PanelsTopLeft } from 'lucide-vue-next'
 import type { Component } from 'vue'
 import type { RemoteProvider, RemoteRepository } from '../../shared/types/insight'
+import type { ProjectLink } from '../../shared/types/links'
 import { SHORTCUTS, type Shortcut, type ShortcutPlace } from '../../shared/types/settings'
 import { VscodeIcon, WarpIcon, WarpWindowIcon } from './brand-icons'
 
-type LocalShortcut = Exclude<Shortcut, 'remote'>
+type FixedShortcut = Exclude<Shortcut, 'remote'>
 
-export const LOCAL_SHORTCUT_META: Record<LocalShortcut, { label: string, title: string, icon: Component }> = {
+export type LaunchShortcut = Exclude<Shortcut, 'links'>
+
+export const LAUNCH_SHORTCUTS = SHORTCUTS.filter((shortcut): shortcut is LaunchShortcut => shortcut !== 'links')
+
+export const SHORTCUT_META: Record<FixedShortcut, { label: string, title: string, icon: Component }> = {
   'vscode': { label: 'VS Code', title: 'Open in VS Code', icon: VscodeIcon },
   'warp-tab': { label: 'Warp tab', title: 'Open in Warp tab', icon: WarpIcon },
   'warp-window': { label: 'Warp window', title: 'Open in Warp window', icon: WarpWindowIcon },
+  'links': { label: 'Project links', title: 'Open a project link', icon: Link },
   'details': { label: 'Details page', title: 'View details', icon: PanelsTopLeft },
 }
 
@@ -21,7 +27,7 @@ export const PROVIDER_NAMES: Record<RemoteProvider, string> = {
 }
 
 export const SHORTCUT_LABELS: Record<Shortcut, string> = {
-  ...Object.fromEntries(Object.entries(LOCAL_SHORTCUT_META).map(([key, meta]) => [key, meta.label])) as Record<LocalShortcut, string>,
+  ...Object.fromEntries(Object.entries(SHORTCUT_META).map(([key, meta]) => [key, meta.label])) as Record<FixedShortcut, string>,
   remote: 'Remote repository',
 }
 
@@ -35,23 +41,28 @@ export function isShortcut(value: string): value is Shortcut {
   return SHORTCUTS.some(shortcut => shortcut === value)
 }
 
-export function visibleShortcuts(shortcuts: Shortcut[], remote: RemoteRepository | null): Shortcut[] {
-  return shortcuts.filter(shortcut => shortcut !== 'remote' || remote !== null)
+export function visibleShortcuts(shortcuts: Shortcut[], links: ProjectLink[], remote: RemoteRepository | null): Shortcut[] {
+  return shortcuts.filter((shortcut) => {
+    if (shortcut === 'remote') {
+      return remote !== null
+    }
+    return shortcut !== 'links' || links.length > 0
+  })
 }
 
 export function remoteTitle(remote: RemoteRepository): string {
   return remote.provider === 'other' ? 'Open remote repository' : `Open on ${PROVIDER_NAMES[remote.provider]}`
 }
 
-export function shortcutTitle(shortcut: Shortcut, remote: RemoteRepository | null): string {
+export function shortcutTitle(shortcut: LaunchShortcut, remote: RemoteRepository | null): string {
   if (shortcut === 'remote') {
     return remote ? remoteTitle(remote) : 'Open remote repository'
   }
-  return LOCAL_SHORTCUT_META[shortcut].title
+  return SHORTCUT_META[shortcut].title
 }
 
-export function shortcutAriaLabel(shortcut: Shortcut, name: string, remote: RemoteRepository | null): string {
-  const labels: Record<Shortcut, string> = {
+export function shortcutAriaLabel(shortcut: LaunchShortcut, name: string, remote: RemoteRepository | null): string {
+  const labels: Record<LaunchShortcut, string> = {
     'vscode': `Open ${name} in VS Code`,
     'warp-tab': `Open ${name} in Warp`,
     'warp-window': `Open ${name} in a Warp window`,
@@ -59,6 +70,10 @@ export function shortcutAriaLabel(shortcut: Shortcut, name: string, remote: Remo
     'details': `View the details of ${name}`,
   }
   return labels[shortcut]
+}
+
+export function linkAriaLabel(link: ProjectLink, name: string): string {
+  return `Open ${link.label} for ${name}`
 }
 
 export function toggleShortcut(list: Shortcut[], shortcut: Shortcut, enabled: boolean): Shortcut[] {

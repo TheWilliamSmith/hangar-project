@@ -1,3 +1,5 @@
+import type { ProjectLink } from './links'
+
 export interface Project {
   id: string
   name: string
@@ -6,6 +8,7 @@ export interface Project {
   pinned: boolean
   hideChanges: boolean
   tags: string[]
+  links: ProjectLink[]
   lastOpenedAt: string | null
   createdAt: string
   updatedAt: string

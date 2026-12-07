@@ -2,7 +2,7 @@
 import type { RemoteRepository } from '../../shared/types/insight'
 import type { Shortcut } from '../../shared/types/settings'
 import { RemoteIcon } from '../utils/brand-icons'
-import { LOCAL_SHORTCUT_META } from '../utils/shortcuts'
+import { SHORTCUT_META } from '../utils/shortcuts'
 
 withDefaults(defineProps<{
   shortcut: Shortcut
@@ -16,5 +16,5 @@ withDefaults(defineProps<{
 
 <template>
   <RemoteIcon v-if="shortcut === 'remote'" :provider="remote?.provider ?? 'other'" :size="size" />
-  <component :is="LOCAL_SHORTCUT_META[shortcut].icon" v-else :size="size" />
+  <component :is="SHORTCUT_META[shortcut].icon" v-else :size="size" />
 </template>

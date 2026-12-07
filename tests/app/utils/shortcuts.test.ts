@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isShortcut, remoteTitle, shortcutAriaLabel, shortcutTitle, toggleShortcut, visibleShortcuts } from '../../../app/utils/shortcuts'
+import { LAUNCH_SHORTCUTS, isShortcut, linkAriaLabel, remoteTitle, shortcutAriaLabel, shortcutTitle, toggleShortcut, visibleShortcuts } from '../../../app/utils/shortcuts'
 
 const github = { provider: 'github' as const, url: 'https://github.com/me/hangar' }
 const other = { provider: 'other' as const, url: 'https://git.example.com/me/hangar' }
@@ -11,8 +11,21 @@ describe('shortcut utils', () => {
   })
 
   it('drops the remote shortcut for projects without a remote', () => {
-    expect(visibleShortcuts(['vscode', 'remote'], null)).toEqual(['vscode'])
-    expect(visibleShortcuts(['vscode', 'remote'], github)).toEqual(['vscode', 'remote'])
+    expect(visibleShortcuts(['vscode', 'remote'], [], null)).toEqual(['vscode'])
+    expect(visibleShortcuts(['vscode', 'remote'], [], github)).toEqual(['vscode', 'remote'])
+  })
+
+  it('shows the links shortcut only for projects with links', () => {
+    const links = [{ label: 'Staging', url: 'https://staging.example.com/', icon: 'flask' as const }]
+
+    expect(visibleShortcuts(['vscode', 'links', 'details'], [], null)).toEqual(['vscode', 'details'])
+    expect(visibleShortcuts(['vscode', 'links', 'details'], links, null)).toEqual(['vscode', 'links', 'details'])
+    expect(linkAriaLabel(links[0]!, 'hangar')).toBe('Open Staging for hangar')
+  })
+
+  it('launches every shortcut except links, which open directly', () => {
+    expect(isShortcut('links')).toBe(true)
+    expect(LAUNCH_SHORTCUTS).toEqual(['vscode', 'warp-tab', 'warp-window', 'remote', 'details'])
   })
 
   it('names the remote after its provider', () => {
@@ -28,5 +41,6 @@ describe('shortcut utils', () => {
     expect(toggleShortcut(['remote', 'vscode'], 'warp-tab', true)).toEqual(['vscode', 'warp-tab', 'remote'])
     expect(toggleShortcut(['vscode', 'warp-tab'], 'vscode', false)).toEqual(['warp-tab'])
     expect(toggleShortcut(['vscode'], 'details', true)).toEqual(['vscode', 'details'])
+    expect(toggleShortcut(['vscode', 'details'], 'links', true)).toEqual(['vscode', 'links', 'details'])
   })
 })

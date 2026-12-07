@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { projectLinksSchema } from './links'
 
 const tag = z
   .string()
@@ -31,7 +32,7 @@ export const createProjectSchema = z.object({
   tags: fields.tags.default([]),
 })
 
-export const updateProjectSchema = z.object({ ...fields, hideChanges: z.boolean() }).partial()
+export const updateProjectSchema = z.object({ ...fields, hideChanges: z.boolean(), links: projectLinksSchema }).partial()
 
 export type CreateProjectInput = z.infer<typeof createProjectSchema>
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>

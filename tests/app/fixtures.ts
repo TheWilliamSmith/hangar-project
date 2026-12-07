@@ -10,6 +10,7 @@ export function project(overrides: Partial<Project> = {}): Project {
     pinned: false,
     hideChanges: false,
     tags: [],
+    links: [],
     lastOpenedAt: null,
     createdAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z',

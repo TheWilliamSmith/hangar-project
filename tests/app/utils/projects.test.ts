@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { remoteIconOf } from '../../../app/utils/brand-icons'
-import { isProjectAction, projectMenuItems } from '../../../app/utils/project-menu'
+import { isProjectAction, linkOfMenuKey, projectMenuItems } from '../../../app/utils/project-menu'
 import {
   ancestorsOf,
   cardGroups,
@@ -126,6 +126,23 @@ describe('project utils', () => {
     expect(isProjectAction('open')).toBe(false)
     expect(isProjectAction('remote')).toBe(true)
     expect(isProjectAction('details')).toBe(true)
+    expect(isProjectAction('links')).toBe(false)
+  })
+
+  it('adds the saved links to the project menu', () => {
+    const linked = project({
+      links: [
+        { label: 'Local', url: 'http://localhost:3000/', icon: 'laptop' },
+        { label: 'Board', url: 'https://linear.app/t/p', icon: 'linear' },
+      ],
+    })
+    const items = projectMenuItems(linked)
+
+    expect(items.map(item => item.key)).toEqual(['vscode', 'warp-tab', 'warp-window', 'link:0', 'link:1', 'details', 'toggle-pin', 'edit', 'remove'])
+    expect(items.find(item => item.key === 'link:1')?.label).toBe('Board')
+    expect(linkOfMenuKey(linked, 'link:1')?.url).toBe('https://linear.app/t/p')
+    expect(linkOfMenuKey(linked, 'link:9')).toBeNull()
+    expect(linkOfMenuKey(linked, 'edit')).toBeNull()
   })
 
   it('builds the details page path and the ancestors of a project', () => {

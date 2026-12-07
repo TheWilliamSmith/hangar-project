@@ -1,3 +1,5 @@
+import { projectLinksSchema } from '../../shared/schemas/links'
+import type { ProjectLink } from '../../shared/types/links'
 import type { Project, ProjectNode } from '../../shared/types/project'
 import type { ProjectRecord } from '../types/project'
 
@@ -11,6 +13,23 @@ export function parseTags(tags: string): string[] {
   return tags ? tags.split(TAG_SEPARATOR) : []
 }
 
+export function serializeLinks(links: ProjectLink[]): string {
+  return links.length ? JSON.stringify(links) : ''
+}
+
+export function parseLinks(raw: string): ProjectLink[] {
+  if (!raw) {
+    return []
+  }
+  try {
+    const parsed = projectLinksSchema.safeParse(JSON.parse(raw))
+    return parsed.success ? parsed.data : []
+  }
+  catch {
+    return []
+  }
+}
+
 export function toProject(record: ProjectRecord): Project {
   return {
     id: record.id,
@@ -20,6 +39,7 @@ export function toProject(record: ProjectRecord): Project {
     pinned: record.pinned,
     hideChanges: record.hideChanges,
     tags: parseTags(record.tags),
+    links: parseLinks(record.links),
     lastOpenedAt: record.lastOpenedAt?.toISOString() ?? null,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),

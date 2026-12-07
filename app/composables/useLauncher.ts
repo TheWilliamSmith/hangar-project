@@ -1,8 +1,8 @@
-import type { RemoteRepository } from '../../shared/types/insight'
 import type { OpenResult, OpenTarget } from '../../shared/types/launch'
 import type { Project } from '../../shared/types/project'
-import type { Shortcut } from '../../shared/types/settings'
+import { openExternal } from '../utils/external'
 import { errorMessage, projectPagePath } from '../utils/projects'
+import type { LaunchShortcut } from '../utils/shortcuts'
 
 export function useLauncher() {
   const error = useState<string | null>('launch-error', () => null)
@@ -23,19 +23,13 @@ export function useLauncher() {
     }
   }
 
-  function openRemote(remote: RemoteRepository | null): void {
-    if (remote) {
-      window.open(remote.url, '_blank', 'noopener,noreferrer')
-    }
-  }
-
-  async function launch(project: Project, shortcut: Shortcut): Promise<void> {
+  async function launch(project: Project, shortcut: LaunchShortcut): Promise<void> {
     if (shortcut === 'details') {
       await navigateTo(projectPagePath(project.id))
       return
     }
     if (shortcut === 'remote') {
-      openRemote(insightOf(project.id).remote)
+      openExternal(insightOf(project.id).remote?.url)
       return
     }
     await open(project, shortcut)

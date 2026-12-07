@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import type { RemoteRepository } from '../../shared/types/insight'
 import type { Project } from '../../shared/types/project'
-import { isProjectAction, projectMenuItems, type ProjectAction } from '../utils/project-menu'
+import { openExternal } from '../utils/external'
+import { isProjectAction, linkOfMenuKey, projectMenuItems, type ProjectAction } from '../utils/project-menu'
 import ActionMenu from './ActionMenu.vue'
 
 const props = withDefaults(defineProps<{
@@ -21,6 +22,11 @@ const emit = defineEmits<{
 const items = computed(() => projectMenuItems(props.project, props.remote))
 
 function onSelect(key: string): void {
+  const link = linkOfMenuKey(props.project, key)
+  if (link) {
+    openExternal(link.url)
+    return
+  }
   if (isProjectAction(key)) {
     emit('action', key, props.project)
   }

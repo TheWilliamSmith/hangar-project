@@ -4,6 +4,7 @@ import type { Component } from 'vue'
 import type { ProjectInsights } from '../../shared/types/insight'
 import type { Project } from '../../shared/types/project'
 import type { Shortcut } from '../../shared/types/settings'
+import type { LaunchShortcut } from '../utils/shortcuts'
 import ProjectShortcuts from './ProjectShortcuts.vue'
 
 defineProps<{
@@ -16,7 +17,7 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
-  launch: [project: Project, shortcut: Shortcut]
+  launch: [project: Project, shortcut: LaunchShortcut]
 }>()
 </script>
 

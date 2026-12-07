@@ -35,4 +35,12 @@ describe('updateProjectSchema', () => {
     expect(updateProjectSchema.parse({ hideChanges: true })).toEqual({ hideChanges: true })
     expect(createProjectSchema.parse({ name: 'web', path: '/dev/web', hideChanges: true })).not.toHaveProperty('hideChanges')
   })
+
+  it('replaces the links of a project, but not on creation', () => {
+    expect(updateProjectSchema.parse({ links: [{ label: 'Staging', url: 'https://staging.example.com', icon: 'flask' }] })).toEqual({
+      links: [{ label: 'Staging', url: 'https://staging.example.com/', icon: 'flask' }],
+    })
+    expect(updateProjectSchema.safeParse({ links: [{ label: 'x', url: 'javascript:alert(1)', icon: 'link' }] }).success).toBe(false)
+    expect(createProjectSchema.parse({ name: 'web', path: '/dev/web', links: [] })).not.toHaveProperty('links')
+  })
 })
