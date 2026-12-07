@@ -473,10 +473,21 @@ select {
 }
 
 .skeleton {
+  position: relative;
   display: block;
+  overflow: hidden;
   border-radius: 6px;
-  background: linear-gradient(90deg, var(--skeleton-base) 0%, var(--skeleton-shine) 45%, var(--skeleton-base) 90%) 0 0 / 300% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
+  background: var(--skeleton-base);
+  isolation: isolate;
+}
+
+.skeleton::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, var(--skeleton-shine) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: shimmer 1.6s ease-in-out infinite;
+  content: "";
 }
 
 .rise {
@@ -536,12 +547,13 @@ select {
 }
 
 @keyframes shimmer {
-  from {
-    background-position: 100% 0;
+  0% {
+    transform: translateX(-100%);
   }
 
-  to {
-    background-position: 0 0;
+  70%,
+  100% {
+    transform: translateX(100%);
   }
 }
 
