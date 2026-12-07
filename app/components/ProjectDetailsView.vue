@@ -135,7 +135,7 @@ const children = computed(() => props.project.children.map((child) => {
         </ul>
       </DetailSection>
 
-      <ProjectLinksSection :project="project" class="wide" />
+      <ProjectLinksSection :project="project" :detected="details?.detectedLinks ?? []" class="wide" />
 
       <PackageDetailsSection :manifest="details?.manifest ?? null" class="wide" />
 

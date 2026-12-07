@@ -26,8 +26,8 @@ const linked = project({
   ],
 })
 
-function mount(target = linked) {
-  return mountSuspended(ProjectLinksSection, { props: { project: target } })
+function mount(target = linked, detected: typeof linked.links = []) {
+  return mountSuspended(ProjectLinksSection, { props: { project: target, detected } })
 }
 
 async function settle(): Promise<void> {
@@ -85,10 +85,25 @@ describe('ProjectLinksSection', () => {
     await vi.waitFor(() => expect(saved).toEqual([{ links: [linked.links[1]] }]))
   })
 
-  it('shows an empty state with an add button', async () => {
+  it('lists detected links that are not saved yet and saves one on demand', async () => {
+    const detected = [
+      { label: 'Repository', url: 'https://github.com/me/api', icon: 'github' as const },
+      { label: 'Linear', url: 'https://linear.app/acme/', icon: 'linear' as const },
+    ]
+    const wrapper = await mount(linked, detected)
+    const rows = wrapper.findAll('[data-testid="detected-link"]')
+
+    expect(rows.map(row => row.find('.link-name').text())).toEqual(['Repository'])
+    expect(rows[0]?.text()).toContain('detected')
+    await rows[0]?.find('button[aria-label="Save Repository to the project links"]').trigger('click')
+
+    await vi.waitFor(() => expect(saved).toEqual([{ links: [...linked.links, detected[0]] }]))
+  })
+
+  it('shows only a hint when there is nothing to list, the plus button being the way to add', async () => {
     const wrapper = await mount(project({ id: 'api', links: [] }))
 
     expect(wrapper.text()).toContain('No links yet')
-    expect(wrapper.findAll('button').some(button => button.text() === 'Add link')).toBe(true)
+    expect(wrapper.findAll('button').map(button => button.attributes('aria-label'))).toEqual(['Add link'])
   })
 })

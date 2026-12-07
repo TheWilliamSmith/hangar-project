@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isWebUrl, projectLinkSchema, projectLinksSchema } from '../../shared/schemas/links'
+import { comparableUrl, isWebUrl, projectLinkSchema, projectLinksSchema } from '../../shared/schemas/links'
 import { LINK_ICONS, MAX_LINKS } from '../../shared/types/links'
 
 const link = { label: 'Staging', url: 'https://staging.example.com', icon: 'flask' }
@@ -47,6 +47,11 @@ describe('projectLinksSchema', () => {
   it('offers dozens of unique icons', () => {
     expect(LINK_ICONS.length).toBeGreaterThan(150)
     expect(new Set(LINK_ICONS).size).toBe(LINK_ICONS.length)
+  })
+
+  it('compares URLs without fragment, trailing slash or case', () => {
+    expect(comparableUrl('https://GitHub.com/me/app/#readme')).toBe(comparableUrl('https://github.com/me/app'))
+    expect(comparableUrl('https://github.com/me/app/pulls')).not.toBe(comparableUrl('https://github.com/me/app'))
   })
 
   it('tells web URLs apart', () => {

@@ -4,8 +4,9 @@ import type { DetailsService, FileInspector, ManifestReader } from '../types/det
 import type { GitInspector, ProjectInspector } from '../types/insight'
 import type { PathValidator, ProjectRepository } from '../types/project'
 import { EMPTY_INSIGHT } from './insight-service'
+import { detectLinks } from './link-detector'
 
-const UNAVAILABLE: ProjectDetails = { available: false, insight: EMPTY_INSIGHT, manifest: null, git: null, files: [] }
+const UNAVAILABLE: ProjectDetails = { available: false, insight: EMPTY_INSIGHT, manifest: null, git: null, files: [], detectedLinks: [] }
 
 export function createDetailsService(
   repository: ProjectRepository,
@@ -31,7 +32,7 @@ export function createDetailsService(
         git.details(resolved),
         files.inspect(resolved),
       ])
-      return { available: true, insight, manifest, git: details, files: found }
+      return { available: true, insight, manifest, git: details, files: found, detectedLinks: detectLinks(insight.remote, manifest, found) }
     },
   }
 }

@@ -37,6 +37,8 @@ describe('DetailsService', () => {
     description: null,
     packageManager: 'pnpm@10.0.0',
     node: null,
+    homepage: 'https://gitlab.com/me/api#readme',
+    bugs: null,
     scripts: [{ name: 'dev', command: 'nest start --watch' }],
     dependencies: 3,
     devDependencies: 5,
@@ -65,6 +67,11 @@ describe('DetailsService', () => {
       manifest,
       git: gitDetails,
       files: ['readme', 'tests'],
+      detectedLinks: [
+        { label: 'Repository', url: 'https://gitlab.com/me/api', icon: 'gitlab' },
+        { label: 'Merge requests', url: 'https://gitlab.com/me/api/-/merge_requests', icon: 'git-branch' },
+        { label: 'Issues', url: 'https://gitlab.com/me/api/-/issues', icon: 'bug' },
+      ],
     })
     expect(inspected).toEqual(['/real/dev/api'])
   })
@@ -78,6 +85,7 @@ describe('DetailsService', () => {
       manifest: null,
       git: null,
       files: [],
+      detectedLinks: [],
     })
   })
 

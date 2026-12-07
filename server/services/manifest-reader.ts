@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { z } from 'zod'
+import { isWebUrl } from '../../shared/schemas/links'
 import type { PackageManifest, PackageScript } from '../../shared/types/details'
 import type { ManifestReader } from '../types/details'
 import { readRegularFile } from './safe-files'
@@ -11,6 +12,8 @@ const SCRIPT_COMMAND_MAX_LENGTH = 160
 const SCRIPT_LIMIT = 40
 
 const text = z.string().transform(value => value.trim().slice(0, TEXT_MAX_LENGTH) || null).nullable().catch(null)
+const toWebUrl = z.string().trim().transform(value => (isWebUrl(value) ? new URL(value).href : null))
+const webUrl = toWebUrl.nullable().catch(null)
 const record = z.record(z.string(), z.unknown()).catch({})
 
 const manifestSchema = z.object({
@@ -19,6 +22,8 @@ const manifestSchema = z.object({
   description: text,
   packageManager: text,
   engines: z.object({ node: text }).catch({ node: null }),
+  homepage: webUrl,
+  bugs: z.union([z.string(), z.object({ url: z.string() }).transform(bugs => bugs.url)]).pipe(toWebUrl).catch(null),
   scripts: record,
   dependencies: record,
   devDependencies: record,
@@ -55,6 +60,8 @@ export function createManifestReader(): ManifestReader {
         description: manifest.description,
         packageManager: manifest.packageManager,
         node: manifest.engines.node,
+        homepage: manifest.homepage ?? null,
+        bugs: manifest.bugs ?? null,
         scripts: toScripts(manifest.scripts),
         dependencies: Object.keys(manifest.dependencies).length,
         devDependencies: Object.keys(manifest.devDependencies).length,

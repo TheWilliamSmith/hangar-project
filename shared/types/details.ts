@@ -1,4 +1,5 @@
 import type { ProjectInsight } from './insight'
+import type { ProjectLink } from './links'
 
 export const PROJECT_FILES = [
   'readme',
@@ -26,6 +27,8 @@ export interface PackageManifest {
   description: string | null
   packageManager: string | null
   node: string | null
+  homepage: string | null
+  bugs: string | null
   scripts: PackageScript[]
   dependencies: number
   devDependencies: number
@@ -48,4 +51,5 @@ export interface ProjectDetails {
   manifest: PackageManifest | null
   git: GitDetails | null
   files: ProjectFile[]
+  detectedLinks: ProjectLink[]
 }

@@ -17,6 +17,15 @@ export function isWebUrl(value: string): boolean {
   return url !== null && WEB_PROTOCOLS.has(url.protocol) && !url.username && !url.password
 }
 
+export function comparableUrl(value: string): string {
+  const url = parseUrl(value)
+  if (!url) {
+    return value
+  }
+  url.hash = ''
+  return url.href.replace(/\/$/, '').toLowerCase()
+}
+
 export const linkUrlSchema = z
   .string()
   .trim()

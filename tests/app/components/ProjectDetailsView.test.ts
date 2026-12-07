@@ -22,12 +22,15 @@ const details: ProjectDetails = {
     description: 'Public API',
     packageManager: 'pnpm@10.0.0',
     node: '>=24',
+    homepage: null,
+    bugs: null,
     scripts: [{ name: 'dev', command: 'nest start --watch' }, { name: 'test', command: 'vitest' }],
     dependencies: 2,
     devDependencies: 1,
   },
   git: { branches: ['develop', 'main'], branchCount: 3, lastActivity: { message: 'commit: add cards', date: '2026-12-07T10:00:00.000Z' } },
   files: ['readme', 'tests'],
+  detectedLinks: [{ label: 'Repository', url: 'https://github.com/me/api', icon: 'github' }],
 }
 
 function mount(overrides: Partial<{ details: ProjectDetails | null, project: typeof api }> = {}) {
@@ -101,12 +104,12 @@ describe('ProjectDetailsView', () => {
     expect(hero[0]?.attributes()).toMatchObject({ target: '_blank', rel: 'noopener noreferrer' })
   })
 
-  it('offers to add a link when none are saved', async () => {
+  it('shows the links detected in the project next to the add button', async () => {
     const wrapper = await mount()
 
     expect(wrapper.findAll('[data-testid="project-link"]')).toHaveLength(0)
+    expect(wrapper.find('[data-testid="detected-link"] a').attributes('href')).toBe('https://github.com/me/api')
     expect(wrapper.find('[data-testid="add-link"]').exists()).toBe(true)
-    expect(wrapper.text()).toContain('No links yet')
   })
 
   it('warns when the folder cannot be read', async () => {

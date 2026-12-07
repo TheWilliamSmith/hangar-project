@@ -60,6 +60,10 @@ export function useProjectLinks(project: Ref<Project>) {
     return save(withLink(project.value.links, link, editingIndex.value), closeForm)
   }
 
+  function keep(link: ProjectLink): Promise<void> {
+    return save(withLink(project.value.links, link, null))
+  }
+
   function confirmDelete(): Promise<void> {
     const index = deletingIndex.value
     return index === null ? Promise.resolve() : save(withoutLink(project.value.links, index), closeDelete)
@@ -81,6 +85,7 @@ export function useProjectLinks(project: Ref<Project>) {
     closeForm,
     closeDelete,
     submit,
+    keep,
     confirmDelete,
     move,
   })

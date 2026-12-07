@@ -43,6 +43,8 @@ describe('createManifestReader', () => {
       description: 'A demo app',
       packageManager: 'pnpm@10.0.0',
       node: '>=24',
+      homepage: null,
+      bugs: null,
       scripts: [{ name: 'dev', command: 'nuxt dev' }, { name: 'test', command: 'vitest' }],
       dependencies: 2,
       devDependencies: 1,
@@ -58,10 +60,22 @@ describe('createManifestReader', () => {
       description: null,
       packageManager: null,
       node: null,
+      homepage: null,
+      bugs: null,
       scripts: [],
       dependencies: 0,
       devDependencies: 0,
     })
+  })
+
+  it('keeps the homepage and issue tracker only when they are web URLs', async () => {
+    const valid = await folder('urls', JSON.stringify({ homepage: ' https://Example.com/docs ', bugs: { url: 'https://github.com/me/app/issues' } }))
+    const plain = await folder('bugs-string', JSON.stringify({ bugs: 'https://tracker.example.com' }))
+    const unsafe = await folder('unsafe', JSON.stringify({ homepage: 'javascript:alert(1)', bugs: { url: 'file:///etc/passwd' } }))
+
+    await expect(read(valid)).resolves.toMatchObject({ homepage: 'https://example.com/docs', bugs: 'https://github.com/me/app/issues' })
+    await expect(read(plain)).resolves.toMatchObject({ bugs: 'https://tracker.example.com/' })
+    await expect(read(unsafe)).resolves.toMatchObject({ homepage: null, bugs: null })
   })
 
   it('caps long values', async () => {

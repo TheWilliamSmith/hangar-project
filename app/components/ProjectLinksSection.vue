@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ArrowDown, ArrowUp, ExternalLink, Link, Pencil, Plus, Trash2 } from 'lucide-vue-next'
-import { toRef } from 'vue'
-import { MAX_LINKS } from '../../shared/types/links'
+import { computed, toRef } from 'vue'
+import { comparableUrl } from '../../shared/schemas/links'
+import { MAX_LINKS, type ProjectLink } from '../../shared/types/links'
 import type { Project } from '../../shared/types/project'
 import { LinkIconView } from '../utils/link-icons'
 import ConfirmDialog from './ConfirmDialog.vue'
@@ -10,9 +11,15 @@ import LinkFormDialog from './LinkFormDialog.vue'
 
 const props = defineProps<{
   project: Project
+  detected: ProjectLink[]
 }>()
 
 const links = useProjectLinks(toRef(props, 'project'))
+const full = computed(() => props.project.links.length >= MAX_LINKS)
+const suggested = computed(() => {
+  const saved = new Set(props.project.links.map(link => comparableUrl(link.url)))
+  return props.detected.filter(link => !saved.has(comparableUrl(link.url)))
+})
 </script>
 
 <template>
@@ -24,7 +31,7 @@ const links = useProjectLinks(toRef(props, 'project'))
         aria-label="Add link"
         title="Add link"
         data-testid="add-link"
-        :disabled="project.links.length >= MAX_LINKS"
+        :disabled="full"
         @click="links.openAdd"
       >
         <Plus :size="16" />
@@ -33,7 +40,7 @@ const links = useProjectLinks(toRef(props, 'project'))
 
     <p v-if="links.error && !links.formOpen && !links.deleting" class="field-error" role="alert">{{ links.error }}</p>
 
-    <ul v-if="project.links.length" class="links">
+    <ul v-if="project.links.length || suggested.length" class="links">
       <li v-for="(link, index) in project.links" :key="`${index}-${link.url}`" class="link-row" data-testid="project-link">
         <a :href="link.url" target="_blank" rel="noopener noreferrer" class="link-open">
           <LinkIconView :icon="link.icon" :size="16" />
@@ -70,15 +77,30 @@ const links = useProjectLinks(toRef(props, 'project'))
           </button>
         </div>
       </li>
+      <li v-for="link in suggested" :key="`detected-${link.url}`" class="link-row detected" data-testid="detected-link">
+        <a :href="link.url" target="_blank" rel="noopener noreferrer" class="link-open">
+          <LinkIconView :icon="link.icon" :size="16" />
+          <span class="link-name">{{ link.label }}</span>
+          <span class="link-url mono">{{ link.url }}</span>
+          <ExternalLink :size="13" class="link-out" />
+        </a>
+        <div class="link-actions">
+          <span class="tag" title="Found in the git remote or package.json">detected</span>
+          <button
+            type="button"
+            class="icon-btn"
+            :aria-label="`Save ${link.label} to the project links`"
+            title="Save to project links, to reorder it and show it in shortcuts"
+            :disabled="full || links.pending"
+            @click="links.keep(link)"
+          >
+            <Plus :size="14" />
+          </button>
+        </div>
+      </li>
     </ul>
 
-    <div v-else class="empty-links">
-      <p class="muted">No links yet: local server, staging, production, Linear, Figma, dashboards…</p>
-      <button type="button" class="btn" @click="links.openAdd">
-        <Plus :size="16" />
-        Add link
-      </button>
-    </div>
+    <p v-else class="muted">No links yet: local server, staging, production, Linear, Figma, dashboards…</p>
 
     <LinkFormDialog
       :open="links.formOpen"
@@ -191,11 +213,13 @@ const links = useProjectLinks(toRef(props, 'project'))
   color: var(--color-danger);
 }
 
-.empty-links {
-  display: flex;
-  flex-wrap: wrap;
+.detected {
+  border-style: dashed;
+}
+
+.detected .link-actions {
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 6px;
+  padding-left: 8px;
 }
 </style>
