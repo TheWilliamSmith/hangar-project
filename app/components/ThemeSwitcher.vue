@@ -3,6 +3,10 @@ import { Monitor, Moon, Sun } from 'lucide-vue-next'
 import type { Theme } from '../utils/theme'
 import SegmentedControl from './SegmentedControl.vue'
 
+defineProps<{
+  compact?: boolean
+}>()
+
 const theme = useTheme()
 
 const options: { value: Theme, label: string, icon: typeof Sun }[] = [
@@ -13,7 +17,7 @@ const options: { value: Theme, label: string, icon: typeof Sun }[] = [
 </script>
 
 <template>
-  <SegmentedControl v-model="theme" label="Theme" :options="options" class="theme-switcher" />
+  <SegmentedControl v-model="theme" label="Theme" :options="options" :icon-only="compact" class="theme-switcher" />
 </template>
 
 <style scoped>
@@ -21,7 +25,7 @@ const options: { value: Theme, label: string, icon: typeof Sun }[] = [
   display: flex;
 }
 
-.theme-switcher :deep(.segment) {
+.theme-switcher:not(.icon-only) :deep(.segment) {
   flex: 1;
   justify-content: center;
 }

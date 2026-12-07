@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Clock, FolderSearch, LayoutGrid, Pin, Search, Warehouse } from 'lucide-vue-next'
+import { Clock, FolderSearch, LayoutGrid, PanelLeftClose, PanelLeftOpen, Pin, Search, Warehouse } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { flattenProjects } from '../utils/projects'
 import { recentProjects } from '../utils/search'
@@ -7,6 +7,14 @@ import SidebarProjectList from './SidebarProjectList.vue'
 import ThemeSwitcher from './ThemeSwitcher.vue'
 
 const RECENT_LIMIT = 5
+
+defineProps<{
+  compact: boolean
+}>()
+
+const emit = defineEmits<{
+  toggle: []
+}>()
 
 const { projects } = useProjects()
 const { health } = useHealth()
@@ -17,44 +25,61 @@ const all = computed(() => flattenProjects(projects.value))
 const pinned = computed(() => all.value.filter(project => project.pinned))
 const recent = computed(() => recentProjects(all.value, RECENT_LIMIT))
 const rootReady = computed(() => health.value?.projectsRootReadable === true)
+const rootState = computed(() => (rootReady.value ? 'Mounted read-only' : 'Not available'))
 </script>
 
 <template>
-  <aside class="sidebar">
+  <aside class="sidebar" :class="{ compact }" data-testid="sidebar">
     <div class="brand">
       <span class="brand-mark"><Warehouse :size="16" :stroke-width="2.25" /></span>
-      <span class="brand-name">hangar</span>
+      <span v-if="!compact" class="brand-name">hangar</span>
+      <button
+        type="button"
+        class="collapse"
+        :aria-label="compact ? 'Expand sidebar' : 'Collapse sidebar'"
+        :title="compact ? 'Expand sidebar' : 'Collapse sidebar'"
+        @click="emit('toggle')"
+      >
+        <PanelLeftOpen v-if="compact" :size="16" />
+        <PanelLeftClose v-else :size="16" />
+      </button>
     </div>
 
-    <button type="button" class="search" @click="palette.open">
+    <button type="button" class="search" title="Search projects (⌘K)" @click="palette.open">
       <Search :size="15" />
-      <span>Search projects</span>
-      <span class="search-keys"><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd></span>
+      <template v-if="!compact">
+        <span>Search projects</span>
+        <span class="search-keys"><kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd></span>
+      </template>
     </button>
 
     <nav class="nav">
-      <NuxtLink to="/" class="nav-item" exact-active-class="active">
+      <NuxtLink to="/" class="nav-item" exact-active-class="active" title="Projects">
         <LayoutGrid :size="17" />
-        <span>Projects</span>
-        <span class="nav-count mono">{{ all.length }}</span>
+        <template v-if="!compact">
+          <span>Projects</span>
+          <span class="nav-count mono">{{ all.length }}</span>
+        </template>
       </NuxtLink>
-      <NuxtLink to="/import" class="nav-item" active-class="active">
+      <NuxtLink to="/import" class="nav-item" active-class="active" title="Import">
         <FolderSearch :size="17" />
-        <span>Import</span>
+        <span v-if="!compact">Import</span>
       </NuxtLink>
     </nav>
 
-    <SidebarProjectList title="Pinned" :icon="Pin" :projects="pinned" empty="Pin a project to keep it here." @launch="open" />
-    <SidebarProjectList title="Recent" :icon="Clock" :projects="recent" empty="Projects you open show up here." @launch="open" />
+    <template v-if="!compact">
+      <SidebarProjectList title="Pinned" :icon="Pin" :projects="pinned" empty="Pin a project to keep it here." @launch="open" />
+      <SidebarProjectList title="Recent" :icon="Clock" :projects="recent" empty="Projects you open show up here." @launch="open" />
+    </template>
 
     <div class="footer">
-      <ThemeSwitcher />
-      <div class="root-card">
-      <div class="root-head">
-        <span class="root-title">Projects root</span>
-        <span class="root-dot" :class="{ ready: rootReady }" />
-      </div>
-      <p class="root-state mono">{{ rootReady ? 'Mounted read-only' : 'Not available' }}</p>
+      <ThemeSwitcher :compact="compact" />
+      <div class="root-card" :title="`Projects root: ${rootState}`">
+        <div class="root-head">
+          <span v-if="!compact" class="root-title">Projects root</span>
+          <span class="root-dot" :class="{ ready: rootReady }" />
+        </div>
+        <p v-if="!compact" class="root-state mono">{{ rootState }}</p>
       </div>
     </div>
   </aside>
@@ -62,21 +87,28 @@ const rootReady = computed(() => health.value?.projectsRootReadable === true)
 
 <style scoped>
 .sidebar {
+  position: sticky;
+  top: 12px;
   display: flex;
   flex-direction: column;
   gap: 24px;
+  height: calc(100vh - 24px);
   padding: 12px 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 8px;
+  padding: 4px 4px 4px 8px;
 }
 
 .brand-mark {
   display: grid;
+  flex: none;
   place-items: center;
   width: 30px;
   height: 30px;
@@ -89,6 +121,25 @@ const rootReady = computed(() => health.value?.projectsRootReadable === true)
   font-size: 17px;
   font-weight: 650;
   letter-spacing: -0.01em;
+}
+
+.collapse {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-subtle);
+  cursor: pointer;
+}
+
+.collapse:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
 }
 
 .search {
@@ -184,5 +235,38 @@ const rootReady = computed(() => health.value?.projectsRootReadable === true)
 
 .root-state {
   color: var(--color-text-muted);
+}
+
+.compact {
+  align-items: center;
+  padding: 12px 0;
+}
+
+.compact .brand {
+  flex-direction: column;
+  padding: 4px 0;
+}
+
+.compact .collapse {
+  margin-left: 0;
+}
+
+.compact .search,
+.compact .nav-item {
+  justify-content: center;
+  width: 40px;
+  padding: 0;
+}
+
+.compact .footer {
+  justify-items: center;
+}
+
+.compact .root-card {
+  padding: 12px;
+}
+
+.compact .root-head {
+  justify-content: center;
 }
 </style>

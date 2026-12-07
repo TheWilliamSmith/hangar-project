@@ -6,6 +6,7 @@ import LaunchToast from '../components/LaunchToast.vue'
 const { projects } = useProjects()
 const { open } = useLauncher()
 const palette = useCommandPalette()
+const sidebar = useSidebar()
 
 function onKeydown(event: KeyboardEvent): void {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -19,8 +20,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-  <div class="shell">
-    <AppSidebar />
+  <div class="shell" :class="{ compact: sidebar.compact.value }">
+    <AppSidebar :compact="sidebar.compact.value" @toggle="sidebar.toggle" />
     <main class="panel">
       <slot />
     </main>
@@ -36,6 +37,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   gap: 12px;
   min-height: 100vh;
   padding: 12px;
+  transition: grid-template-columns 0.2s ease;
+}
+
+.shell.compact {
+  grid-template-columns: 60px minmax(0, 1fr);
 }
 
 .panel {
