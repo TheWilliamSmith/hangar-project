@@ -1,3 +1,4 @@
+import { basename } from 'node:path'
 import type { OpenTarget } from '../../shared/types/launch'
 import type { Settings } from '../../shared/types/settings'
 
@@ -18,4 +19,12 @@ export function buildDeepLink(target: OpenTarget, path: string, settings: Settin
     throw new Error('Deep links require an absolute path')
   }
   return builders[target](path, settings)
+}
+
+export function devContainerLink(folder: string): string {
+  if (!folder.startsWith('/')) {
+    throw new Error('Deep links require an absolute path')
+  }
+  const authority = `dev-container+${Buffer.from(folder, 'utf8').toString('hex')}`
+  return `vscode://vscode-remote/${authority}/workspaces/${encodeURIComponent(basename(folder))}`
 }

@@ -30,7 +30,7 @@ export function renderTabConfig({ name, directory, commands }: TabConfig): strin
   const panes = commands.map((command, index) => table([
     `id = ${tomlString(ids[index] ?? '')}`,
     'type = "terminal"',
-    `directory = ${tomlString(directory)}`,
+    ...(directory === null ? [] : [`directory = ${tomlString(directory)}`]),
     `commands = ${tomlArray([command])}`,
     ...(index === 0 ? ['is_focused = true'] : []),
   ]))

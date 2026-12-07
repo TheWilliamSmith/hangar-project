@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { DomainError } from '../../../server/errors/domain-error'
 import { createProjectRepository } from '../../../server/repositories/project-repository'
 import { createRunService, tabConfigStem } from '../../../server/services/run-service'
+import { createWarpLauncher } from '../../../server/services/warp-launcher'
 import type { MakefileReader } from '../../../server/types/details'
 import type { PathValidator } from '../../../server/types/project'
 import type { RunDetector, TabConfigWriter } from '../../../server/types/run'
@@ -28,7 +29,7 @@ describe('RunService', () => {
     const makefiles: MakefileReader = {
       read: async () => ({ file: 'Makefile', targets: [{ name: 'up', description: null, recipe: [] }], truncated: false }),
     }
-    const service = createRunService(createProjectRepository(database.prisma), paths, detector, makefiles, writer, () => now)
+    const service = createRunService(createProjectRepository(database.prisma), paths, detector, makefiles, createWarpLauncher(writer), () => now)
     return { service, written, detector }
   }
 

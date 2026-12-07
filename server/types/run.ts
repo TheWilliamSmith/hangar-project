@@ -6,7 +6,7 @@ export interface RunDetector {
 
 export interface TabConfig {
   name: string
-  directory: string
+  directory: string | null
   commands: string[]
 }
 
@@ -16,4 +16,12 @@ export interface TabConfigWriter {
 
 export interface RunService {
   run(id: string, target?: string): Promise<OpenResult>
+}
+
+export interface TabLaunch extends TabConfig {
+  stem: string
+}
+
+export interface WarpLauncher {
+  launch(tab: TabLaunch): Promise<OpenResult>
 }

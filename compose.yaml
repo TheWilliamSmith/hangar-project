@@ -28,12 +28,35 @@ services:
     environment:
       NUXT_PROJECTS_ROOT: ${PROJECTS_ROOT}
       NUXT_WARP_TAB_CONFIGS_DIR: /warp/tab_configs
+      NUXT_DOCKER_HOST: http://docker-proxy:2375
       DATABASE_URL: file:/data/hangar.db
     volumes:
       - ${PROJECTS_ROOT}:${PROJECTS_ROOT}:ro
       - ${WARP_TAB_CONFIGS:-${HOME}/.warp/tab_configs}:/warp/tab_configs
       - hangar-data:/data
+    networks:
+      - default
+      - docker-api
     read_only: true
+    security_opt:
+      - no-new-privileges:true
+
+  docker-proxy:
+    image: wollomatic/socket-proxy:1@sha256:fead157c4de4092461267092be49c993c2e6dd296a54c89ed04b8c870016b045
+    restart: unless-stopped
+    user: "65534:0"
+    command:
+      - -listenip=0.0.0.0
+      - -allowfrom=app
+      - -allowGET=^/(v[0-9.]+/)?containers/json$$
+      - -loglevel=WARN
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - docker-api
+    read_only: true
+    cap_drop:
+      - ALL
     security_opt:
       - no-new-privileges:true
 
@@ -57,6 +80,10 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+
+networks:
+  docker-api:
+    internal: true
 
 volumes:
   hangar-data:

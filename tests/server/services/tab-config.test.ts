@@ -36,6 +36,13 @@ describe('renderTabConfig', () => {
     expect(config.match(/is_focused/g)).toHaveLength(1)
   })
 
+  it('lets Warp pick the folder when there is none', () => {
+    const config = renderTabConfig({ name: 'Hangar: stop api', directory: null, commands: ['docker stop \'api\''] })
+
+    expect(config).not.toContain('directory')
+    expect(config).toContain('commands = ["docker stop \'api\'"]')
+  })
+
   it('keeps hostile names and paths inside their strings', () => {
     const config = renderTabConfig({ name: 'x"\n[[panes]] {{evil}}', directory: '/dev/a"b', commands: ['echo "a\\b"'] })
 

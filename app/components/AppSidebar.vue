@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChartColumnBig, Clock, FolderSearch, GitCommitHorizontal, LayoutGrid, PanelLeftClose, PanelLeftOpen, Pin, Search, Settings, Warehouse } from 'lucide-vue-next'
+import { Activity, ChartColumnBig, Clock, FolderSearch, GitCommitHorizontal, LayoutGrid, PanelLeftClose, PanelLeftOpen, Pin, Search, Settings, Warehouse } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { flattenProjects } from '../utils/projects'
 import { recentProjects } from '../utils/search'
@@ -65,6 +65,10 @@ const rootState = computed(() => (rootReady.value ? 'Mounted read-only' : 'Not a
       <NuxtLink to="/changes" class="nav-item" active-class="active" title="Changes">
         <GitCommitHorizontal :size="17" />
         <span v-if="!compact">Changes</span>
+      </NuxtLink>
+      <NuxtLink to="/running" class="nav-item" active-class="active" title="Running">
+        <Activity :size="17" />
+        <span v-if="!compact">Running</span>
       </NuxtLink>
       <NuxtLink to="/stats" class="nav-item" active-class="active" title="Stats">
         <ChartColumnBig :size="17" />

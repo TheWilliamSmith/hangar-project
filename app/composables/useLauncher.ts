@@ -1,5 +1,7 @@
 import type { OpenResult, OpenTarget } from '../../shared/types/launch'
 import type { Project } from '../../shared/types/project'
+import type { StopInput } from '../../shared/schemas/runtime'
+import type { RuntimeGroup } from '../../shared/types/runtime'
 import { openExternal } from '../utils/external'
 import { errorMessage, projectPagePath } from '../utils/projects'
 import { SHORTCUT_META, type LaunchShortcut } from '../utils/shortcuts'
@@ -37,6 +39,17 @@ export function useLauncher() {
     return follow(request, target === undefined ? `Running ${project.name} in Warp` : `Running make ${target} for ${project.name} in Warp`)
   }
 
+  function relaunch(group: RuntimeGroup): Promise<void> {
+    const request = $fetch<OpenResult>('/api/runtime/relaunch', { method: 'POST', body: { key: group.key } })
+    const where = group.kind === 'devcontainer' ? 'VS Code' : 'Warp'
+    return follow(request, `Relaunching ${group.name} in ${where}`)
+  }
+
+  function stop(input: StopInput, label: string): Promise<void> {
+    const request = $fetch<OpenResult>('/api/runtime/stop', { method: 'POST', body: input })
+    return follow(request, `Stopping ${label} in Warp`)
+  }
+
   async function launch(project: Project, shortcut: LaunchShortcut): Promise<void> {
     if (shortcut === 'details') {
       await navigateTo(projectPagePath(project.id))
@@ -49,5 +62,5 @@ export function useLauncher() {
     await (shortcut === 'run' ? run(project) : open(project, shortcut))
   }
 
-  return { open, run, launch, error, notice }
+  return { open, run, relaunch, stop, launch, error, notice }
 }

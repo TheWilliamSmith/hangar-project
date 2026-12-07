@@ -16,6 +16,7 @@
   --color-accent-strong: light-dark(#b4490c, #ffb07a);
   --color-success: light-dark(#16a34a, #3ccf74);
   --color-success-soft: light-dark(#ecfbf1, #0f2618);
+  --color-warning: light-dark(#b45309, #f5a524);
   --color-danger: light-dark(#e5283f, #f2475c);
   --color-danger-hover: light-dark(#c81f34, #d9364b);
   --color-danger-soft: light-dark(#fff0f2, #2e1217);

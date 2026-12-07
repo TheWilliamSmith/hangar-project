@@ -3,13 +3,17 @@ import { MAX_RUN_COMMANDS, RUN_COMMAND_MAX_LENGTH } from '../types/run'
 
 const HIDDEN_CHARACTERS = /[\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]/u
 
+export const commandTextSchema = z
+  .string()
+  .refine(value => !HIDDEN_CHARACTERS.test(value), 'Command must be a single line without control characters')
+  .refine(value => !value.includes('{{'), 'Command cannot contain "{{": Warp reads it as a parameter')
+
 export const runCommandSchema = z
   .string()
   .trim()
   .min(1, 'Command is required')
   .max(RUN_COMMAND_MAX_LENGTH)
-  .refine(value => !HIDDEN_CHARACTERS.test(value), 'Command must be a single line without control characters')
-  .refine(value => !value.includes('{{'), 'Command cannot contain "{{": Warp reads it as a parameter')
+  .pipe(commandTextSchema)
 
 export const runCommandsSchema = z.array(runCommandSchema).max(MAX_RUN_COMMANDS)
 

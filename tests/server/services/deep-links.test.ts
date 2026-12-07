@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildDeepLink } from '../../../server/services/deep-links'
+import { buildDeepLink, devContainerLink } from '../../../server/services/deep-links'
 import type { Settings } from '../../../shared/types/settings'
 
 const current: Settings = { vscodeWindow: 'current' }
@@ -36,5 +36,17 @@ describe('buildDeepLink', () => {
 
   it('rejects a relative path', () => {
     expect(() => buildDeepLink('vscode', 'dev/hangar', current)).toThrow('Deep links require an absolute path')
+  })
+})
+
+describe('devContainerLink', () => {
+  it('reopens a folder in its dev container with a hex encoded authority', () => {
+    expect(devContainerLink('/Users/me/my app')).toBe(
+      `vscode://vscode-remote/dev-container+${Buffer.from('/Users/me/my app').toString('hex')}/workspaces/my%20app`,
+    )
+  })
+
+  it('requires an absolute path', () => {
+    expect(() => devContainerLink('relative')).toThrow('absolute path')
   })
 })

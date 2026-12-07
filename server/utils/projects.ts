@@ -1,3 +1,4 @@
+import { hostname } from 'node:os'
 import type { H3Event } from 'h3'
 import { createProjectRepository } from '../repositories/project-repository'
 import { createPathValidator } from '../services/path-validator'
@@ -18,11 +19,15 @@ import { createStatsService } from '../services/stats-service'
 import { createRunDetector } from '../services/run-detector'
 import { createRunService } from '../services/run-service'
 import { createTabConfigWriter } from '../services/tab-config-writer'
+import { createWarpLauncher } from '../services/warp-launcher'
+import { createDockerClient } from '../services/docker-client'
+import { createRuntimeService } from '../services/runtime-service'
 import type { ChangesService } from '../types/changes'
 import type { DetailsService } from '../types/details'
 import type { InsightService } from '../types/insight'
 import type { ProjectService } from '../types/project'
 import type { RunService } from '../types/run'
+import type { RuntimeService } from '../types/runtime'
 import type { ScanService } from '../types/scan'
 import type { StatsService } from '../types/stats'
 
@@ -77,14 +82,22 @@ export function useStatsService(event: H3Event): StatsService {
   return createStatsService(repository, paths, histories)
 }
 
+function useWarpLauncher(event: H3Event) {
+  return createWarpLauncher(createTabConfigWriter(useRuntimeConfig(event).warpTabConfigsDir))
+}
+
 export function useRunService(event: H3Event): RunService {
   const { repository, paths } = buildServices(event)
-  const { warpTabConfigsDir } = useRuntimeConfig(event)
   return createRunService(
     repository,
     paths,
     createRunDetector(createManifestReader()),
     createMakefileReader(),
-    createTabConfigWriter(warpTabConfigsDir),
+    useWarpLauncher(event),
   )
+}
+
+export function useRuntimeService(event: H3Event): RuntimeService {
+  const { repository, paths } = buildServices(event)
+  return createRuntimeService(repository, paths, createDockerClient(useRuntimeConfig(event).dockerHost), useWarpLauncher(event), hostname())
 }

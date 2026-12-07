@@ -20,6 +20,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     projectsRoot: process.env.PROJECTS_ROOT ?? '',
     warpTabConfigsDir: '',
+    dockerHost: '',
   },
   nitro: {
     preset: 'node-server',
