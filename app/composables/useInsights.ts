@@ -1,6 +1,6 @@
 import type { ProjectInsight, ProjectInsights } from '../../shared/types/insight'
 
-const EMPTY: ProjectInsight = { stacks: [], branch: null }
+const EMPTY: ProjectInsight = { stacks: [], branch: null, remote: null }
 
 export function useInsights() {
   const { data, refresh } = useFetch<ProjectInsights>('/api/insights', {

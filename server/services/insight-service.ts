@@ -3,7 +3,7 @@ import type { GitInspector, InsightService } from '../types/insight'
 import type { PathValidator, ProjectRepository } from '../types/project'
 import type { StackDetector } from '../types/stack'
 
-const EMPTY: ProjectInsight = { stacks: [], branch: null }
+const EMPTY: ProjectInsight = { stacks: [], branch: null, remote: null }
 
 export function createInsightService(
   repository: ProjectRepository,
@@ -16,8 +16,8 @@ export function createInsightService(
     if (!resolved) {
       return EMPTY
     }
-    const [stacks, branch] = await Promise.all([detector.detect(resolved), git.branch(resolved)])
-    return { stacks, branch }
+    const [stacks, branch, remote] = await Promise.all([detector.detect(resolved), git.branch(resolved), git.remote(resolved)])
+    return { stacks, branch, remote }
   }
 
   return {

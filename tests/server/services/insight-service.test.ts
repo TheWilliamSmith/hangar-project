@@ -21,8 +21,10 @@ describe('InsightService', () => {
   const detector: StackDetector = {
     detect: async path => (path === '/real/dev/web' ? ['nuxt', 'node'] : []),
   }
+  const remote = { provider: 'github' as const, url: 'https://github.com/me/web' }
   const git: GitInspector = {
     branch: async path => (path === '/real/dev/web' ? 'main' : null),
+    remote: async path => (path === '/real/dev/web' ? remote : null),
   }
 
   beforeAll(async () => {
@@ -40,9 +42,9 @@ describe('InsightService', () => {
     const service = createInsightService(createProjectRepository(database.prisma), paths, detector, git)
 
     await expect(service.list()).resolves.toEqual({
-      [web.id]: { stacks: ['nuxt', 'node'], branch: 'main' },
-      [docs.id]: { stacks: [], branch: null },
-      [escaped.id]: { stacks: [], branch: null },
+      [web.id]: { stacks: ['nuxt', 'node'], branch: 'main', remote },
+      [docs.id]: { stacks: [], branch: null, remote: null },
+      [escaped.id]: { stacks: [], branch: null, remote: null },
     })
   })
 })

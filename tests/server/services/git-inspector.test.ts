@@ -66,4 +66,15 @@ describe('createGitInspector', () => {
 
     await expect(branch(path)).resolves.toBeNull()
   })
+
+  it('reads the remote repository from the git config', async () => {
+    const path = await repository('remote', 'ref: refs/heads/main\n')
+    await writeFile(join(path, '.git', 'config'), '[remote "origin"]\n\turl = git@github.com:me/hangar.git\n')
+
+    await expect(createGitInspector().remote(path)).resolves.toEqual({ provider: 'github', url: 'https://github.com/me/hangar' })
+  })
+
+  it('returns no remote without a git config', async () => {
+    await expect(createGitInspector().remote(await repository('no-config', 'ref: refs/heads/main\n'))).resolves.toBeNull()
+  })
 })

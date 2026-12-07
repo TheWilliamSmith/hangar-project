@@ -10,6 +10,15 @@ describe('updateSettingsSchema', () => {
     expect(updateSettingsSchema.safeParse({ vscodeWindow: 'floating' }).success).toBe(false)
   })
 
+  it('normalizes shortcut lists to the canonical order without duplicates', () => {
+    expect(updateSettingsSchema.parse({ shortcuts: { cards: ['remote', 'vscode', 'remote'] } })).toEqual({ shortcuts: { cards: ['vscode', 'remote'] } })
+  })
+
+  it('rejects unknown shortcuts and places', () => {
+    expect(updateSettingsSchema.safeParse({ shortcuts: { cards: ['teleport'] } }).success).toBe(false)
+    expect(updateSettingsSchema.parse({ shortcuts: { dock: ['vscode'] } })).toEqual({ shortcuts: {} })
+  })
+
   it('ignores unknown keys', () => {
     expect(updateSettingsSchema.parse({ theme: 'dark' })).toEqual({})
   })

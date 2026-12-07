@@ -93,7 +93,7 @@ export function filterProjectTree(nodes: ProjectNode[], query: string, extraTerm
   })
 }
 
-export const EMPTY_INSIGHT: ProjectInsight = { stacks: [], branch: null }
+export const EMPTY_INSIGHT: ProjectInsight = { stacks: [], branch: null, remote: null }
 
 export function displayPath(path: string): string {
   return path.replace(/^\/(?:Users|home)\/[^/]+(?=\/|$)/, '~')

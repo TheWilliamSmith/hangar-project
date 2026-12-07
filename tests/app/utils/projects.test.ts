@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isOpenTarget, isProjectAction, projectMenuItems } from '../../../app/utils/project-menu'
+import { isProjectAction, projectMenuItems } from '../../../app/utils/project-menu'
 import {
   cardGroups,
   computeProjectStats,
@@ -119,8 +119,14 @@ describe('project utils', () => {
     expect(isProjectAction('edit')).toBe(true)
     expect(isProjectAction('warp-window')).toBe(true)
     expect(isProjectAction('open')).toBe(false)
-    expect(isOpenTarget('vscode')).toBe(true)
-    expect(isOpenTarget('edit')).toBe(false)
+    expect(isProjectAction('remote')).toBe(true)
+  })
+
+  it('adds the remote repository to the menu when there is one', () => {
+    const items = projectMenuItems(project(), { provider: 'gitlab', url: 'https://gitlab.com/me/hangar' })
+
+    expect(items.map(item => item.key)).toEqual(['vscode', 'warp-tab', 'warp-window', 'remote', 'toggle-pin', 'edit', 'remove'])
+    expect(items.find(item => item.key === 'remote')?.label).toBe('Open on GitLab')
   })
 
   it('parses tags separated by commas or spaces', () => {

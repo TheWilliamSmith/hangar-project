@@ -7,7 +7,8 @@ import type { ProjectAction } from '../utils/project-menu'
 import { descendantIds, EMPTY_INSIGHT, formatRelativeTime } from '../utils/projects'
 import { flattenTree } from '../utils/tree'
 import GroupToggle from './GroupToggle.vue'
-import ProjectQuickActions from './ProjectQuickActions.vue'
+import ProjectActionMenu from './ProjectActionMenu.vue'
+import ProjectShortcuts from './ProjectShortcuts.vue'
 import StackBadges from './StackBadges.vue'
 
 const props = defineProps<{
@@ -22,6 +23,9 @@ const emit = defineEmits<{
   'toggle-group': [id: string]
 }>()
 
+const { settings } = useSettings()
+const actionsWidth = computed(() => `${(settings.value.shortcuts.table.length + 1) * 32 + 20}px`)
+
 const rows = computed(() => flattenTree(props.projects, node => !props.collapsed.has(node.id)))
 </script>
 
@@ -34,7 +38,7 @@ const rows = computed(() => flattenTree(props.projects, node => !props.collapsed
         <th class="mono-label">Stack</th>
         <th class="mono-label">Tags</th>
         <th class="mono-label">Opened</th>
-        <th><span class="sr-only">Actions</span></th>
+        <th :style="{ width: actionsWidth }"><span class="sr-only">Actions</span></th>
       </tr>
     </thead>
     <tbody>
@@ -82,7 +86,18 @@ const rows = computed(() => flattenTree(props.projects, node => !props.collapsed
         <td class="updated mono">{{ row.node.lastOpenedAt ? formatRelativeTime(row.node.lastOpenedAt, now) : 'never' }}</td>
         <td>
           <div class="actions">
-            <ProjectQuickActions :project="row.node" @action="(action, project) => emit('action', action, project)" />
+            <ProjectShortcuts
+              :project="row.node"
+              :shortcuts="settings.shortcuts.table"
+              :remote="(insights[row.node.id] ?? EMPTY_INSIGHT).remote"
+              variant="icon"
+              @action="(shortcut, project) => emit('action', shortcut, project)"
+            />
+            <ProjectActionMenu
+              :project="row.node"
+              :remote="(insights[row.node.id] ?? EMPTY_INSIGHT).remote"
+              @action="(action, project) => emit('action', action, project)"
+            />
           </div>
         </td>
       </tr>
@@ -117,10 +132,6 @@ th:nth-child(3) {
 
 th:nth-child(5) {
   width: 100px;
-}
-
-th:nth-child(6) {
-  width: 116px;
 }
 
 td {
@@ -233,12 +244,4 @@ tr:hover td {
   justify-content: flex-end;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
 </style>

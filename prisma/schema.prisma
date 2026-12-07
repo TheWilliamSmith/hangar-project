@@ -26,5 +26,6 @@ model Project {
 model Settings {
   id           Int      @id
   vscodeWindow String   @default("new")
+  shortcuts    String   @default("")
   updatedAt    DateTime @updatedAt
 }

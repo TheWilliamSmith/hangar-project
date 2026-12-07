@@ -17,7 +17,9 @@ const emit = defineEmits<{
 
 const { projects } = useProjects()
 const { health } = useHealth()
-const { open } = useLauncher()
+const { launch } = useLauncher()
+const { insights } = useInsights()
+const { settings } = useSettings()
 const palette = useCommandPalette()
 
 const all = computed(() => flattenProjects(projects.value))
@@ -71,8 +73,24 @@ const rootState = computed(() => (rootReady.value ? 'Mounted read-only' : 'Not a
     </nav>
 
     <template v-if="!compact">
-      <SidebarProjectList title="Pinned" :icon="Pin" :projects="pinned" empty="Pin a project to keep it here." @launch="open" />
-      <SidebarProjectList title="Recent" :icon="Clock" :projects="recent" empty="Projects you open show up here." @launch="open" />
+      <SidebarProjectList
+        title="Pinned"
+        :icon="Pin"
+        :projects="pinned"
+        :shortcuts="settings.shortcuts.sidebar"
+        :insights="insights ?? {}"
+        empty="Pin a project to keep it here."
+        @launch="launch"
+      />
+      <SidebarProjectList
+        title="Recent"
+        :icon="Clock"
+        :projects="recent"
+        :shortcuts="settings.shortcuts.sidebar"
+        :insights="insights ?? {}"
+        empty="Projects you open show up here."
+        @launch="launch"
+      />
     </template>
 
     <div class="root-card" :title="`Projects root: ${rootState}`">

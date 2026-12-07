@@ -3,11 +3,12 @@ import type { Settings } from '../../shared/types/settings'
 
 export interface SettingsRecord {
   vscodeWindow: string
+  shortcuts: string
 }
 
 export interface SettingsRepository {
   find(): Promise<SettingsRecord | null>
-  save(data: Partial<SettingsRecord>): Promise<SettingsRecord>
+  save(data: SettingsRecord): Promise<SettingsRecord>
 }
 
 export interface SettingsService {

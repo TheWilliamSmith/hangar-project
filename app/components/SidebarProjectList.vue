@@ -1,18 +1,22 @@
 <script setup lang="ts">
-import { Code2, FolderGit2, SquareTerminal } from 'lucide-vue-next'
+import { FolderGit2 } from 'lucide-vue-next'
 import type { Component } from 'vue'
-import type { OpenTarget } from '../../shared/types/launch'
+import type { ProjectInsights } from '../../shared/types/insight'
 import type { Project } from '../../shared/types/project'
+import type { Shortcut } from '../../shared/types/settings'
+import ProjectShortcuts from './ProjectShortcuts.vue'
 
 defineProps<{
   title: string
   icon: Component
   projects: Project[]
   empty: string
+  shortcuts: Shortcut[]
+  insights: ProjectInsights
 }>()
 
 const emit = defineEmits<{
-  launch: [project: Project, target: OpenTarget]
+  launch: [project: Project, shortcut: Shortcut]
 }>()
 </script>
 
@@ -33,24 +37,14 @@ const emit = defineEmits<{
           <FolderGit2 :size="15" />
           <span class="item-name">{{ project.name }}</span>
         </button>
-        <button
-          type="button"
-          class="item-action"
-          :aria-label="`Open ${project.name} in VS Code`"
-          title="Open in VS Code"
-          @click="emit('launch', project, 'vscode')"
-        >
-          <Code2 :size="14" />
-        </button>
-        <button
-          type="button"
-          class="item-action"
-          :aria-label="`Open ${project.name} in Warp`"
-          title="Open in Warp tab"
-          @click="emit('launch', project, 'warp-tab')"
-        >
-          <SquareTerminal :size="14" />
-        </button>
+        <ProjectShortcuts
+          :project="project"
+          :shortcuts="shortcuts"
+          :remote="insights[project.id]?.remote ?? null"
+          variant="icon"
+          class="item-actions"
+          @action="(shortcut, target) => emit('launch', target, shortcut)"
+        />
       </li>
     </ul>
     <p v-else class="section-empty">{{ empty }}</p>
@@ -120,28 +114,14 @@ const emit = defineEmits<{
   white-space: nowrap;
 }
 
-.item-action {
-  display: grid;
+.item-actions {
   flex: none;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  margin-right: 3px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--color-text-muted);
+  margin-right: 2px;
   opacity: 0;
-  cursor: pointer;
 }
 
-.item:hover .item-action,
-.item-action:focus-visible {
+.item:hover .item-actions,
+.item-actions:focus-within {
   opacity: 1;
-}
-
-.item-action:hover {
-  background: var(--color-surface);
-  color: var(--color-text);
 }
 </style>

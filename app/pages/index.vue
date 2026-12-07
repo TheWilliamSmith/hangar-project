@@ -2,7 +2,7 @@
 import { FolderPlus, LayoutGrid, Plus, Rows3, Search } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import type { CreateProjectInput } from '../../shared/schemas/project'
-import type { OpenTarget } from '../../shared/types/launch'
+import type { Shortcut } from '../../shared/types/settings'
 import type { Project } from '../../shared/types/project'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
 import PageHeader from '../components/PageHeader.vue'
@@ -12,7 +12,8 @@ import ProjectTable from '../components/ProjectTable.vue'
 import SegmentedControl from '../components/SegmentedControl.vue'
 import StatCard from '../components/StatCard.vue'
 import TreeControls from '../components/TreeControls.vue'
-import { isOpenTarget, type ProjectAction } from '../utils/project-menu'
+import type { ProjectAction } from '../utils/project-menu'
+import { isShortcut } from '../utils/shortcuts'
 import { stackLabels } from '../utils/stacks'
 import {
   computeProjectStats,
@@ -47,7 +48,7 @@ const visibleProjects = computed(() =>
   filterProjectTree(projects.value, query.value, project => stackLabels(insightOf(project.id).stacks)),
 )
 
-const { open } = useLauncher()
+const { launch } = useLauncher()
 const { collapsed, toggle: toggleGroup, collapseAll, expandAll } = useCollapsedGroups()
 const searching = computed(() => query.value.trim().length > 0)
 const visibleCollapsed = computed(() => (searching.value ? new Set<string>() : collapsed.value))
@@ -120,15 +121,15 @@ function togglePin(project: Project): Promise<void> {
   )
 }
 
-const actions: Record<Exclude<ProjectAction, OpenTarget>, (project: Project) => unknown> = {
+const actions: Record<Exclude<ProjectAction, Shortcut>, (project: Project) => unknown> = {
   'toggle-pin': togglePin,
   'edit': openEdit,
   'remove': openDelete,
 }
 
 function onAction(action: ProjectAction, project: Project): void {
-  if (isOpenTarget(action)) {
-    open(project, action)
+  if (isShortcut(action)) {
+    launch(project, action)
     return
   }
   actions[action](project)

@@ -11,6 +11,8 @@ defineProps<{
   now: Date
 }>()
 
+const { settings } = useSettings()
+
 const emit = defineEmits<{
   action: [action: ProjectAction, project: Project]
 }>()
@@ -23,6 +25,7 @@ const emit = defineEmits<{
       :key="project.id"
       :project="project"
       :insight="insights[project.id] ?? EMPTY_INSIGHT"
+      :shortcuts="settings.shortcuts.cards"
       :now="now"
       @action="(action, target) => emit('action', action, target)"
     />

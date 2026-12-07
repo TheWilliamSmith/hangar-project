@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { Code2, Pin, SquareTerminal } from 'lucide-vue-next'
+import { Pin } from 'lucide-vue-next'
 import { computed } from 'vue'
 import type { ProjectInsight } from '../../shared/types/insight'
 import type { Project } from '../../shared/types/project'
+import type { Shortcut } from '../../shared/types/settings'
 import type { ProjectAction } from '../utils/project-menu'
 import { displayPath, projectMeta } from '../utils/projects'
 import { primaryStack } from '../utils/stacks'
 import ProjectActionMenu from './ProjectActionMenu.vue'
+import ProjectShortcuts from './ProjectShortcuts.vue'
 import TechArt from './TechArt.vue'
 
 const props = defineProps<{
   project: Project
   insight: ProjectInsight
+  shortcuts: Shortcut[]
   now: Date
 }>()
 
@@ -37,25 +40,19 @@ const primary = computed(() => primaryStack(props.insight.stacks))
         <span v-for="tag in project.tags" :key="tag" class="tag">{{ tag }}</span>
       </div>
       <div class="actions">
-        <button
-          type="button"
-          class="action action-primary"
-          :aria-label="`Open ${project.name} in VS Code`"
-          title="Open in VS Code"
-          @click="emit('action', 'vscode', project)"
-        >
-          <Code2 :size="16" />
-        </button>
-        <button
-          type="button"
-          class="action"
-          :aria-label="`Open ${project.name} in Warp`"
-          title="Open in Warp tab"
-          @click="emit('action', 'warp-tab', project)"
-        >
-          <SquareTerminal :size="16" />
-        </button>
-        <ProjectActionMenu :project="project" align="start" @action="(action, target) => emit('action', action, target)" />
+        <ProjectShortcuts
+          :project="project"
+          :shortcuts="shortcuts"
+          :remote="insight.remote"
+          variant="card"
+          @action="(shortcut, target) => emit('action', shortcut, target)"
+        />
+        <ProjectActionMenu
+          :project="project"
+          :remote="insight.remote"
+          align="start"
+          @action="(action, target) => emit('action', action, target)"
+        />
       </div>
     </div>
     <TechArt :stack="primary" class="art" />
@@ -145,34 +142,6 @@ const primary = computed(() => primaryStack(props.insight.stacks))
   margin-top: 4px;
 }
 
-.action {
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.action:hover {
-  border-color: var(--color-border-strong);
-  background: var(--color-surface-hover);
-}
-
-.action-primary {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.action-primary:hover {
-  border-color: var(--color-primary-hover);
-  background: var(--color-primary-hover);
-}
 
 .art {
   position: absolute;

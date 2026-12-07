@@ -26,16 +26,23 @@ describe('SettingsService', () => {
     await expect(service.get()).resolves.toEqual(DEFAULT_SETTINGS)
   })
 
-  it('saves a single settings row and reads it back', async () => {
-    await expect(service.update({ vscodeWindow: 'current' })).resolves.toEqual({ vscodeWindow: 'current' })
-    await expect(service.update({})).resolves.toEqual({ vscodeWindow: 'current' })
+  it('saves a single settings row and keeps untouched values', async () => {
+    await service.update({ vscodeWindow: 'current' })
+    await service.update({ shortcuts: { cards: ['remote', 'vscode'] } })
 
-    await expect(service.get()).resolves.toEqual({ vscodeWindow: 'current' })
+    await expect(service.get()).resolves.toEqual({
+      vscodeWindow: 'current',
+      shortcuts: { ...DEFAULT_SETTINGS.shortcuts, cards: ['vscode', 'remote'] },
+    })
     await expect(database.prisma.settings.count()).resolves.toBe(1)
   })
 
-  it('falls back to the default for an unknown stored value', async () => {
-    await database.prisma.settings.create({ data: { id: 1, vscodeWindow: 'floating' } })
+  it('allows a place without any shortcut', async () => {
+    await expect(service.update({ shortcuts: { sidebar: [] } })).resolves.toMatchObject({ shortcuts: { sidebar: [] } })
+  })
+
+  it('falls back to defaults for unknown stored values', async () => {
+    await database.prisma.settings.create({ data: { id: 1, vscodeWindow: 'floating', shortcuts: '{"cards":["teleport"]' } })
 
     await expect(service.get()).resolves.toEqual(DEFAULT_SETTINGS)
   })
