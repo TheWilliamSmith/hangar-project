@@ -147,7 +147,7 @@ function onChange(node: ScanNode, event: Event): void {
 }
 
 .group-tag {
-  border-color: #f8c9ab;
+  border-color: var(--color-accent-border);
   background: var(--color-accent-soft);
   color: var(--color-accent);
 }

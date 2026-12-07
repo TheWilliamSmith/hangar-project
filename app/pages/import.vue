@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { FolderSearch, RefreshCw } from 'lucide-vue-next'
+import { CircleCheck, CircleDashed, FolderSearch, List, RefreshCw } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import type { ImportResult, ScanNode } from '../../shared/types/scan'
 import PageHeader from '../components/PageHeader.vue'
 import ScanTree from '../components/ScanTree.vue'
+import SegmentedControl from '../components/SegmentedControl.vue'
 import { errorMessage } from '../utils/projects'
-import { defaultSelection, selectedItems, summarizeScan, toggleSelection } from '../utils/scan'
+import { defaultSelection, filterScanTree, selectedItems, summarizeScan, toggleSelection, type ScanFilter } from '../utils/scan'
 
 useHead({ title: 'Import · Hangar' })
 
@@ -20,6 +21,13 @@ const nodes = computed(() => scan.value?.nodes ?? [])
 const summary = computed(() => summarizeScan(nodes.value))
 const items = computed(() => selectedItems(nodes.value, selection.value))
 const scanning = computed(() => status.value === 'pending' || status.value === 'idle')
+
+const filter = ref<ScanFilter>('pending')
+const filterOptions = computed(() => [
+  { value: 'pending' as const, label: `Not imported · ${summary.value.available}`, icon: CircleDashed },
+  { value: 'all' as const, label: `All · ${summary.value.found}`, icon: List },
+])
+const visibleNodes = computed(() => filterScanTree(nodes.value, filter.value))
 
 watch(nodes, (value) => {
   selection.value = defaultSelection(value)
@@ -100,13 +108,19 @@ async function submit(): Promise<void> {
             </p>
             <p v-else class="list-subtitle">Scanning…</p>
           </div>
-          <div v-if="summary.available" class="list-tools">
-            <button type="button" class="btn btn-small" @click="selectAll">Select all</button>
-            <button type="button" class="btn btn-small" @click="selectNone">Select none</button>
+          <div v-if="nodes.length" class="list-tools">
+            <SegmentedControl v-model="filter" label="Show" :options="filterOptions" />
+            <button v-if="summary.available" type="button" class="btn btn-small" @click="selectAll">Select all</button>
+            <button v-if="summary.available" type="button" class="btn btn-small" @click="selectNone">Select none</button>
           </div>
         </header>
 
-        <ScanTree v-if="nodes.length" :nodes="nodes" :root="scan?.root ?? ''" :selection="selection" @toggle="toggle" />
+        <ScanTree v-if="visibleNodes.length" :nodes="visibleNodes" :root="scan?.root ?? ''" :selection="selection" @toggle="toggle" />
+
+        <div v-else-if="nodes.length" class="empty">
+          <span class="empty-icon"><CircleCheck :size="22" /></span>
+          <p class="empty-text">Every detected project is already in Hangar.</p>
+        </div>
 
         <div v-else-if="!scanning" class="empty">
           <span class="empty-icon"><FolderSearch :size="22" /></span>
@@ -148,6 +162,7 @@ code {
 
 .list-tools {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 
@@ -167,7 +182,7 @@ code {
   padding: 14px 24px;
   border-top: 1px solid var(--color-border);
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  background: rgb(255 255 255 / 92%);
+  background: var(--color-surface-translucent);
   backdrop-filter: blur(6px);
 }
 

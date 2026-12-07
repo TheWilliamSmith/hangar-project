@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { flattenProjects } from '../utils/projects'
 import { recentProjects } from '../utils/search'
 import SidebarProjectList from './SidebarProjectList.vue'
+import ThemeSwitcher from './ThemeSwitcher.vue'
 
 const RECENT_LIMIT = 5
 
@@ -46,12 +47,15 @@ const rootReady = computed(() => health.value?.projectsRootReadable === true)
     <SidebarProjectList title="Pinned" :icon="Pin" :projects="pinned" empty="Pin a project to keep it here." @launch="open" />
     <SidebarProjectList title="Recent" :icon="Clock" :projects="recent" empty="Projects you open show up here." @launch="open" />
 
-    <div class="root-card">
+    <div class="footer">
+      <ThemeSwitcher />
+      <div class="root-card">
       <div class="root-head">
         <span class="root-title">Projects root</span>
         <span class="root-dot" :class="{ ready: rootReady }" />
       </div>
       <p class="root-state mono">{{ rootReady ? 'Mounted read-only' : 'Not available' }}</p>
+      </div>
     </div>
   </aside>
 </template>
@@ -142,10 +146,15 @@ const rootReady = computed(() => health.value?.projectsRootReadable === true)
   color: var(--color-text-subtle);
 }
 
+.footer {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+}
+
 .root-card {
   display: grid;
   gap: 4px;
-  margin-top: auto;
   padding: 14px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);

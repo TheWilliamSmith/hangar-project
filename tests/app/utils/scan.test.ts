@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defaultSelection, selectedItems, summarizeScan, toggleSelection } from '../../../app/utils/scan'
+import { defaultSelection, filterScanTree, selectedItems, summarizeScan, toggleSelection } from '../../../app/utils/scan'
 import { scanNode } from '../fixtures'
 
 describe('scan utils', () => {
@@ -34,6 +34,23 @@ describe('scan utils', () => {
     expect(selectedItems(nodes, selection)).toEqual([
       { name: 'api', path: '/dev/group/api' },
       { name: 'solo', path: '/dev/solo' },
+    ])
+  })
+
+  it('keeps the whole tree when showing all folders', () => {
+    expect(filterScanTree(nodes, 'all')).toBe(nodes)
+  })
+
+  it('keeps folders not in Hangar yet with the ancestors needed to reach them', () => {
+    const imported = scanNode('/dev/imported', { existingId: 'imported-id' })
+    const parent = scanNode('/dev/parent', { markers: [], existingId: 'parent-id' }, [scanNode('/dev/parent/new'), scanNode('/dev/parent/old', { existingId: 'old-id' })])
+
+    const result = filterScanTree([group, imported, parent, solo], 'pending')
+
+    expect(result.map(node => [node.path, node.children.map(child => child.path)])).toEqual([
+      ['/dev/group', ['/dev/group/api']],
+      ['/dev/parent', ['/dev/parent/new']],
+      ['/dev/solo', []],
     ])
   })
 })

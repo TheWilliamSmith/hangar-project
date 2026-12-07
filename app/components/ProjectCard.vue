@@ -79,7 +79,7 @@ const primary = computed(() => primaryStack(props.insight.stacks))
 }
 
 .project-card.pinned {
-  border-color: #f8c9ab;
+  border-color: var(--color-accent-border);
 }
 
 .body {
@@ -164,7 +164,7 @@ const primary = computed(() => primaryStack(props.insight.stacks))
 .action-primary {
   border-color: var(--color-primary);
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 .action-primary:hover {

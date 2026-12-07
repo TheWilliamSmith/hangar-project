@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { STACK_IDS } from '../../../shared/types/stack'
-import { primaryStack, STACK_META, stackLabels } from '../../../app/utils/stacks'
+import { primaryStack, stackColor, STACK_META, stackLabels } from '../../../app/utils/stacks'
 
 describe('stacks', () => {
   it('describes every stack with a label and a hex color', () => {
@@ -9,6 +9,11 @@ describe('stacks', () => {
       expect(STACK_META[id].color).toMatch(/^#[0-9a-f]{6}$/)
       expect(STACK_META[id].icon).toMatch(/^M/)
     }
+  })
+
+  it('adapts dark brand colors to the dark theme', () => {
+    expect(stackColor('next')).toBe('light-dark(#17171a, #ececef)')
+    expect(stackColor('nuxt')).toBe('#00c58e')
   })
 
   it('takes the first detected stack as the primary one', () => {

@@ -68,7 +68,7 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgb(20 20 24 / 28%);
+  background: var(--color-overlay);
   backdrop-filter: blur(2px);
 }
 

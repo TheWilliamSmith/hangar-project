@@ -7,7 +7,6 @@ export default defineNuxtConfig({
       title: 'Hangar',
       htmlAttrs: { lang: 'en' },
       meta: [
-        { name: 'theme-color', content: '#efeff0' },
         { name: 'application-name', content: 'Hangar' },
       ],
       link: [

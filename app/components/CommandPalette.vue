@@ -150,7 +150,7 @@ function onKeydown(event: KeyboardEvent): void {
   display: flex;
   justify-content: center;
   padding: 14vh 24px 24px;
-  background: rgb(20 20 24 / 28%);
+  background: var(--color-overlay);
   backdrop-filter: blur(2px);
 }
 

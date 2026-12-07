@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { StackId } from '../../shared/types/stack'
-import { STACK_META } from '../utils/stacks'
+import { STACK_META, stackColor } from '../utils/stacks'
 
 const props = defineProps<{
   stack: StackId | null
@@ -14,7 +14,7 @@ const meta = computed(() => (props.stack ? STACK_META[props.stack] : null))
   <div
     class="tech-art"
     aria-hidden="true"
-    :style="{ '--tech': meta?.color ?? 'var(--color-text-subtle)' }"
+    :style="{ '--tech': stack ? stackColor(stack) : 'var(--color-text-subtle)' }"
     :data-stack="stack ?? 'none'"
   >
     <svg v-if="meta" class="logo" viewBox="0 0 24 24" data-testid="tech-logo">

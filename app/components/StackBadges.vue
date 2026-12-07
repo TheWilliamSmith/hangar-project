@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { StackId } from '../../shared/types/stack'
-import { STACK_META } from '../utils/stacks'
+import { STACK_META, stackColor } from '../utils/stacks'
 
 const props = withDefaults(defineProps<{
   stacks: StackId[]
@@ -20,7 +20,7 @@ const hiddenLabels = computed(() => hidden.value.map(id => STACK_META[id].label)
 <template>
   <div v-if="stacks.length" class="stack-badges" :class="{ nowrap }">
     <span v-for="id in visible" :key="id" class="stack-badge" data-testid="stack-badge">
-      <span class="stack-dot" :style="{ background: STACK_META[id].color }" />
+      <span class="stack-dot" :style="{ background: stackColor(id) }" />
       {{ STACK_META[id].label }}
     </span>
     <span v-if="hidden.length" class="stack-more" :title="hiddenLabels">+{{ hidden.length }}</span>
