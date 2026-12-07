@@ -14,7 +14,7 @@ export function useProjects() {
   }
 
   async function refreshAll(): Promise<void> {
-    await Promise.all([refresh(), refreshNuxtData('insights')])
+    await Promise.all([refresh(), refreshNuxtData(['insights', 'health'])])
   }
 
   async function create(input: CreateProjectInput): Promise<void> {
@@ -29,7 +29,7 @@ export function useProjects() {
 
   async function remove(id: string): Promise<void> {
     await $fetch(projectUrl(id), { method: 'DELETE' })
-    await refresh()
+    await Promise.all([refresh(), refreshNuxtData('health')])
   }
 
   return { projects, status, error, create, update, remove }

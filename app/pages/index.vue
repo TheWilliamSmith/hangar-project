@@ -12,6 +12,7 @@ import SkeletonProjects from '../components/SkeletonProjects.vue'
 import StatCard from '../components/StatCard.vue'
 import TreeControls from '../components/TreeControls.vue'
 import type { ProjectAction } from '../utils/project-menu'
+import { healthSummary } from '../utils/health'
 import { isShortcut } from '../utils/shortcuts'
 import { stackLabels } from '../utils/stacks'
 import { computeProjectStats, filterProjectTree, groupIds } from '../utils/projects'
@@ -25,7 +26,7 @@ const { health } = useHealth()
 
 const now = ref(new Date())
 const stats = computed(() => computeProjectStats(projects.value, now.value))
-const healthy = computed(() => health.value?.status === 'ok')
+const healthState = computed(() => healthSummary(health.value))
 
 const view = useCookie<ProjectView>('hangar-view', { default: () => 'table', sameSite: 'lax' })
 const viewOptions = [
@@ -86,8 +87,8 @@ function onAction(action: ProjectAction, project: Project): void {
             {{ stats.projects }} project{{ stats.projects === 1 ? '' : 's' }} registered, {{ stats.groups }} group{{ stats.groups === 1 ? '' : 's' }}.
           </p>
         </div>
-        <span v-if="health" class="pill" :class="healthy ? 'pill-success' : 'pill-danger'">
-          {{ healthy ? 'All systems healthy' : 'Check projects root' }}
+        <span v-if="healthState" class="pill" :class="`pill-${healthState.tone}`" data-testid="health-pill">
+          {{ healthState.label }}
         </span>
       </section>
 

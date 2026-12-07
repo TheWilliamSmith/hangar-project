@@ -4,7 +4,7 @@ import AppSidebar from '../../../app/components/AppSidebar.vue'
 import { node } from '../fixtures'
 
 registerEndpoint('/api/projects', () => [node({ id: 'pinned', name: 'pinned', pinned: true })])
-registerEndpoint('/api/health', () => ({ status: 'ok', database: true, projectsRootReadable: true }))
+registerEndpoint('/api/health', () => ({ status: 'ok', databaseReachable: true, projectsRootReadable: true, folders: {} }))
 
 describe('AppSidebar', () => {
   it('shows labels and lists when expanded', async () => {

@@ -17,6 +17,7 @@ const emit = defineEmits<{
 
 const { projects } = useProjects()
 const { health } = useHealth()
+useHealthRefreshOnFocus()
 const { launch } = useLauncher()
 const { insights } = useInsights()
 const { settings } = useSettings()

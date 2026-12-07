@@ -22,8 +22,10 @@ import { createTabConfigWriter } from '../services/tab-config-writer'
 import { createWarpLauncher } from '../services/warp-launcher'
 import { createDockerClient } from '../services/docker-client'
 import { createRuntimeService } from '../services/runtime-service'
+import { createFolderChecker } from '../services/folder-checker'
 import type { ChangesService } from '../types/changes'
 import type { DetailsService } from '../types/details'
+import type { FolderChecker } from '../types/health'
 import type { InsightService } from '../types/insight'
 import type { ProjectService } from '../types/project'
 import type { RunService } from '../types/run'
@@ -44,6 +46,11 @@ function buildServices(event: H3Event) {
 
 export function useProjectService(event: H3Event): ProjectService {
   return buildServices(event).projects
+}
+
+export function useFolderChecker(event: H3Event): FolderChecker {
+  const { repository, paths } = buildServices(event)
+  return createFolderChecker(repository, paths)
 }
 
 export function useScanService(event: H3Event): ScanService {

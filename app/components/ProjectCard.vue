@@ -8,6 +8,7 @@ import type { ProjectAction } from '../utils/project-menu'
 import { displayPath, projectMeta } from '../utils/projects'
 import { primaryStack } from '../utils/stacks'
 import ProjectActionMenu from './ProjectActionMenu.vue'
+import ProjectFolderBadge from './ProjectFolderBadge.vue'
 import ProjectShortcuts from './ProjectShortcuts.vue'
 import TechArt from './TechArt.vue'
 
@@ -35,7 +36,10 @@ const primary = computed(() => primaryStack(props.insight.stacks))
         <Pin v-if="project.pinned" :size="13" class="pin" aria-label="Pinned" />
         <span class="meta mono">{{ meta }}</span>
       </div>
-      <p class="path mono" :title="project.path">{{ path }}</p>
+      <p class="folder">
+        <ProjectFolderBadge :project-id="project.id" compact />
+        <span class="path mono" :title="project.path">{{ path }}</span>
+      </p>
       <div v-if="project.tags.length" class="tags">
         <span v-for="tag in project.tags" :key="tag" class="tag">{{ tag }}</span>
       </div>
@@ -123,8 +127,16 @@ const primary = computed(() => primaryStack(props.insight.stacks))
   font-size: 11.5px;
 }
 
-.path {
+.folder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
   margin: -2px 0 0;
+}
+
+.path {
+  min-width: 0;
   overflow: hidden;
   color: var(--color-text-muted);
   font-size: 12px;

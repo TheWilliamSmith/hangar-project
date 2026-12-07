@@ -8,6 +8,7 @@ import { descendantIds, EMPTY_INSIGHT, formatRelativeTime } from '../utils/proje
 import { flattenTree } from '../utils/tree'
 import GroupToggle from './GroupToggle.vue'
 import ProjectActionMenu from './ProjectActionMenu.vue'
+import ProjectFolderBadge from './ProjectFolderBadge.vue'
 import ProjectShortcuts from './ProjectShortcuts.vue'
 import StackBadges from './StackBadges.vue'
 
@@ -78,7 +79,12 @@ const rows = computed(() => flattenTree(props.projects, node => !props.collapsed
             <span v-if="row.node.children.length > 0" class="count mono">{{ descendantIds(row.node).length }}</span>
           </div>
         </td>
-        <td class="path mono" :title="row.node.path">{{ row.node.path }}</td>
+        <td>
+          <div class="folder">
+            <ProjectFolderBadge :project-id="row.node.id" compact />
+            <span class="path mono" :title="row.node.path">{{ row.node.path }}</span>
+          </div>
+        </td>
         <td>
           <span v-if="insightsLoading && !insights[row.node.id]" class="skeleton stack-skeleton" data-testid="skeleton" />
           <StackBadges v-else :stacks="(insights[row.node.id] ?? EMPTY_INSIGHT).stacks" :max="2" nowrap class="fade-in" />
@@ -227,7 +233,15 @@ tr:hover td {
   font-size: 11px;
 }
 
+.folder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .path {
+  min-width: 0;
   overflow: hidden;
   color: var(--color-text-muted);
   text-overflow: ellipsis;

@@ -18,6 +18,7 @@ import { primaryStack } from '../utils/stacks'
 import DetailSection from './DetailSection.vue'
 import GitDetailsSection from './GitDetailsSection.vue'
 import PackageDetailsSection from './PackageDetailsSection.vue'
+import ProjectFolderBadge from './ProjectFolderBadge.vue'
 import ProjectLinksSection from './ProjectLinksSection.vue'
 import ProjectMakefileSection from './ProjectMakefileSection.vue'
 import ProjectRunSection from './ProjectRunSection.vue'
@@ -71,7 +72,10 @@ const children = computed(() => props.project.children.map((child) => {
           <Pin v-if="project.pinned" :size="14" class="pin" aria-label="Pinned" />
         </div>
         <p v-if="description" class="hero-description">{{ description }}</p>
-        <p class="hero-path mono" :title="project.path">{{ displayPath(project.path) }}</p>
+        <p class="hero-folder">
+          <ProjectFolderBadge :project-id="project.id" />
+          <span class="hero-path mono" :title="project.path">{{ displayPath(project.path) }}</span>
+        </p>
         <div class="hero-actions">
           <ProjectShortcuts
             :project="project"
@@ -252,9 +256,20 @@ a.crumb:hover {
   color: var(--color-text-muted);
 }
 
+.hero-folder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .hero-path {
+  min-width: 0;
+  overflow: hidden;
   color: var(--color-text-subtle);
   font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .hero-actions {

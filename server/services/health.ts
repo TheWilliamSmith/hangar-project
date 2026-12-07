@@ -1,6 +1,6 @@
 import { access, constants, stat } from 'node:fs/promises'
-import type { HealthReport } from '../../shared/types/health'
-import type { DatabaseProbe, HealthChecker } from '../types/health'
+import type { FolderState, HealthReport } from '../../shared/types/health'
+import type { DatabaseProbe, FolderChecker, HealthChecker } from '../types/health'
 
 async function isReadableDirectory(path: string): Promise<boolean> {
   if (!path) {
@@ -16,17 +16,28 @@ async function isReadableDirectory(path: string): Promise<boolean> {
   }
 }
 
-export function createHealthChecker(projectsRoot: string, database: DatabaseProbe): HealthChecker {
+async function checkFolders(folders: FolderChecker): Promise<Record<string, FolderState>> {
+  try {
+    return await folders.check()
+  }
+  catch {
+    return {}
+  }
+}
+
+export function createHealthChecker(projectsRoot: string, database: DatabaseProbe, folders: FolderChecker): HealthChecker {
   return {
     async check(): Promise<HealthReport> {
       const [projectsRootReadable, databaseReachable] = await Promise.all([
         isReadableDirectory(projectsRoot),
         database.isReachable(),
       ])
+      const ready = projectsRootReadable && databaseReachable
       return {
-        status: projectsRootReadable && databaseReachable ? 'ok' : 'degraded',
+        status: ready ? 'ok' : 'degraded',
         projectsRootReadable,
         databaseReachable,
+        folders: ready ? await checkFolders(folders) : {},
       }
     },
   }
