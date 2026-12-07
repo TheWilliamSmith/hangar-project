@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isOpenTarget, isProjectAction, projectMenuItems } from '../../../app/utils/project-menu'
 import {
-  cardBlocks,
+  cardGroups,
   computeProjectStats,
   descendantIds,
   displayPath,
@@ -167,29 +167,30 @@ describe('project utils', () => {
     expect(projectMeta(project(), 'dev', now)).toBe('dev · never opened')
   })
 
-  it('splits the tree into root blocks holding flat sections', () => {
-    const blocks = cardBlocks(tree)
+  it('turns the tree into nested card groups with totals', () => {
+    type Shape = { group: string | null, projects: string[], total: number, children: Shape[] }
+    const shape = (entries: ReturnType<typeof cardGroups>): Shape[] => entries.map(entry => ({
+      group: entry.group?.id ?? null,
+      projects: entry.projects.map(item => item.id),
+      total: entry.total,
+      children: shape(entry.children),
+    }))
 
-    expect(blocks.map(block => ({
-      group: block.group?.id ?? null,
-      projects: block.projects.map(item => item.id),
-      sections: block.sections.map(section => [section.group.id, section.trail.join('/'), section.projects.map(item => item.id)]),
-      total: block.total,
-    }))).toEqual([
-      { group: null, projects: ['solo'], sections: [], total: 1 },
-      { group: 'group', projects: ['api'], sections: [['web', 'web', ['ui']]], total: 2 },
+    expect(shape(cardGroups(tree))).toEqual([
+      { group: 'group', projects: ['api'], total: 2, children: [
+        { group: 'web', projects: ['ui'], total: 1, children: [] },
+      ] },
+      { group: null, projects: ['solo'], total: 1, children: [] },
     ])
   })
 
-  it('skips sub-groups that only contain sub-groups and keeps the trail below the root', () => {
+  it('keeps groups that only hold sub-groups so nesting stays intact', () => {
     const leaf = node({ id: 'leaf' })
     const inner = node({ id: 'inner', name: 'inner' }, [leaf])
     const middle = node({ id: 'middle', name: 'middle' }, [inner])
-    const root = node({ id: 'root', name: 'root' }, [middle])
 
-    const [block] = cardBlocks([root])
-    expect(block?.projects).toEqual([])
-    expect(block?.sections.map(section => section.trail.join('/'))).toEqual(['middle/inner'])
-    expect(block?.total).toBe(1)
+    const [root] = cardGroups([node({ id: 'root', name: 'root' }, [middle])])
+    expect(root?.children.map(child => [child.group?.id, child.projects.length, child.total])).toEqual([['middle', 0, 1]])
+    expect(root?.children[0]?.children[0]?.group?.id).toBe('inner')
   })
 })

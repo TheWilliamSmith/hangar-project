@@ -1,6 +1,6 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { Pencil, Trash2 } from 'lucide-vue-next'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import ActionMenu from '../../../app/components/ActionMenu.vue'
 
 const props = {
@@ -56,5 +56,30 @@ describe('ActionMenu', () => {
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find('[role="menu"]').exists()).toBe(false)
+  })
+
+  it.each([
+    [800, false],
+    [100, true],
+  ])('opens downward or upward depending on the room below the trigger (%s px left)', async (roomBelow, upward) => {
+    const wrapper = await mountSuspended(ActionMenu, { props })
+    const trigger = wrapper.find('[aria-label="Actions"]')
+    const top = window.innerHeight - roomBelow - 30
+    vi.spyOn(trigger.element, 'getBoundingClientRect').mockReturnValue({ top, bottom: top + 30 } as DOMRect)
+
+    await trigger.trigger('click')
+
+    expect(wrapper.find('[role="menu"]').classes().includes('upward')).toBe(upward)
+  })
+
+  it('aligns the list to the end of the trigger unless asked otherwise', async () => {
+    const end = await mountSuspended(ActionMenu, { props })
+    const start = await mountSuspended(ActionMenu, { props: { ...props, align: 'start' as const } })
+
+    await end.find('[aria-label="Actions"]').trigger('click')
+    await start.find('[aria-label="Actions"]').trigger('click')
+
+    expect(end.find('[role="menu"]').classes()).toContain('end')
+    expect(start.find('[role="menu"]').classes()).toContain('start')
   })
 })

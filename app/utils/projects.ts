@@ -32,16 +32,10 @@ export function isGroup(node: ProjectNode): boolean {
   return node.children.length > 0
 }
 
-export interface CardSection {
-  group: ProjectNode
-  trail: string[]
-  projects: ProjectNode[]
-}
-
-export interface CardBlock {
+export interface CardGroup {
   group: ProjectNode | null
   projects: ProjectNode[]
-  sections: CardSection[]
+  children: CardGroup[]
   total: number
 }
 
@@ -49,25 +43,17 @@ function leavesOf(nodes: ProjectNode[]): ProjectNode[] {
   return nodes.filter(node => !isGroup(node))
 }
 
-function groupSections(group: ProjectNode, parentTrail: string[]): CardSection[] {
-  const trail = [...parentTrail, group.name]
-  const projects = leavesOf(group.children)
-  const own: CardSection[] = projects.length ? [{ group, trail, projects }] : []
-  return [...own, ...group.children.filter(isGroup).flatMap(child => groupSections(child, trail))]
+function cardGroup(group: ProjectNode | null, nodes: ProjectNode[]): CardGroup {
+  const projects = leavesOf(nodes)
+  const children = nodes.filter(isGroup).map(child => cardGroup(child, child.children))
+  const total = children.reduce((sum, child) => sum + child.total, projects.length)
+  return { group, projects, children, total }
 }
 
-function cardBlock(group: ProjectNode | null, projects: ProjectNode[], sections: CardSection[]): CardBlock {
-  const total = sections.reduce((sum, section) => sum + section.projects.length, projects.length)
-  return { group, projects, sections, total }
-}
-
-export function cardBlocks(nodes: ProjectNode[]): CardBlock[] {
+export function cardGroups(nodes: ProjectNode[]): CardGroup[] {
   const standalone = leavesOf(nodes)
-  const own = standalone.length ? [cardBlock(null, standalone, [])] : []
-  const groups = nodes.filter(isGroup).map(group =>
-    cardBlock(group, leavesOf(group.children), group.children.filter(isGroup).flatMap(child => groupSections(child, []))),
-  )
-  return [...own, ...groups]
+  const own = standalone.length ? [cardGroup(null, standalone)] : []
+  return [...nodes.filter(isGroup).map(group => cardGroup(group, group.children)), ...own]
 }
 
 export function groupIds(nodes: ProjectNode[]): string[] {

@@ -3,16 +3,22 @@ import { Menu } from 'lucide-vue-next'
 import { onBeforeUnmount, ref, watch } from 'vue'
 import type { ActionMenuItem } from '../types/action-menu'
 
-defineProps<{
+withDefaults(defineProps<{
   label: string
   items: ActionMenuItem[]
-}>()
+  align?: 'start' | 'end'
+}>(), {
+  align: 'end',
+})
 
 const emit = defineEmits<{
   select: [key: string]
 }>()
 
+const MENU_ROOM = 260
+
 const open = ref(false)
+const upward = ref(false)
 const root = ref<HTMLElement | null>(null)
 const trigger = ref<HTMLButtonElement | null>(null)
 
@@ -31,6 +37,12 @@ function onKeydown(event: KeyboardEvent): void {
     close()
     trigger.value?.focus()
   }
+}
+
+function toggle(): void {
+  const bounds = trigger.value?.getBoundingClientRect()
+  upward.value = bounds !== undefined && window.innerHeight - bounds.bottom < MENU_ROOM && bounds.top > MENU_ROOM
+  open.value = !open.value
 }
 
 function select(key: string): void {
@@ -62,11 +74,11 @@ onBeforeUnmount(close)
       :aria-label="label"
       aria-haspopup="menu"
       :aria-expanded="open"
-      @click="open = !open"
+      @click="toggle"
     >
       <Menu :size="16" />
     </button>
-    <ul v-if="open" class="menu-list" role="menu">
+    <ul v-if="open" class="menu-list" :class="[align, { upward }]" role="menu">
       <li v-for="item in items" :key="item.key" role="none" :class="{ divider: item.divider }">
         <button
           type="button"
@@ -111,6 +123,16 @@ onBeforeUnmount(close)
   background: var(--color-surface);
   box-shadow: var(--shadow-dialog);
   list-style: none;
+}
+
+.menu-list.start {
+  right: auto;
+  left: 0;
+}
+
+.menu-list.upward {
+  top: auto;
+  bottom: calc(100% + 6px);
 }
 
 .divider {

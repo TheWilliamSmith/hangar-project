@@ -55,7 +55,7 @@ const primary = computed(() => primaryStack(props.insight.stacks))
         >
           <SquareTerminal :size="16" />
         </button>
-        <ProjectActionMenu :project="project" @action="(action, target) => emit('action', action, target)" />
+        <ProjectActionMenu :project="project" align="start" @action="(action, target) => emit('action', action, target)" />
       </div>
     </div>
     <TechArt :stack="primary" class="art" />
@@ -65,17 +65,19 @@ const primary = computed(() => primaryStack(props.insight.stacks))
 <style scoped>
 .project-card {
   position: relative;
-  overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  container-type: inline-size;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .project-card:hover {
   border-color: var(--color-border-strong);
   box-shadow: var(--shadow-card);
+}
+
+.project-card:has([role="menu"]) {
+  z-index: 3;
 }
 
 .project-card.pinned {
@@ -178,9 +180,11 @@ const primary = computed(() => primaryStack(props.insight.stacks))
   right: 0;
   bottom: 0;
   width: 360px;
+  overflow: hidden;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 
-@container (max-width: 560px) {
+@media (width <= 900px) {
   .art {
     opacity: 0.4;
   }

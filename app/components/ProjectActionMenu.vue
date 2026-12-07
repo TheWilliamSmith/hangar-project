@@ -6,6 +6,7 @@ import ActionMenu from './ActionMenu.vue'
 
 const props = defineProps<{
   project: Project
+  align?: 'start' | 'end'
 }>()
 
 const emit = defineEmits<{
@@ -22,5 +23,5 @@ function onSelect(key: string): void {
 </script>
 
 <template>
-  <ActionMenu :label="`Actions for ${project.name}`" :items="items" @select="onSelect" />
+  <ActionMenu :label="`Actions for ${project.name}`" :items="items" :align="align" @select="onSelect" />
 </template>
