@@ -105,7 +105,7 @@ const detail = computed(() => {
   min-height: 12px;
   max-height: 26px;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--chart-1) calc(var(--level) * 100%), var(--chart-track));
+  background: color-mix(in srgb, var(--chart-accent) calc(var(--level) * 100%), var(--chart-track));
   transition: scale var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) ease;
   animation: cell-in 0.5s var(--ease-out) backwards;
   animation-delay: calc(var(--i, 0) * 25ms);

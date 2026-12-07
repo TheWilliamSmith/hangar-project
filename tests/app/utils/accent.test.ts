@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ACCENT_PRESETS, accentPalette, accentStyle, contrastRatio, isAccent, isAccentPreset, mixColors, textOn } from '../../../app/utils/accent'
+import { ACCENT_PRESETS, accentPalette, accentStyle, isAccent, isAccentPreset } from '../../../app/utils/accent'
+import { contrastRatio, lightness } from '../../../app/utils/color'
 
 describe('isAccent', () => {
   it('accepts presets and lowercase six digit hex colors', () => {
@@ -22,27 +23,6 @@ describe('isAccent', () => {
   })
 })
 
-describe('mixColors', () => {
-  it('blends each channel by the weight', () => {
-    expect(mixColors('#000000', '#ffffff', 0.5)).toBe('#808080')
-    expect(mixColors('#336699', '#ffffff', 0)).toBe('#336699')
-    expect(mixColors('#336699', '#ffffff', 1)).toBe('#ffffff')
-  })
-})
-
-describe('textOn', () => {
-  it('picks the ink with the best contrast', () => {
-    expect(textOn('#2563eb')).toBe('#ffffff')
-    expect(textOn('#d4d4d8')).toBe('#17171a')
-    expect(textOn('#fde047')).toBe('#17171a')
-  })
-
-  it('measures contrast symmetrically', () => {
-    expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21)
-    expect(contrastRatio('#ffffff', '#000000')).toBeCloseTo(21)
-  })
-})
-
 describe('accentPalette', () => {
   it('uses the tuned shades of a preset', () => {
     expect(accentPalette('violet')).toEqual({ light: '#7c3aed', dark: '#a78bfa', onLight: '#ffffff', onDark: '#17171a' })
@@ -52,7 +32,7 @@ describe('accentPalette', () => {
     const palette = accentPalette('#7c5cff')
 
     expect(palette.light).toBe('#7c5cff')
-    expect(palette.dark).toBe(mixColors('#7c5cff', '#ffffff', 0.22))
+    expect(lightness(palette.dark)).toBeCloseTo(lightness('#7c5cff') + 0.08, 2)
   })
 
   it('keeps readable text on every preset', () => {
@@ -65,7 +45,21 @@ describe('accentPalette', () => {
 })
 
 describe('accentStyle', () => {
-  it('writes the four custom properties', () => {
-    expect(accentStyle('blue')).toBe('--accent-light: #2563eb; --accent-dark: #60a5fa; --on-accent-light: #ffffff; --on-accent-dark: #17171a')
+  it('starts with the accent and its text colors', () => {
+    expect(accentStyle('blue')).toMatch(/^--accent-light: #2563eb; --accent-dark: #60a5fa; --on-accent-light: #ffffff; --on-accent-dark: #17171a; /)
+  })
+
+  it('makes the accent the first chart color and the activity ramp', () => {
+    const style = accentStyle('#10b981')
+
+    expect(style).toContain('--chart-1: light-dark(#10b981, #')
+    expect(style).toContain('--activity-recent: light-dark(')
+    expect(style).toContain('--activity-dead-ink: light-dark(')
+  })
+
+  it('only emits safe declarations', () => {
+    for (const declaration of accentStyle('#7c5cff').split('; ')) {
+      expect(declaration).toMatch(/^--[a-z0-9-]+: (#[0-9a-f]{6}|light-dark\(#[0-9a-f]{6}, #[0-9a-f]{6}\))$/)
+    }
   })
 })

@@ -60,7 +60,7 @@ const series = computed<ChartSeries[]>(() => {
     return []
   }
   if (!data.topSeries.length) {
-    return [{ key: 'all', label: 'All projects', color: SERIES_COLORS[0]!, values: data.otherValues, area: true }]
+    return [{ key: 'all', label: 'All projects', color: 'var(--chart-accent)', values: data.otherValues, area: true }]
   }
   return [
     ...data.topSeries.map((item, index) => ({
@@ -143,7 +143,7 @@ const totals = computed(() => stats.value?.totals)
             <StatCard
               label="Commits"
               :value="totals.commits"
-              accent="var(--chart-1)"
+              accent="var(--chart-accent)"
               :delta="percentDelta(totals.commits, totals.previousCommits)"
               :delta-label="RANGE_LABELS[range].previous"
               hint="No commits in the previous period"
@@ -165,7 +165,7 @@ const totals = computed(() => stats.value?.totals)
             <StatCard
               label="Opened from Hangar"
               :value="totals.opened"
-              accent="var(--chart-violet)"
+              accent="var(--chart-4)"
               :hint="`${share(totals.opened, totals.projects)}% of your projects`"
               :meter="share(totals.opened, totals.projects)"
               class="rise"
@@ -174,7 +174,7 @@ const totals = computed(() => stats.value?.totals)
             <StatCard
               label="Dead projects"
               :value="counts.dead"
-              accent="var(--chart-3)"
+              accent="var(--activity-dead)"
               :hint="`${share(counts.dead, totals.projects)}% idle for 6+ months`"
               :meter="share(counts.dead, totals.projects)"
               class="rise"

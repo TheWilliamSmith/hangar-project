@@ -10,7 +10,7 @@ useHead({ title: 'Appearance · Settings · Hangar' })
   <SettingsSection title="Theme" description="Choose how Hangar looks. Stored in this browser.">
     <ThemePicker />
   </SettingsSection>
-  <SettingsSection title="Accent color" description="Used for highlights, active items, links and focus rings. Stored in this browser.">
+  <SettingsSection title="Accent color" description="Used for highlights, active items, links, focus rings and charts. Stored in this browser.">
     <AccentPicker />
   </SettingsSection>
 </template>

@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<{
   color?: string
   max?: number | null
 }>(), {
-  color: 'var(--chart-1)',
+  color: 'var(--chart-accent)',
   max: null,
 })
 

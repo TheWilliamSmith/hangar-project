@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Check, Pipette } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
+import type { AccentPalette } from '../types/accent'
 import { ACCENT_PRESETS, accentPalette, isAccent, isAccentPreset, type Accent, type AccentPreset } from '../utils/accent'
 import { withViewTransition } from '../utils/motion'
 
@@ -31,7 +32,7 @@ function pickCustom(event: Event): void {
   }
 }
 
-function swatchStyle(palette: ReturnType<typeof accentPalette>): Record<string, string> {
+function swatchStyle(palette: AccentPalette): Record<string, string> {
   return {
     '--swatch-light': palette.light,
     '--swatch-dark': palette.dark,

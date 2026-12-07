@@ -43,10 +43,11 @@
   --duration-base: 0.25s;
   --duration-slow: 0.45s;
   --stagger: 35ms;
+  --chart-accent: light-dark(#f26a1b, #e76624);
   --chart-1: light-dark(#f26a1b, #e76624);
   --chart-2: light-dark(#257de0, #338ced);
   --chart-3: light-dark(#00b894, #00a888);
-  --chart-violet: light-dark(#6a4ce2, #9887ef);
+  --chart-4: light-dark(#6a4ce2, #9887ef);
   --chart-other: light-dark(#a3a3ab, #5f5f69);
   --chart-grid: light-dark(#efeff1, #222228);
   --chart-track: light-dark(#f1f1f3, #222228);
