@@ -1,0 +1,37 @@
+<script setup lang="ts">
+import type { ProjectInsights } from '../../shared/types/insight'
+import type { Project, ProjectNode } from '../../shared/types/project'
+import type { ProjectAction } from '../utils/project-menu'
+import { EMPTY_INSIGHT } from '../utils/projects'
+import ProjectCard from './ProjectCard.vue'
+
+defineProps<{
+  projects: ProjectNode[]
+  insights: ProjectInsights
+  now: Date
+}>()
+
+const emit = defineEmits<{
+  action: [action: ProjectAction, project: Project]
+}>()
+</script>
+
+<template>
+  <div class="card-list">
+    <ProjectCard
+      v-for="project in projects"
+      :key="project.id"
+      :project="project"
+      :insight="insights[project.id] ?? EMPTY_INSIGHT"
+      :now="now"
+      @action="(action, target) => emit('action', action, target)"
+    />
+  </div>
+</template>
+
+<style scoped>
+.card-list {
+  display: grid;
+  gap: 8px;
+}
+</style>

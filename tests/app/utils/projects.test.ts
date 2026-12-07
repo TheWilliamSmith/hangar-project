@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isOpenTarget, isProjectAction, projectMenuItems } from '../../../app/utils/project-menu'
 import {
-  cardSections,
+  cardBlocks,
   computeProjectStats,
   descendantIds,
   displayPath,
@@ -167,21 +167,29 @@ describe('project utils', () => {
     expect(projectMeta(project(), 'dev', now)).toBe('dev · never opened')
   })
 
-  it('splits the tree into flat card sections in tree order', () => {
-    const sections = cardSections(tree)
+  it('splits the tree into root blocks holding flat sections', () => {
+    const blocks = cardBlocks(tree)
 
-    expect(sections.map(section => [section.group?.id ?? null, section.trail.join('/'), section.projects.map(item => item.id)])).toEqual([
-      [null, 'Projects', ['solo']],
-      ['group', 'group', ['api']],
-      ['web', 'group/web', ['ui']],
+    expect(blocks.map(block => ({
+      group: block.group?.id ?? null,
+      projects: block.projects.map(item => item.id),
+      sections: block.sections.map(section => [section.group.id, section.trail.join('/'), section.projects.map(item => item.id)]),
+      total: block.total,
+    }))).toEqual([
+      { group: null, projects: ['solo'], sections: [], total: 1 },
+      { group: 'group', projects: ['api'], sections: [['web', 'web', ['ui']]], total: 2 },
     ])
   })
 
-  it('skips groups that only contain sub-groups', () => {
+  it('skips sub-groups that only contain sub-groups and keeps the trail below the root', () => {
     const leaf = node({ id: 'leaf' })
     const inner = node({ id: 'inner', name: 'inner' }, [leaf])
-    const outer = node({ id: 'outer', name: 'outer' }, [inner])
+    const middle = node({ id: 'middle', name: 'middle' }, [inner])
+    const root = node({ id: 'root', name: 'root' }, [middle])
 
-    expect(cardSections([outer]).map(section => section.trail.join('/'))).toEqual(['outer/inner'])
+    const [block] = cardBlocks([root])
+    expect(block?.projects).toEqual([])
+    expect(block?.sections.map(section => section.trail.join('/'))).toEqual(['middle/inner'])
+    expect(block?.total).toBe(1)
   })
 })

@@ -33,22 +33,41 @@ export function isGroup(node: ProjectNode): boolean {
 }
 
 export interface CardSection {
-  group: ProjectNode | null
+  group: ProjectNode
   trail: string[]
   projects: ProjectNode[]
 }
 
+export interface CardBlock {
+  group: ProjectNode | null
+  projects: ProjectNode[]
+  sections: CardSection[]
+  total: number
+}
+
+function leavesOf(nodes: ProjectNode[]): ProjectNode[] {
+  return nodes.filter(node => !isGroup(node))
+}
+
 function groupSections(group: ProjectNode, parentTrail: string[]): CardSection[] {
   const trail = [...parentTrail, group.name]
-  const projects = group.children.filter(child => !isGroup(child))
+  const projects = leavesOf(group.children)
   const own: CardSection[] = projects.length ? [{ group, trail, projects }] : []
   return [...own, ...group.children.filter(isGroup).flatMap(child => groupSections(child, trail))]
 }
 
-export function cardSections(nodes: ProjectNode[]): CardSection[] {
-  const standalone = nodes.filter(node => !isGroup(node))
-  const own: CardSection[] = standalone.length ? [{ group: null, trail: ['Projects'], projects: standalone }] : []
-  return [...own, ...nodes.filter(isGroup).flatMap(group => groupSections(group, []))]
+function cardBlock(group: ProjectNode | null, projects: ProjectNode[], sections: CardSection[]): CardBlock {
+  const total = sections.reduce((sum, section) => sum + section.projects.length, projects.length)
+  return { group, projects, sections, total }
+}
+
+export function cardBlocks(nodes: ProjectNode[]): CardBlock[] {
+  const standalone = leavesOf(nodes)
+  const own = standalone.length ? [cardBlock(null, standalone, [])] : []
+  const groups = nodes.filter(isGroup).map(group =>
+    cardBlock(group, leavesOf(group.children), group.children.filter(isGroup).flatMap(child => groupSections(child, []))),
+  )
+  return [...own, ...groups]
 }
 
 export function groupIds(nodes: ProjectNode[]): string[] {

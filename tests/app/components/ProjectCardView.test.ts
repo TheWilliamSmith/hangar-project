@@ -16,33 +16,49 @@ describe('ProjectCardView', () => {
   const mount = (projects = [group, solo], collapsed = new Set<string>(), insights: ProjectInsights = {}) =>
     mountSuspended(ProjectCardView, { props: { projects, insights, collapsed, now } })
 
-  const sectionTitles = (wrapper: Awaited<ReturnType<typeof mount>>) =>
-    wrapper.findAll('[data-testid="card-section"] .section-title').map(title => title.text())
-
-  it('lists one flat section per group with its trail, standalone projects first', async () => {
+  it('shows one block per root group with flat sections inside, standalone projects first', async () => {
     const wrapper = await mount()
 
-    expect(sectionTitles(wrapper)).toEqual(['Projects', 'group', 'group/web'])
-    expect(wrapper.findAll('[data-testid="card-section"]').map(section => section.findAll('.name').map(name => name.text())))
-      .toEqual([['solo'], ['api'], ['ui']])
-    expect(wrapper.findAll('.section-count').map(count => count.text())).toEqual(['1', '1', '1'])
+    const blocks = wrapper.findAll('[data-testid="card-block"]')
+    expect(blocks.map(block => block.find('.block-title').text())).toEqual(['Projects', 'group'])
+    expect(blocks.map(block => block.find('.block-head .count').text())).toEqual(['1', '2'])
+    expect(blocks[0]?.findAll('.name').map(name => name.text())).toEqual(['solo'])
+    expect(blocks[1]?.find('.block-body > .card-list').findAll('.name').map(name => name.text())).toEqual(['api'])
+
+    const section = blocks[1]?.find('[data-testid="card-section"]')
+    expect(section?.find('.section-title').text()).toBe('web')
+    expect(section?.findAll('.name').map(name => name.text())).toEqual(['ui'])
   })
 
-  it('only makes group sections collapsible', async () => {
+  it('only makes group headers collapsible', async () => {
     const wrapper = await mount()
 
-    const toggles = wrapper.findAll('[data-testid="card-section"]').map(section => section.find('.group-toggle').exists())
-    expect(toggles).toEqual([false, true, true])
+    expect(wrapper.findAll('[data-testid="card-block"]').map(block => block.find('.block-head .group-toggle').exists())).toEqual([false, true])
+    expect(wrapper.find('[data-testid="card-section"] .group-toggle').exists()).toBe(true)
   })
 
-  it('hides the cards of a collapsed section and emits toggles from the chevron and the header', async () => {
+  it('hides everything inside a collapsed root group', async () => {
+    const wrapper = await mount([group, solo], new Set(['group']))
+
+    expect(wrapper.findAll('[data-testid="project-card"] .name').map(card => card.text())).toEqual(['solo'])
+    expect(wrapper.find('[data-testid="card-section"]').exists()).toBe(false)
+  })
+
+  it('hides the cards of a collapsed section only', async () => {
     const wrapper = await mount([group], new Set(['web']))
 
     expect(wrapper.findAll('[data-testid="project-card"] .name').map(card => card.text())).toEqual(['api'])
-    await wrapper.find('[aria-label="Expand web"]').trigger('click')
-    await wrapper.findAll('.section-head')[0]?.trigger('click')
+    expect(wrapper.find('[data-testid="card-section"]').exists()).toBe(true)
+  })
 
-    expect(wrapper.emitted('toggle-group')).toEqual([['web'], ['group']])
+  it('emits toggles from chevrons and headers', async () => {
+    const wrapper = await mount([group])
+
+    await wrapper.find('[aria-label="Collapse web"]').trigger('click')
+    await wrapper.find('.block-head').trigger('click')
+    await wrapper.find('.section-head').trigger('click')
+
+    expect(wrapper.emitted('toggle-group')).toEqual([['web'], ['group'], ['web']])
   })
 
   it('passes each project its insight', async () => {
