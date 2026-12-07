@@ -55,7 +55,9 @@ const primary = computed(() => primaryStack(props.insight.stacks))
         />
       </div>
     </div>
-    <TechArt :stack="primary" class="art" />
+    <div class="art">
+      <TechArt :stack="primary" />
+    </div>
   </article>
 </template>
 

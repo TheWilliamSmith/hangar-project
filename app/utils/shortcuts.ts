@@ -1,14 +1,15 @@
-import { AppWindow, Code2, PanelsTopLeft, SquareTerminal } from 'lucide-vue-next'
+import { PanelsTopLeft } from 'lucide-vue-next'
 import type { Component } from 'vue'
 import type { RemoteProvider, RemoteRepository } from '../../shared/types/insight'
 import { SHORTCUTS, type Shortcut, type ShortcutPlace } from '../../shared/types/settings'
+import { VscodeIcon, WarpIcon, WarpWindowIcon } from './brand-icons'
 
 type LocalShortcut = Exclude<Shortcut, 'remote'>
 
 export const LOCAL_SHORTCUT_META: Record<LocalShortcut, { label: string, title: string, icon: Component }> = {
-  'vscode': { label: 'VS Code', title: 'Open in VS Code', icon: Code2 },
-  'warp-tab': { label: 'Warp tab', title: 'Open in Warp tab', icon: SquareTerminal },
-  'warp-window': { label: 'Warp window', title: 'Open in Warp window', icon: AppWindow },
+  'vscode': { label: 'VS Code', title: 'Open in VS Code', icon: VscodeIcon },
+  'warp-tab': { label: 'Warp tab', title: 'Open in Warp tab', icon: WarpIcon },
+  'warp-window': { label: 'Warp window', title: 'Open in Warp window', icon: WarpWindowIcon },
   'details': { label: 'Details page', title: 'View details', icon: PanelsTopLeft },
 }
 

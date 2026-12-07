@@ -2,9 +2,9 @@
 import { GitBranch } from 'lucide-vue-next'
 import type { GitDetails } from '../../shared/types/details'
 import type { ProjectInsight } from '../../shared/types/insight'
+import { RemoteIcon } from '../utils/brand-icons'
 import { formatDateTime, formatRelativeTime } from '../utils/projects'
 import DetailSection from './DetailSection.vue'
-import RemoteIcon from './RemoteIcon.vue'
 
 defineProps<{
   git: GitDetails | null

@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { SHORTCUT_PLACES, SHORTCUTS, type Shortcut, type ShortcutPlace } from '../../shared/types/settings'
 import { errorMessage } from '../utils/projects'
 import { PLACE_LABELS, SHORTCUT_LABELS, toggleShortcut } from '../utils/shortcuts'
+import ShortcutIcon from './ShortcutIcon.vue'
 
 const { settings, update } = useSettings()
 const error = ref<string | null>(null)
@@ -34,7 +35,12 @@ function onChange(place: ShortcutPlace, shortcut: Shortcut, event: Event): void 
       </thead>
       <tbody>
         <tr v-for="shortcut in SHORTCUTS" :key="shortcut" data-testid="shortcut-row">
-          <th scope="row" class="shortcut">{{ SHORTCUT_LABELS[shortcut] }}</th>
+          <th scope="row" class="shortcut">
+            <span class="shortcut-label">
+              <ShortcutIcon :shortcut="shortcut" />
+              {{ SHORTCUT_LABELS[shortcut] }}
+            </span>
+          </th>
           <td v-for="place in SHORTCUT_PLACES" :key="place" class="cell">
             <label class="switch">
               <input
@@ -92,6 +98,12 @@ td {
 
 .shortcut {
   font-weight: 500;
+}
+
+.shortcut-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .switch {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { remoteIconOf } from '../../../app/utils/brand-icons'
 import { isProjectAction, projectMenuItems } from '../../../app/utils/project-menu'
 import {
   ancestorsOf,
@@ -143,6 +144,7 @@ describe('project utils', () => {
 
     expect(items.map(item => item.key)).toEqual(['vscode', 'warp-tab', 'warp-window', 'remote', 'details', 'toggle-pin', 'edit', 'remove'])
     expect(items.find(item => item.key === 'remote')?.label).toBe('Open on GitLab')
+    expect(items.find(item => item.key === 'remote')?.icon).toBe(remoteIconOf('gitlab'))
   })
 
   it('parses tags separated by commas or spaces', () => {

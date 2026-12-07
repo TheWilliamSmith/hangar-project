@@ -3,8 +3,8 @@ import { computed } from 'vue'
 import type { RemoteRepository } from '../../shared/types/insight'
 import type { Project } from '../../shared/types/project'
 import type { Shortcut } from '../../shared/types/settings'
-import { LOCAL_SHORTCUT_META, shortcutAriaLabel, shortcutTitle, visibleShortcuts } from '../utils/shortcuts'
-import RemoteIcon from './RemoteIcon.vue'
+import { shortcutAriaLabel, shortcutTitle, visibleShortcuts } from '../utils/shortcuts'
+import ShortcutIcon from './ShortcutIcon.vue'
 
 const props = defineProps<{
   project: Project
@@ -33,8 +33,7 @@ const iconSize = computed(() => (props.variant === 'card' ? 16 : 15))
       :data-shortcut="shortcut"
       @click.stop="emit('action', shortcut, project)"
     >
-      <RemoteIcon v-if="shortcut === 'remote' && remote" :provider="remote.provider" :size="iconSize" />
-      <component :is="LOCAL_SHORTCUT_META[shortcut].icon" v-else-if="shortcut !== 'remote'" :size="iconSize" />
+      <ShortcutIcon :shortcut="shortcut" :remote="remote" :size="iconSize" />
     </button>
   </div>
 </template>
