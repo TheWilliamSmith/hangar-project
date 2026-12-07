@@ -24,6 +24,26 @@ export function findProject(nodes: ProjectNode[], id: string): ProjectNode | nul
   return flattenProjects(nodes).find(project => project.id === id) ?? null
 }
 
+export function projectPagePath(id: string): string {
+  return `/projects/${encodeURIComponent(id)}`
+}
+
+export function ancestorsOf(nodes: ProjectNode[], id: string): ProjectNode[] {
+  const all = flattenProjects(nodes)
+  const byId = new Map(all.map(project => [project.id, project]))
+  const chain: ProjectNode[] = []
+  let parentId = byId.get(id)?.parentId ?? null
+  while (parentId && chain.length < all.length) {
+    const parent = byId.get(parentId)
+    if (!parent) {
+      break
+    }
+    chain.unshift(parent)
+    parentId = parent.parentId
+  }
+  return chain
+}
+
 export function descendantIds(node: ProjectNode): string[] {
   return flattenProjects(node.children).map(project => project.id)
 }
@@ -132,6 +152,10 @@ export function parseTagInput(value: string): string[] {
 
 export function folderName(path: string): string {
   return path.replace(/\/+$/, '').split('/').pop() ?? ''
+}
+
+export function formatDateTime(date: string): string {
+  return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date))
 }
 
 export function formatRelativeTime(date: string, now: Date): string {

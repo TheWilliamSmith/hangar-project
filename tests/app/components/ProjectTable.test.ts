@@ -29,6 +29,7 @@ describe('ProjectTable', () => {
       'Open in VS Code',
       'Open in Warp tab',
       'Open in Warp window',
+      'View details',
       'Pin',
       'Edit',
       'Delete',

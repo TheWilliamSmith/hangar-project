@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { isProjectAction, projectMenuItems } from '../../../app/utils/project-menu'
 import {
+  ancestorsOf,
   cardGroups,
   computeProjectStats,
   descendantIds,
@@ -10,11 +11,13 @@ import {
   findProject,
   flattenProjects,
   folderName,
+  formatDateTime,
   formatRelativeTime,
   groupIds,
   groupOptions,
   parseTagInput,
   projectMeta,
+  projectPagePath,
   relativePath,
 } from '../../../app/utils/projects'
 import { flattenTree } from '../../../app/utils/tree'
@@ -110,6 +113,7 @@ describe('project utils', () => {
       'vscode',
       'warp-tab',
       'warp-window',
+      'details',
       'toggle-pin',
       'edit',
       'remove',
@@ -120,12 +124,24 @@ describe('project utils', () => {
     expect(isProjectAction('warp-window')).toBe(true)
     expect(isProjectAction('open')).toBe(false)
     expect(isProjectAction('remote')).toBe(true)
+    expect(isProjectAction('details')).toBe(true)
+  })
+
+  it('builds the details page path and the ancestors of a project', () => {
+    expect(projectPagePath('a b/c')).toBe('/projects/a%20b%2Fc')
+    expect(ancestorsOf(tree, 'ui').map(ancestor => ancestor.id)).toEqual(['group', 'web'])
+    expect(ancestorsOf(tree, 'group')).toEqual([])
+    expect(ancestorsOf(tree, 'unknown')).toEqual([])
+  })
+
+  it('formats an absolute date', () => {
+    expect(formatDateTime('2026-12-06T12:00:00.000Z')).toMatch(/Dec \d{1,2}, 2026/)
   })
 
   it('adds the remote repository to the menu when there is one', () => {
     const items = projectMenuItems(project(), { provider: 'gitlab', url: 'https://gitlab.com/me/hangar' })
 
-    expect(items.map(item => item.key)).toEqual(['vscode', 'warp-tab', 'warp-window', 'remote', 'toggle-pin', 'edit', 'remove'])
+    expect(items.map(item => item.key)).toEqual(['vscode', 'warp-tab', 'warp-window', 'remote', 'details', 'toggle-pin', 'edit', 'remove'])
     expect(items.find(item => item.key === 'remote')?.label).toBe('Open on GitLab')
   })
 

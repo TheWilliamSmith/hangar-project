@@ -2,7 +2,7 @@ import type { RemoteRepository } from '../../shared/types/insight'
 import type { OpenResult, OpenTarget } from '../../shared/types/launch'
 import type { Project } from '../../shared/types/project'
 import type { Shortcut } from '../../shared/types/settings'
-import { errorMessage } from '../utils/projects'
+import { errorMessage, projectPagePath } from '../utils/projects'
 
 export function useLauncher() {
   const error = useState<string | null>('launch-error', () => null)
@@ -29,12 +29,16 @@ export function useLauncher() {
     }
   }
 
-  function launch(project: Project, shortcut: Shortcut): Promise<void> {
+  async function launch(project: Project, shortcut: Shortcut): Promise<void> {
+    if (shortcut === 'details') {
+      await navigateTo(projectPagePath(project.id))
+      return
+    }
     if (shortcut === 'remote') {
       openRemote(insightOf(project.id).remote)
-      return Promise.resolve()
+      return
     }
-    return open(project, shortcut)
+    await open(project, shortcut)
   }
 
   return { open, launch, error }

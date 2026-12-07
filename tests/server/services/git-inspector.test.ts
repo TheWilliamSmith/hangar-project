@@ -77,4 +77,58 @@ describe('createGitInspector', () => {
   it('returns no remote without a git config', async () => {
     await expect(createGitInspector().remote(await repository('no-config', 'ref: refs/heads/main\n'))).resolves.toBeNull()
   })
+
+  describe('details', () => {
+    const details = (path: string) => createGitInspector().details(path)
+    const sha = (char: string) => char.repeat(40)
+
+    it('lists local branches from loose and packed refs without duplicates', async () => {
+      const path = await repository('branches', 'ref: refs/heads/main\n')
+      await mkdir(join(path, '.git', 'refs', 'heads', 'feat'), { recursive: true })
+      await writeFile(join(path, '.git', 'refs', 'heads', 'main'), sha('a'))
+      await writeFile(join(path, '.git', 'refs', 'heads', 'feat', 'cards'), sha('b'))
+      await writeFile(join(path, '.git', 'packed-refs'), `# pack-refs with: peeled\n${sha('c')} refs/heads/develop\n${sha('a')} refs/heads/main\n${sha('d')} refs/tags/v1\n`)
+
+      await expect(details(path)).resolves.toEqual({ branches: ['develop', 'feat/cards', 'main'], branchCount: 3, lastActivity: null })
+    })
+
+    it('reads the last reflog entry without the author', async () => {
+      const path = await repository('activity', 'ref: refs/heads/main\n')
+      await mkdir(join(path, '.git', 'logs'), { recursive: true })
+      await writeFile(join(path, '.git', 'logs', 'HEAD'), [
+        `${sha('0')} ${sha('a')} Dev <dev@example.com> 1764583200 +0100\tcommit (initial): init`,
+        `${sha('a')} ${sha('b')} Dev <dev@example.com> 1764669600 +0100\tcommit: add cards`,
+        '',
+      ].join('\n'))
+
+      await expect(details(path)).resolves.toMatchObject({
+        lastActivity: { message: 'commit: add cards', date: new Date(1764669600 * 1000).toISOString() },
+      })
+    })
+
+    it('ignores a malformed reflog', async () => {
+      const path = await repository('bad-reflog', 'ref: refs/heads/main\n')
+      await mkdir(join(path, '.git', 'logs'), { recursive: true })
+      await writeFile(join(path, '.git', 'logs', 'HEAD'), 'garbage')
+
+      await expect(details(path)).resolves.toMatchObject({ lastActivity: null })
+    })
+
+    it('does not follow a symbolic link inside the git folder', async () => {
+      const target = await repository('refs-target', 'ref: refs/heads/main\n')
+      await mkdir(join(target, '.git', 'refs', 'heads'), { recursive: true })
+      await writeFile(join(target, '.git', 'refs', 'heads', 'secret'), sha('e'))
+      const path = await repository('refs-link', 'ref: refs/heads/main\n')
+      await symlink(join(target, '.git', 'refs'), join(path, '.git', 'refs'))
+
+      await expect(details(path)).resolves.toMatchObject({ branches: [], branchCount: 0 })
+    })
+
+    it('returns null outside a repository', async () => {
+      const path = join(base, 'no-git')
+      await mkdir(path)
+
+      await expect(details(path)).resolves.toBeNull()
+    })
+  })
 })

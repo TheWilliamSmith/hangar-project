@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { FolderPlus, LayoutGrid, Plus, Rows3, Search } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
-import type { CreateProjectInput } from '../../shared/schemas/project'
 import type { Shortcut } from '../../shared/types/settings'
 import type { Project } from '../../shared/types/project'
-import ConfirmDialog from '../components/ConfirmDialog.vue'
 import PageHeader from '../components/PageHeader.vue'
 import ProjectCardView from '../components/ProjectCardView.vue'
-import ProjectFormDialog from '../components/ProjectFormDialog.vue'
+import ProjectDialogs from '../components/ProjectDialogs.vue'
 import ProjectTable from '../components/ProjectTable.vue'
 import SegmentedControl from '../components/SegmentedControl.vue'
 import StatCard from '../components/StatCard.vue'
@@ -15,21 +13,13 @@ import TreeControls from '../components/TreeControls.vue'
 import type { ProjectAction } from '../utils/project-menu'
 import { isShortcut } from '../utils/shortcuts'
 import { stackLabels } from '../utils/stacks'
-import {
-  computeProjectStats,
-  descendantIds,
-  errorMessage,
-  filterProjectTree,
-  findProject,
-  groupIds,
-  groupOptions,
-} from '../utils/projects'
+import { computeProjectStats, filterProjectTree, groupIds } from '../utils/projects'
 
 type ProjectView = 'table' | 'cards'
 
 useHead({ title: 'Projects · Hangar' })
 
-const { projects, create, update, remove } = useProjects()
+const { projects } = useProjects()
 const { health } = useHealth()
 
 const now = ref(new Date())
@@ -56,75 +46,16 @@ const allGroupIds = computed(() => groupIds(projects.value))
 const canCollapse = computed(() => !searching.value && allGroupIds.value.some(id => !collapsed.value.has(id)))
 const canExpand = computed(() => !searching.value && allGroupIds.value.some(id => collapsed.value.has(id)))
 
-const formOpen = ref(false)
-const editing = ref<Project | null>(null)
-const deleting = ref<Project | null>(null)
-const pending = ref(false)
-const actionError = ref<string | null>(null)
-
-const groups = computed(() => groupOptions(projects.value, editing.value?.id ?? null))
-
-const deleteMessage = computed(() => {
-  const target = deleting.value ? findProject(projects.value, deleting.value.id) : null
-  const children = target ? descendantIds(target).length : 0
-  const suffix = children > 0 ? ` Its ${children} sub-project${children > 1 ? 's' : ''} will be removed too.` : ''
-  return `"${deleting.value?.name}" will be removed from Hangar. The folder on disk is not touched.${suffix}`
+const editor = useProjectEditor({
+  onChange: () => {
+    now.value = new Date()
+  },
 })
 
-function openCreate(): void {
-  editing.value = null
-  actionError.value = null
-  formOpen.value = true
-}
-
-function openEdit(project: Project): void {
-  editing.value = project
-  actionError.value = null
-  formOpen.value = true
-}
-
-function openDelete(project: Project): void {
-  deleting.value = project
-  actionError.value = null
-}
-
-async function run(action: () => Promise<void>, onSuccess: () => void): Promise<void> {
-  pending.value = true
-  actionError.value = null
-  try {
-    await action()
-    now.value = new Date()
-    onSuccess()
-  }
-  catch (error) {
-    actionError.value = errorMessage(error)
-  }
-  finally {
-    pending.value = false
-  }
-}
-
-function submitForm(input: CreateProjectInput): Promise<void> {
-  const target = editing.value
-  return run(
-    () => (target ? update(target.id, input) : create(input)),
-    () => {
-      formOpen.value = false
-    },
-  )
-}
-
-function togglePin(project: Project): Promise<void> {
-  return run(
-    () => update(project.id, { pinned: !project.pinned }),
-    () => {},
-  )
-}
-
 const actions: Record<Exclude<ProjectAction, Shortcut>, (project: Project) => unknown> = {
-  'toggle-pin': togglePin,
-  'edit': openEdit,
-  'remove': openDelete,
+  'toggle-pin': editor.togglePin,
+  'edit': editor.openEdit,
+  'remove': editor.openDelete,
 }
 
 function onAction(action: ProjectAction, project: Project): void {
@@ -134,26 +65,13 @@ function onAction(action: ProjectAction, project: Project): void {
   }
   actions[action](project)
 }
-
-function confirmDelete(): Promise<void> {
-  const target = deleting.value
-  if (!target) {
-    return Promise.resolve()
-  }
-  return run(
-    () => remove(target.id),
-    () => {
-      deleting.value = null
-    },
-  )
-}
 </script>
 
 <template>
   <div class="page">
     <PageHeader title="Projects">
       <SegmentedControl v-model="view" label="View" :options="viewOptions" />
-      <button type="button" class="btn btn-primary" @click="openCreate">
+      <button type="button" class="btn btn-primary" @click="editor.openCreate">
         <Plus :size="16" />
         New project
       </button>
@@ -199,7 +117,7 @@ function confirmDelete(): Promise<void> {
           </div>
         </header>
 
-        <p v-if="actionError && !formOpen && !deleting" class="banner banner-danger list-error" role="alert">{{ actionError }}</p>
+        <p v-if="editor.error && !editor.formOpen && !editor.deleting" class="banner banner-danger list-error" role="alert">{{ editor.error }}</p>
 
         <template v-if="projects.length">
           <p v-if="!visibleProjects.length" class="no-match">No project matches "{{ query }}".</p>
@@ -227,7 +145,7 @@ function confirmDelete(): Promise<void> {
           <span class="empty-icon"><FolderPlus :size="22" /></span>
           <h4 class="empty-title">No projects yet</h4>
           <p class="empty-text">Add a folder from your projects root to open it in one click.</p>
-          <button type="button" class="btn btn-primary" @click="openCreate">
+          <button type="button" class="btn btn-primary" @click="editor.openCreate">
             <Plus :size="16" />
             Add your first project
           </button>
@@ -235,26 +153,7 @@ function confirmDelete(): Promise<void> {
       </section>
     </div>
 
-    <ProjectFormDialog
-      :open="formOpen"
-      :project="editing"
-      :groups="groups"
-      :pending="pending"
-      :error="actionError"
-      @close="formOpen = false"
-      @submit="submitForm"
-    />
-
-    <ConfirmDialog
-      :open="deleting !== null"
-      title="Delete project"
-      :message="deleteMessage"
-      confirm-label="Delete"
-      :pending="pending"
-      :error="actionError"
-      @close="deleting = null"
-      @confirm="confirmDelete"
-    />
+    <ProjectDialogs :editor="editor" />
   </div>
 </template>
 

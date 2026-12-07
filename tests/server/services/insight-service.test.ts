@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { DomainError } from '../../../server/errors/domain-error'
 import { createProjectRepository } from '../../../server/repositories/project-repository'
-import { createInsightService } from '../../../server/services/insight-service'
+import { createInsightService, createProjectInspector } from '../../../server/services/insight-service'
 import type { GitInspector } from '../../../server/types/insight'
 import type { PathValidator } from '../../../server/types/project'
 import type { StackDetector } from '../../../server/types/stack'
@@ -25,6 +25,7 @@ describe('InsightService', () => {
   const git: GitInspector = {
     branch: async path => (path === '/real/dev/web' ? 'main' : null),
     remote: async path => (path === '/real/dev/web' ? remote : null),
+    details: async () => null,
   }
 
   beforeAll(async () => {
@@ -39,7 +40,7 @@ describe('InsightService', () => {
     const web = await database.prisma.project.create({ data: { name: 'web', path: '/dev/web' } })
     const docs = await database.prisma.project.create({ data: { name: 'docs', path: '/dev/docs' } })
     const escaped = await database.prisma.project.create({ data: { name: 'escaped', path: '/outside' } })
-    const service = createInsightService(createProjectRepository(database.prisma), paths, detector, git)
+    const service = createInsightService(createProjectRepository(database.prisma), paths, createProjectInspector(detector, git))
 
     await expect(service.list()).resolves.toEqual({
       [web.id]: { stacks: ['nuxt', 'node'], branch: 'main', remote },
