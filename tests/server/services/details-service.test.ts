@@ -2,9 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { DomainError } from '../../../server/errors/domain-error'
 import { createProjectRepository } from '../../../server/repositories/project-repository'
 import { createDetailsService } from '../../../server/services/details-service'
-import type { FileInspector, ManifestReader } from '../../../server/types/details'
+import type { FileInspector, MakefileReader, ManifestReader } from '../../../server/types/details'
 import type { GitInspector, ProjectInspector } from '../../../server/types/insight'
 import type { PathValidator } from '../../../server/types/project'
+import type { RunDetector } from '../../../server/types/run'
 import type { PackageManifest } from '../../../shared/types/details'
 import { createTestDatabase, type TestDatabase } from '../../helpers/database'
 
@@ -54,8 +55,12 @@ describe('DetailsService', () => {
     await database.dispose()
   })
 
+  const runs: RunDetector = { detect: async () => ['pnpm dev'] }
+  const makefile = { file: 'Makefile', targets: [{ name: 'up', description: 'Start', recipe: ['docker compose up'] }], truncated: false }
+  const makefiles: MakefileReader = { read: async () => makefile }
+
   function service() {
-    return createDetailsService(createProjectRepository(database.prisma), paths, inspect, git, manifests, files)
+    return createDetailsService(createProjectRepository(database.prisma), paths, inspect, git, manifests, files, runs, makefiles)
   }
 
   it('gathers every detail from the resolved project folder', async () => {
@@ -72,6 +77,8 @@ describe('DetailsService', () => {
         { label: 'Merge requests', url: 'https://gitlab.com/me/api/-/merge_requests', icon: 'git-branch' },
         { label: 'Issues', url: 'https://gitlab.com/me/api/-/issues', icon: 'bug' },
       ],
+      runSuggestions: ['pnpm dev'],
+      makefile,
     })
     expect(inspected).toEqual(['/real/dev/api'])
   })
@@ -86,6 +93,8 @@ describe('DetailsService', () => {
       git: null,
       files: [],
       detectedLinks: [],
+      runSuggestions: [],
+      makefile: null,
     })
   })
 

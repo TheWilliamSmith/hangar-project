@@ -9,6 +9,7 @@ export interface Project {
   hideChanges: boolean
   tags: string[]
   links: ProjectLink[]
+  runCommands: string[]
   lastOpenedAt: string | null
   createdAt: string
   updatedAt: string

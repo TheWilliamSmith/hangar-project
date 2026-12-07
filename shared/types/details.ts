@@ -1,5 +1,6 @@
 import type { ProjectInsight } from './insight'
 import type { ProjectLink } from './links'
+import type { ProjectMakefile } from './makefile'
 
 export const PROJECT_FILES = [
   'readme',
@@ -9,6 +10,7 @@ export const PROJECT_FILES = [
   'env-example',
   'editorconfig',
   'makefile',
+  'task-runner',
   'tests',
   'github-actions',
   'gitlab-ci',
@@ -52,4 +54,6 @@ export interface ProjectDetails {
   git: GitDetails | null
   files: ProjectFile[]
   detectedLinks: ProjectLink[]
+  runSuggestions: string[]
+  makefile: ProjectMakefile | null
 }

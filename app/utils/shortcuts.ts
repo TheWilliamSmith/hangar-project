@@ -1,4 +1,4 @@
-import { Link, PanelsTopLeft } from 'lucide-vue-next'
+import { Link, PanelsTopLeft, Play } from 'lucide-vue-next'
 import type { Component } from 'vue'
 import type { RemoteProvider, RemoteRepository } from '../../shared/types/insight'
 import type { ProjectLink } from '../../shared/types/links'
@@ -15,6 +15,7 @@ export const SHORTCUT_META: Record<FixedShortcut, { label: string, title: string
   'vscode': { label: 'VS Code', title: 'Open in VS Code', icon: VscodeIcon },
   'warp-tab': { label: 'Warp tab', title: 'Open in Warp tab', icon: WarpIcon },
   'warp-window': { label: 'Warp window', title: 'Open in Warp window', icon: WarpWindowIcon },
+  'run': { label: 'Run', title: 'Run in Warp', icon: Play },
   'links': { label: 'Project links', title: 'Open a project link', icon: Link },
   'details': { label: 'Details page', title: 'View details', icon: PanelsTopLeft },
 }
@@ -66,6 +67,7 @@ export function shortcutAriaLabel(shortcut: LaunchShortcut, name: string, remote
     'vscode': `Open ${name} in VS Code`,
     'warp-tab': `Open ${name} in Warp`,
     'warp-window': `Open ${name} in a Warp window`,
+    'run': `Run ${name} in Warp`,
     'remote': remote && remote.provider !== 'other' ? `Open ${name} on ${PROVIDER_NAMES[remote.provider]}` : `Open the remote repository of ${name}`,
     'details': `View the details of ${name}`,
   }

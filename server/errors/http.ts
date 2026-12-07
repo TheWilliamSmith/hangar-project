@@ -11,6 +11,7 @@ const statusByKind: Record<DomainErrorKind, number> = {
   invalid_path: 400,
   invalid_parent: 400,
   path_taken: 409,
+  unavailable: 503,
 }
 
 function isUniqueConstraintError(error: unknown): boolean {

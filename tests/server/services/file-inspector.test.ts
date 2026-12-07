@@ -27,7 +27,7 @@ describe('createFileInspector', () => {
   it('lists the notable files in canonical order', async () => {
     const path = await folder(
       'full',
-      ['README.md', 'LICENSE', 'CHANGELOG.md', 'CONTRIBUTING.md', '.env.example', '.editorconfig', 'Makefile', '.gitlab-ci.yml'],
+      ['README.md', 'LICENSE', 'CHANGELOG.md', 'CONTRIBUTING.md', '.env.example', '.editorconfig', 'Makefile', 'justfile', '.gitlab-ci.yml'],
       ['.github/workflows', 'tests'],
     )
 
@@ -39,6 +39,7 @@ describe('createFileInspector', () => {
       'env-example',
       'editorconfig',
       'makefile',
+      'task-runner',
       'tests',
       'github-actions',
       'gitlab-ci',

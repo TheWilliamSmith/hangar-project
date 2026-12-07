@@ -19,12 +19,14 @@ import DetailSection from './DetailSection.vue'
 import GitDetailsSection from './GitDetailsSection.vue'
 import PackageDetailsSection from './PackageDetailsSection.vue'
 import ProjectLinksSection from './ProjectLinksSection.vue'
+import ProjectMakefileSection from './ProjectMakefileSection.vue'
+import ProjectRunSection from './ProjectRunSection.vue'
 import ProjectShortcuts from './ProjectShortcuts.vue'
 import SkeletonFacts from './SkeletonFacts.vue'
 import StackBadges from './StackBadges.vue'
 import TechArt from './TechArt.vue'
 
-const HERO_SHORTCUTS: Shortcut[] = ['vscode', 'warp-tab', 'warp-window', 'remote', 'links']
+const HERO_SHORTCUTS: Shortcut[] = ['vscode', 'warp-tab', 'warp-window', 'run', 'remote', 'links']
 
 const props = defineProps<{
   project: ProjectNode
@@ -34,7 +36,8 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  launch: [shortcut: LaunchShortcut, project: Project]
+  'launch': [shortcut: LaunchShortcut, project: Project]
+  'run-target': [project: Project, target: string]
 }>()
 
 const insight = computed(() => props.details?.insight ?? EMPTY_INSIGHT)
@@ -141,11 +144,30 @@ const children = computed(() => props.project.children.map((child) => {
         </ul>
       </DetailSection>
 
-      <ProjectLinksSection :project="project" :detected="details?.detectedLinks ?? []" class="wide rise" style="--i: 5" />
+      <ProjectRunSection
+        :project="project"
+        :suggestions="details?.runSuggestions ?? []"
+        :loading="loading"
+        class="wide rise"
+        style="--i: 5"
+        @run="emit('launch', 'run', project)"
+      />
 
-      <PackageDetailsSection :manifest="details?.manifest ?? null" :loading="loading" class="wide rise" style="--i: 6" />
+      <ProjectMakefileSection
+        v-if="details?.makefile"
+        :project="project"
+        :makefile="details.makefile"
+        :suggestions="details.runSuggestions"
+        class="wide rise"
+        style="--i: 6"
+        @run="target => emit('run-target', project, target)"
+      />
 
-      <DetailSection v-if="project.children.length" title="Sub-projects" :icon="FolderTree" class="wide rise" style="--i: 7">
+      <ProjectLinksSection :project="project" :detected="details?.detectedLinks ?? []" class="wide rise" style="--i: 7" />
+
+      <PackageDetailsSection :manifest="details?.manifest ?? null" :loading="loading" class="wide rise" style="--i: 8" />
+
+      <DetailSection v-if="project.children.length" title="Sub-projects" :icon="FolderTree" class="wide rise" style="--i: 9">
         <ul class="children">
           <li v-for="{ child, path } in children" :key="child.id">
             <NuxtLink :to="projectPagePath(child.id)" class="child" data-testid="sub-project">

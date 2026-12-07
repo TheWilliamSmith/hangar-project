@@ -34,6 +34,7 @@ describe('ProjectTable', () => {
       'Open in VS Code',
       'Open in Warp tab',
       'Open in Warp window',
+      'Run in Warp',
       'View details',
       'Pin',
       'Edit',
@@ -97,7 +98,7 @@ describe('ProjectTable', () => {
     expect(rows[0]?.findAll('[data-testid="stack-badge"]')).toHaveLength(0)
   })
 
-  it.each(['vscode', 'warp-tab', 'warp-window', 'toggle-pin', 'edit', 'remove'])('emits the %s action from the menu', async (action) => {
+  it.each(['vscode', 'warp-tab', 'warp-window', 'run', 'toggle-pin', 'edit', 'remove'])('emits the %s action from the menu', async (action) => {
     const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, insights: {}, collapsed: new Set<string>() } })
 
     await wrapper.find('[aria-label="Actions for ui"]').trigger('click')

@@ -27,11 +27,12 @@ describe('ShortcutMatrix', () => {
       'VS Code',
       'Warp tab',
       'Warp window',
+      'Run',
       'Remote repository',
       'Project links',
       'Details page',
     ])
-    expect(wrapper.findAll('input[data-place="cards"]').map(input => (input.element as HTMLInputElement).checked)).toEqual([true, true, false, false, false, false])
+    expect(wrapper.findAll('input[data-place="cards"]').map(input => (input.element as HTMLInputElement).checked)).toEqual([true, true, false, false, false, false, false])
   })
 
   it('saves the new list for the changed place', async () => {

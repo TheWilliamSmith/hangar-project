@@ -2,7 +2,7 @@ export const VSCODE_WINDOWS = ['new', 'current'] as const
 
 export type VscodeWindow = (typeof VSCODE_WINDOWS)[number]
 
-export const SHORTCUTS = ['vscode', 'warp-tab', 'warp-window', 'remote', 'links', 'details'] as const
+export const SHORTCUTS = ['vscode', 'warp-tab', 'warp-window', 'run', 'remote', 'links', 'details'] as const
 
 export type Shortcut = (typeof SHORTCUTS)[number]
 

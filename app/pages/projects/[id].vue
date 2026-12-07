@@ -17,7 +17,7 @@ const { details, refresh } = useProjectDetails(id)
 useHead(() => ({ title: `${project.value?.name ?? 'Project'} · Hangar` }))
 
 const now = ref(new Date())
-const { launch } = useLauncher()
+const { launch, run } = useLauncher()
 
 const editor = useProjectEditor({
   onChange: () => {
@@ -58,6 +58,7 @@ const editor = useProjectEditor({
         :details="details ?? null"
         :now="now"
         @launch="(shortcut, target) => launch(target, shortcut)"
+        @run-target="(target, name) => run(target, name)"
       />
 
       <section v-else-if="status !== 'pending'" class="card empty">

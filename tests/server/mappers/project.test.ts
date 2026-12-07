@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseLinks, parseTags, serializeLinks, serializeTags, toProject, toProjectTree } from '../../../server/mappers/project'
+import { parseLinks, parseRunCommands, parseTags, serializeList, serializeTags, toProject, toProjectTree } from '../../../server/mappers/project'
 import type { ProjectRecord } from '../../../server/types/project'
 
 function record(overrides: Partial<ProjectRecord>): ProjectRecord {
@@ -12,6 +12,7 @@ function record(overrides: Partial<ProjectRecord>): ProjectRecord {
     hideChanges: false,
     tags: '',
     links: '',
+    runCommands: '',
     lastOpenedAt: null,
     createdAt: new Date('2026-12-01T10:00:00.000Z'),
     updatedAt: new Date('2026-12-02T10:00:00.000Z'),
@@ -31,16 +32,23 @@ describe('project mapper', () => {
       { label: 'Board', url: 'https://linear.app/team/project/hangar', icon: 'linear' as const },
     ]
 
-    expect(parseLinks(serializeLinks(links))).toEqual(links)
-    expect(serializeLinks([])).toBe('')
+    expect(parseLinks(serializeList(links))).toEqual(links)
+    expect(serializeList([])).toBe('')
     expect(parseLinks('')).toEqual([])
-    expect(toProject(record({ links: serializeLinks(links) })).links).toEqual(links)
+    expect(toProject(record({ links: serializeList(links) })).links).toEqual(links)
   })
 
   it('ignores stored links that are malformed or unsafe', () => {
     expect(parseLinks('{not json')).toEqual([])
     expect(parseLinks(JSON.stringify([{ label: 'x', url: 'javascript:alert(1)', icon: 'link' }]))).toEqual([])
     expect(parseLinks(JSON.stringify({ local: 'http://localhost:3000' }))).toEqual([])
+  })
+
+  it('round-trips run commands and drops unsafe stored ones', () => {
+    expect(parseRunCommands(serializeList(['pnpm dev', 'docker compose up']))).toEqual(['pnpm dev', 'docker compose up'])
+    expect(toProject(record({ runCommands: '' })).runCommands).toEqual([])
+    expect(parseRunCommands(JSON.stringify(['pnpm dev\nrm -rf ~']))).toEqual([])
+    expect(parseRunCommands('[broken')).toEqual([])
   })
 
   it('serializes dates as ISO strings', () => {

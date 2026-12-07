@@ -27,9 +27,11 @@ services:
         condition: service_completed_successfully
     environment:
       NUXT_PROJECTS_ROOT: ${PROJECTS_ROOT}
+      NUXT_WARP_TAB_CONFIGS_DIR: /warp/tab_configs
       DATABASE_URL: file:/data/hangar.db
     volumes:
       - ${PROJECTS_ROOT}:${PROJECTS_ROOT}:ro
+      - ${WARP_TAB_CONFIGS:-${HOME}/.warp/tab_configs}:/warp/tab_configs
       - hangar-data:/data
     read_only: true
     security_opt:

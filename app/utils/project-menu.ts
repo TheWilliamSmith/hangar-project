@@ -16,7 +16,7 @@ const LINK_KEY_PREFIX = 'link:'
 
 export function projectMenuItems(project: Project, remote: RemoteRepository | null = null): ActionMenuItem[] {
   return [
-    ...OPEN_TARGETS.map(target => ({ key: target, label: SHORTCUT_META[target].title, icon: SHORTCUT_META[target].icon })),
+    ...[...OPEN_TARGETS, 'run' as const].map(target => ({ key: target, label: SHORTCUT_META[target].title, icon: SHORTCUT_META[target].icon })),
     ...(remote ? [{ key: 'remote', label: remoteTitle(remote), icon: remoteIconOf(remote.provider) }] : []),
     ...project.links.map((link, index) => ({ key: `${LINK_KEY_PREFIX}${index}`, label: link.label, icon: linkIconComponent(link.icon) })),
     { key: 'details', label: SHORTCUT_META.details.title, icon: SHORTCUT_META.details.icon },

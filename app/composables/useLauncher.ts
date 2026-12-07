@@ -9,21 +9,32 @@ export function useLauncher() {
   const notice = useState<string | null>('launch-notice', () => null)
   const { insightOf } = useInsights()
 
-  async function open(project: Project, target: OpenTarget): Promise<void> {
+  async function follow(request: Promise<OpenResult>, message: string): Promise<void> {
     error.value = null
     notice.value = null
     try {
-      const { url } = await $fetch<OpenResult>(`/api/projects/${encodeURIComponent(project.id)}/open`, {
-        method: 'POST',
-        body: { target },
-      })
+      const { url } = await request
       window.location.href = url
-      notice.value = `Opening ${project.name} in ${SHORTCUT_META[target].label}`
+      notice.value = message
       await refreshNuxtData('projects')
     }
     catch (failure) {
       error.value = errorMessage(failure)
     }
+  }
+
+  function projectEndpoint(project: Project, action: 'open' | 'run'): string {
+    return `/api/projects/${encodeURIComponent(project.id)}/${action}`
+  }
+
+  function open(project: Project, target: OpenTarget): Promise<void> {
+    const request = $fetch<OpenResult>(projectEndpoint(project, 'open'), { method: 'POST', body: { target } })
+    return follow(request, `Opening ${project.name} in ${SHORTCUT_META[target].label}`)
+  }
+
+  function run(project: Project, target?: string): Promise<void> {
+    const request = $fetch<OpenResult>(projectEndpoint(project, 'run'), { method: 'POST', body: target === undefined ? {} : { target } })
+    return follow(request, target === undefined ? `Running ${project.name} in Warp` : `Running make ${target} for ${project.name} in Warp`)
   }
 
   async function launch(project: Project, shortcut: LaunchShortcut): Promise<void> {
@@ -35,8 +46,8 @@ export function useLauncher() {
       openExternal(insightOf(project.id).remote?.url)
       return
     }
-    await open(project, shortcut)
+    await (shortcut === 'run' ? run(project) : open(project, shortcut))
   }
 
-  return { open, launch, error, notice }
+  return { open, run, launch, error, notice }
 }

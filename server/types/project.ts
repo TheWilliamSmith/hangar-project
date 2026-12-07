@@ -12,6 +12,7 @@ export interface ProjectRecord {
   hideChanges: boolean
   tags: string
   links: string
+  runCommands: string
   lastOpenedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -25,6 +26,7 @@ export interface ProjectData {
   hideChanges: boolean
   tags: string
   links: string
+  runCommands: string
 }
 
 export interface ProjectRepository {

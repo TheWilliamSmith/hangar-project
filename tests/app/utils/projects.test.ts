@@ -114,6 +114,7 @@ describe('project utils', () => {
       'vscode',
       'warp-tab',
       'warp-window',
+      'run',
       'details',
       'toggle-pin',
       'edit',
@@ -138,7 +139,7 @@ describe('project utils', () => {
     })
     const items = projectMenuItems(linked)
 
-    expect(items.map(item => item.key)).toEqual(['vscode', 'warp-tab', 'warp-window', 'link:0', 'link:1', 'details', 'toggle-pin', 'edit', 'remove'])
+    expect(items.map(item => item.key)).toEqual(['vscode', 'warp-tab', 'warp-window', 'run', 'link:0', 'link:1', 'details', 'toggle-pin', 'edit', 'remove'])
     expect(items.find(item => item.key === 'link:1')?.label).toBe('Board')
     expect(linkOfMenuKey(linked, 'link:1')?.url).toBe('https://linear.app/t/p')
     expect(linkOfMenuKey(linked, 'link:9')).toBeNull()
@@ -159,7 +160,7 @@ describe('project utils', () => {
   it('adds the remote repository to the menu when there is one', () => {
     const items = projectMenuItems(project(), { provider: 'gitlab', url: 'https://gitlab.com/me/hangar' })
 
-    expect(items.map(item => item.key)).toEqual(['vscode', 'warp-tab', 'warp-window', 'remote', 'details', 'toggle-pin', 'edit', 'remove'])
+    expect(items.map(item => item.key)).toEqual(['vscode', 'warp-tab', 'warp-window', 'run', 'remote', 'details', 'toggle-pin', 'edit', 'remove'])
     expect(items.find(item => item.key === 'remote')?.label).toBe('Open on GitLab')
     expect(items.find(item => item.key === 'remote')?.icon).toBe(remoteIconOf('gitlab'))
   })

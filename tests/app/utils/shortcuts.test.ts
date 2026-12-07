@@ -25,7 +25,7 @@ describe('shortcut utils', () => {
 
   it('launches every shortcut except links, which open directly', () => {
     expect(isShortcut('links')).toBe(true)
-    expect(LAUNCH_SHORTCUTS).toEqual(['vscode', 'warp-tab', 'warp-window', 'remote', 'details'])
+    expect(LAUNCH_SHORTCUTS).toEqual(['vscode', 'warp-tab', 'warp-window', 'run', 'remote', 'details'])
   })
 
   it('names the remote after its provider', () => {

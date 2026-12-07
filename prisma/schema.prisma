@@ -18,6 +18,7 @@ model Project {
   hideChanges  Boolean   @default(false)
   tags         String    @default("")
   links        String    @default("")
+  runCommands  String    @default("")
   lastOpenedAt DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt

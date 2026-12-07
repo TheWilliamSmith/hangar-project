@@ -31,6 +31,8 @@ const details: ProjectDetails = {
   git: { branches: ['develop', 'main'], branchCount: 3, lastActivity: { message: 'commit: add cards', date: '2026-12-07T10:00:00.000Z' } },
   files: ['readme', 'tests'],
   detectedLinks: [{ label: 'Repository', url: 'https://github.com/me/api', icon: 'github' }],
+  runSuggestions: ['pnpm dev', 'docker compose up'],
+  makefile: { file: 'Makefile', targets: [{ name: 'up', description: 'Start the stack', recipe: ['docker compose up -d'] }], truncated: false },
 }
 
 function mount(overrides: Partial<{ details: ProjectDetails | null, project: typeof api }> = {}) {
@@ -81,7 +83,7 @@ describe('ProjectDetailsView', () => {
     const wrapper = await mount()
     const shortcuts = wrapper.findAll('[data-shortcut]')
 
-    expect(shortcuts.map(button => button.attributes('data-shortcut'))).toEqual(['vscode', 'warp-tab', 'warp-window', 'remote'])
+    expect(shortcuts.map(button => button.attributes('data-shortcut'))).toEqual(['vscode', 'warp-tab', 'warp-window', 'run', 'remote'])
     await shortcuts[1]?.trigger('click')
 
     expect(wrapper.emitted('launch')?.[0]?.[0]).toBe('warp-tab')
