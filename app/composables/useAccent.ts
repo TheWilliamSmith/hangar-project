@@ -1,0 +1,15 @@
+import { DEFAULT_ACCENT, isAccent, type Accent } from '../utils/accent'
+
+export function useAccent() {
+  const cookie = useCookie<string>('hangar-accent', { default: () => DEFAULT_ACCENT, sameSite: 'lax', maxAge: 60 * 60 * 24 * 365 })
+
+  return computed<Accent>({
+    get: () => {
+      const value = cookie.value?.toLowerCase()
+      return isAccent(value) ? value : DEFAULT_ACCENT
+    },
+    set: (value) => {
+      cookie.value = value
+    },
+  })
+}

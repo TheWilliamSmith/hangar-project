@@ -69,6 +69,7 @@ const emit = defineEmits<{
 }
 
 .switch input:checked + .track::after {
+  background: var(--color-on-accent);
   translate: 14px 0;
 }
 

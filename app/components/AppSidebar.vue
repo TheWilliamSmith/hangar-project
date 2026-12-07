@@ -144,7 +144,7 @@ const rootState = computed(() => (rootReady.value ? 'Mounted read-only' : 'Not a
   height: 30px;
   border-radius: 9px;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .brand-name {
