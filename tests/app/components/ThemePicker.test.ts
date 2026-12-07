@@ -16,6 +16,6 @@ describe('ThemePicker', () => {
     await wrapper.find('input[value="dark"]').setValue(true)
 
     expect(useCookie('hangar-theme').value).toBe('dark')
-    expect(wrapper.find('.option.selected .label').text()).toBe('Dark')
+    expect(wrapper.find('.choice.selected .label').text()).toBe('Dark')
   })
 })

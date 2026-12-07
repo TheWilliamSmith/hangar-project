@@ -1,42 +1,69 @@
 <script setup lang="ts">
 import PageHeader from '../components/PageHeader.vue'
-import ThemePicker from '../components/ThemePicker.vue'
-
-useHead({ title: 'Settings · Hangar' })
+import { SETTINGS_TABS } from '../utils/settings-tabs'
 </script>
 
 <template>
   <div class="page">
     <PageHeader title="Settings" />
 
-    <div class="page-content">
-      <section class="page-intro">
-        <div>
-          <h2 class="page-intro-title">Settings</h2>
-          <p class="page-intro-text">Preferences are stored in this browser.</p>
-        </div>
-      </section>
-
-      <section class="card settings-section" aria-labelledby="appearance-title">
-        <header class="section-head">
-          <h3 id="appearance-title" class="list-title">Appearance</h3>
-          <p class="list-subtitle">Choose how Hangar looks.</p>
-        </header>
-        <ThemePicker />
-      </section>
+    <div class="settings">
+      <nav class="tabs" aria-label="Settings">
+        <NuxtLink v-for="tab in SETTINGS_TABS" :key="tab.to" :to="tab.to" class="tab" active-class="active">
+          <component :is="tab.icon" :size="16" />
+          {{ tab.label }}
+        </NuxtLink>
+      </nav>
+      <div class="tab-content">
+        <NuxtPage />
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.settings-section {
+.settings {
   display: grid;
-  gap: 18px;
-  padding: 22px 24px 24px;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 28px;
+  padding: 28px;
 }
 
-.section-head {
+.tabs {
+  position: sticky;
+  top: 24px;
   display: grid;
+  align-content: start;
   gap: 2px;
+  align-self: start;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tab:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.tab.active {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.tab-content {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-width: 0;
 }
 </style>

@@ -1,3 +1,4 @@
+import type { Settings } from '../../shared/types/settings'
 import type { CreateProjectInput, UpdateProjectInput } from '../../shared/schemas/project'
 import type { OpenResult, OpenTarget } from '../../shared/types/launch'
 import type { Project, ProjectNode } from '../../shared/types/project'
@@ -43,5 +44,5 @@ export interface ProjectService {
   create(input: CreateProjectInput): Promise<Project>
   update(id: string, input: UpdateProjectInput): Promise<Project>
   remove(id: string): Promise<void>
-  open(id: string, target: OpenTarget): Promise<OpenResult>
+  open(id: string, target: OpenTarget, settings: Settings): Promise<OpenResult>
 }

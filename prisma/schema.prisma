@@ -22,3 +22,9 @@ model Project {
 
   @@index([parentId])
 }
+
+model Settings {
+  id           Int      @id
+  vscodeWindow String   @default("new")
+  updatedAt    DateTime @updatedAt
+}

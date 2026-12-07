@@ -100,10 +100,10 @@ export function createProjectService(
       await repository.delete(id)
     },
 
-    async open(id, target) {
+    async open(id, target, settings) {
       const project = await findOrFail(id)
       await repository.markOpened(project.id, now())
-      return { url: buildDeepLink(target, project.path) }
+      return { url: buildDeepLink(target, project.path, settings) }
     },
   }
 }

@@ -3,6 +3,7 @@ import { createProjectRepository } from '../../../server/repositories/project-re
 import { createPathValidator } from '../../../server/services/path-validator'
 import { createProjectService } from '../../../server/services/project-service'
 import type { ProjectService } from '../../../server/types/project'
+import { DEFAULT_SETTINGS } from '../../../shared/types/settings'
 import { createTestDatabase, type TestDatabase } from '../../helpers/database'
 import { createProjectsRoot, type ProjectsRootFixture } from '../../helpers/projects-root'
 
@@ -194,14 +195,14 @@ describe('ProjectService', () => {
       const clocked = createProjectService(createProjectRepository(database.prisma), createPathValidator(fixture.root), () => openedAt)
       const project = await clocked.create({ name: 'hangar', path: fixture.dir('hangar'), parentId: null, pinned: false, tags: [] })
 
-      const result = await clocked.open(project.id, 'warp-tab')
+      const result = await clocked.open(project.id, 'warp-tab', DEFAULT_SETTINGS)
 
       expect(result).toEqual({ url: `warp://action/new_tab?path=${encodeURIComponent(fixture.dir('hangar'))}` })
       await expect(clocked.get(project.id)).resolves.toMatchObject({ lastOpenedAt: openedAt.toISOString() })
     })
 
     it('rejects an unknown id', async () => {
-      await expect(service.open('missing', 'vscode')).rejects.toMatchObject({ kind: 'not_found' })
+      await expect(service.open('missing', 'vscode', DEFAULT_SETTINGS)).rejects.toMatchObject({ kind: 'not_found' })
     })
   })
 
