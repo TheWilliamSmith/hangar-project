@@ -4,14 +4,13 @@ import type { Component } from 'vue'
 defineProps<{
   label: string
   options: { value: T, label: string, icon: Component }[]
-  iconOnly?: boolean
 }>()
 
 const model = defineModel<T>({ required: true })
 </script>
 
 <template>
-  <div class="segmented" :class="{ 'icon-only': iconOnly }" role="radiogroup" :aria-label="label">
+  <div class="segmented" role="radiogroup" :aria-label="label">
     <button
       v-for="option in options"
       :key="option.value"
@@ -21,12 +20,10 @@ const model = defineModel<T>({ required: true })
       :class="{ active: model === option.value }"
       :aria-checked="model === option.value"
       :data-value="option.value"
-      :aria-label="iconOnly ? option.label : undefined"
-      :title="iconOnly ? option.label : undefined"
       @click="model = option.value"
     >
       <component :is="option.icon" :size="14" />
-      <template v-if="!iconOnly">{{ option.label }}</template>
+      {{ option.label }}
     </button>
   </div>
 </template>
@@ -52,16 +49,6 @@ const model = defineModel<T>({ required: true })
   color: var(--color-text-muted);
   font-weight: 500;
   cursor: pointer;
-}
-
-.icon-only {
-  flex-direction: column;
-}
-
-.icon-only .segment {
-  justify-content: center;
-  width: 30px;
-  padding: 0;
 }
 
 .segment.active {

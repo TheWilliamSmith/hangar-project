@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { Clock, FolderSearch, LayoutGrid, PanelLeftClose, PanelLeftOpen, Pin, Search, Warehouse } from 'lucide-vue-next'
+import { Clock, FolderSearch, LayoutGrid, PanelLeftClose, PanelLeftOpen, Pin, Search, Settings, Warehouse } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { flattenProjects } from '../utils/projects'
 import { recentProjects } from '../utils/search'
 import SidebarProjectList from './SidebarProjectList.vue'
-import ThemeSwitcher from './ThemeSwitcher.vue'
 
 const RECENT_LIMIT = 5
 
@@ -65,6 +64,10 @@ const rootState = computed(() => (rootReady.value ? 'Mounted read-only' : 'Not a
         <FolderSearch :size="17" />
         <span v-if="!compact">Import</span>
       </NuxtLink>
+      <NuxtLink to="/settings" class="nav-item" active-class="active" title="Settings">
+        <Settings :size="17" />
+        <span v-if="!compact">Settings</span>
+      </NuxtLink>
     </nav>
 
     <template v-if="!compact">
@@ -72,15 +75,12 @@ const rootState = computed(() => (rootReady.value ? 'Mounted read-only' : 'Not a
       <SidebarProjectList title="Recent" :icon="Clock" :projects="recent" empty="Projects you open show up here." @launch="open" />
     </template>
 
-    <div class="footer">
-      <ThemeSwitcher :compact="compact" />
-      <div class="root-card" :title="`Projects root: ${rootState}`">
-        <div class="root-head">
-          <span v-if="!compact" class="root-title">Projects root</span>
-          <span class="root-dot" :class="{ ready: rootReady }" />
-        </div>
-        <p v-if="!compact" class="root-state mono">{{ rootState }}</p>
+    <div class="root-card" :title="`Projects root: ${rootState}`">
+      <div class="root-head">
+        <span v-if="!compact" class="root-title">Projects root</span>
+        <span class="root-dot" :class="{ ready: rootReady }" />
       </div>
+      <p v-if="!compact" class="root-state mono">{{ rootState }}</p>
     </div>
   </aside>
 </template>
@@ -197,15 +197,10 @@ const rootState = computed(() => (rootReady.value ? 'Mounted read-only' : 'Not a
   color: var(--color-text-subtle);
 }
 
-.footer {
-  display: grid;
-  gap: 10px;
-  margin-top: auto;
-}
-
 .root-card {
   display: grid;
   gap: 4px;
+  margin-top: auto;
   padding: 14px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -256,10 +251,6 @@ const rootState = computed(() => (rootReady.value ? 'Mounted read-only' : 'Not a
   justify-content: center;
   width: 40px;
   padding: 0;
-}
-
-.compact .footer {
-  justify-items: center;
 }
 
 .compact .root-card {

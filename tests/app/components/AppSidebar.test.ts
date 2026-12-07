@@ -7,13 +7,14 @@ registerEndpoint('/api/projects', () => [node({ id: 'pinned', name: 'pinned', pi
 registerEndpoint('/api/health', () => ({ status: 'ok', database: true, projectsRootReadable: true }))
 
 describe('AppSidebar', () => {
-  it('shows labels, lists and the full theme switcher when expanded', async () => {
+  it('shows labels and lists when expanded', async () => {
     const wrapper = await mountSuspended(AppSidebar, { props: { compact: false } })
 
     expect(wrapper.find('.brand-name').exists()).toBe(true)
-    expect(wrapper.find('.nav').text()).toContain('Import')
+    expect(wrapper.findAll('.nav-item').map(item => item.attributes('title'))).toEqual(['Projects', 'Import', 'Settings'])
+    expect(wrapper.find('.nav').text()).toContain('Settings')
     expect(wrapper.text()).toContain('Pinned')
-    expect(wrapper.find('.theme-switcher').text()).toContain('Dark')
+    expect(wrapper.find('[role="radiogroup"]').exists()).toBe(false)
     expect(wrapper.find('[aria-label="Collapse sidebar"]').exists()).toBe(true)
   })
 
@@ -24,7 +25,6 @@ describe('AppSidebar', () => {
     expect(wrapper.find('.brand-name').exists()).toBe(false)
     expect(wrapper.find('.nav').text()).toBe('')
     expect(wrapper.find('[data-testid="sidebar-project"]').exists()).toBe(false)
-    expect(wrapper.find('.theme-switcher').text()).toBe('')
     expect(wrapper.find('.root-card').attributes('title')).toMatch(/^Projects root: /)
   })
 

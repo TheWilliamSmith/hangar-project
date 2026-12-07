@@ -15,16 +15,6 @@ describe('SegmentedControl', () => {
     expect(wrapper.findAll('[role="radio"]').map(option => option.attributes('aria-checked'))).toEqual(['false', 'true'])
   })
 
-  it('can show icons only while keeping accessible labels', async () => {
-    const wrapper = await mountSuspended(SegmentedControl, { props: { label: 'View', options, modelValue: 'table', iconOnly: true } })
-
-    expect(wrapper.find('.segmented').classes()).toContain('icon-only')
-    expect(wrapper.findAll('[role="radio"]').map(option => [option.text(), option.attributes('aria-label')])).toEqual([
-      ['', 'Table'],
-      ['', 'Cards'],
-    ])
-  })
-
   it('emits the clicked option', async () => {
     const wrapper = await mountSuspended(SegmentedControl, { props: { label: 'View', options, modelValue: 'table' } })
 
