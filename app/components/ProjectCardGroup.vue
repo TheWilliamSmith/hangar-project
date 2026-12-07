@@ -41,7 +41,7 @@ function forward(action: ProjectAction, project: Project): void {
       <span class="count mono">{{ entry.total }}</span>
     </header>
 
-    <div v-if="open" class="group-body" :class="{ indented: entry.group }">
+    <div v-if="open" class="group-body pop" :class="{ indented: entry.group }">
       <ProjectCardGroup
         v-for="child in entry.children"
         :key="child.group?.id"

@@ -1,16 +1,18 @@
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   label: string
   value: number
   hint: string
   accent: string
 }>()
+
+const display = useCountUp(() => props.value)
 </script>
 
 <template>
   <article class="card stat">
     <span class="mono-label">{{ label }}</span>
-    <strong class="stat-value">{{ value.toLocaleString('en') }}</strong>
+    <strong class="stat-value">{{ display.toLocaleString('en') }}</strong>
     <span class="stat-hint">
       <span class="stat-dot" :style="{ background: accent }" />
       {{ hint }}
@@ -25,7 +27,17 @@ defineProps<{
   padding: 18px 20px;
 }
 
+.stat {
+  transition: translate var(--duration-base) var(--ease-out), box-shadow var(--duration-base) ease;
+}
+
+.stat:hover {
+  translate: 0 -2px;
+  box-shadow: 0 8px 24px light-dark(rgb(16 16 20 / 7%), rgb(0 0 0 / 40%));
+}
+
 .stat-value {
+  font-variant-numeric: tabular-nums;
   font-size: 32px;
   font-weight: 600;
   letter-spacing: -0.02em;

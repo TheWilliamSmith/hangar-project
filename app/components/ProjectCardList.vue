@@ -21,8 +21,10 @@ const emit = defineEmits<{
 <template>
   <div class="card-list">
     <ProjectCard
-      v-for="project in projects"
+      v-for="(project, index) in projects"
       :key="project.id"
+      class="rise"
+      :style="{ '--i': index }"
       :project="project"
       :insight="insights[project.id] ?? EMPTY_INSIGHT"
       :shortcuts="settings.shortcuts.cards"

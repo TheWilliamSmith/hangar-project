@@ -11,12 +11,15 @@ import ProjectActionMenu from './ProjectActionMenu.vue'
 import ProjectShortcuts from './ProjectShortcuts.vue'
 import StackBadges from './StackBadges.vue'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   projects: ProjectNode[]
   insights: ProjectInsights
   collapsed: Set<string>
   now: Date
-}>()
+  insightsLoading?: boolean
+}>(), {
+  insightsLoading: false,
+})
 
 const emit = defineEmits<{
   'action': [action: ProjectAction, project: Project]
@@ -43,10 +46,11 @@ const rows = computed(() => flattenTree(props.projects, node => !props.collapsed
     </thead>
     <tbody>
       <tr
-        v-for="row in rows"
+        v-for="(row, index) in rows"
         :key="row.node.id"
+        class="rise"
         :class="{ nested: row.depth > 0 }"
-        :style="{ '--depth': row.depth }"
+        :style="{ '--depth': row.depth, '--i': index }"
         data-testid="project-row"
       >
         <td>
@@ -76,7 +80,8 @@ const rows = computed(() => flattenTree(props.projects, node => !props.collapsed
         </td>
         <td class="path mono" :title="row.node.path">{{ row.node.path }}</td>
         <td>
-          <StackBadges :stacks="(insights[row.node.id] ?? EMPTY_INSIGHT).stacks" :max="2" nowrap />
+          <span v-if="insightsLoading && !insights[row.node.id]" class="skeleton stack-skeleton" data-testid="skeleton" />
+          <StackBadges v-else :stacks="(insights[row.node.id] ?? EMPTY_INSIGHT).stacks" :max="2" nowrap class="fade-in" />
         </td>
         <td>
           <div class="tags">
@@ -244,4 +249,19 @@ tr:hover td {
   justify-content: flex-end;
 }
 
+.stack-skeleton {
+  width: 92px;
+  height: 20px;
+  border-radius: 999px;
+}
+
+.fade-in {
+  animation: fade-in var(--duration-slow) ease backwards;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
 </style>

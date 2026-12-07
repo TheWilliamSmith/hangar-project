@@ -8,6 +8,7 @@ import ProjectCardView from '../components/ProjectCardView.vue'
 import ProjectDialogs from '../components/ProjectDialogs.vue'
 import ProjectTable from '../components/ProjectTable.vue'
 import SegmentedControl from '../components/SegmentedControl.vue'
+import SkeletonProjects from '../components/SkeletonProjects.vue'
 import StatCard from '../components/StatCard.vue'
 import TreeControls from '../components/TreeControls.vue'
 import type { ProjectAction } from '../utils/project-menu'
@@ -19,7 +20,7 @@ type ProjectView = 'table' | 'cards'
 
 useHead({ title: 'Projects · Hangar' })
 
-const { projects } = useProjects()
+const { projects, status } = useProjects()
 const { health } = useHealth()
 
 const now = ref(new Date())
@@ -32,7 +33,7 @@ const viewOptions = [
   { value: 'cards' as const, label: 'Cards', icon: LayoutGrid },
 ]
 
-const { insights, insightOf } = useInsights()
+const { insights, insightOf, loading: insightsLoading } = useInsights()
 const query = ref('')
 const visibleProjects = computed(() =>
   filterProjectTree(projects.value, query.value, project => stackLabels(insightOf(project.id).stacks)),
@@ -91,10 +92,10 @@ function onAction(action: ProjectAction, project: Project): void {
       </section>
 
       <section v-if="view === 'table'" class="stats">
-        <StatCard label="Projects" :value="stats.projects" hint="Registered in Hangar" accent="var(--color-accent)" />
-        <StatCard label="Groups" :value="stats.groups" hint="Folders with sub-projects" accent="#7c5cff" />
-        <StatCard label="Pinned" :value="stats.pinned" hint="Always on top" accent="#2f7df6" />
-        <StatCard label="Opened this week" :value="stats.openedThisWeek" hint="Last 7 days" accent="#14b8a6" />
+        <StatCard label="Projects" :value="stats.projects" hint="Registered in Hangar" accent="var(--color-accent)" class="rise" style="--i: 0" />
+        <StatCard label="Groups" :value="stats.groups" hint="Folders with sub-projects" accent="#7c5cff" class="rise" style="--i: 1" />
+        <StatCard label="Pinned" :value="stats.pinned" hint="Always on top" accent="#2f7df6" class="rise" style="--i: 2" />
+        <StatCard label="Opened this week" :value="stats.openedThisWeek" hint="Last 7 days" accent="#14b8a6" class="rise" style="--i: 3" />
       </section>
 
       <section class="card list">
@@ -125,6 +126,7 @@ function onAction(action: ProjectAction, project: Project): void {
             v-else-if="view === 'table'"
             :projects="visibleProjects"
             :insights="insights ?? {}"
+            :insights-loading="insightsLoading"
             :collapsed="visibleCollapsed"
             :now="now"
             @action="onAction"
@@ -141,7 +143,9 @@ function onAction(action: ProjectAction, project: Project): void {
           />
         </template>
 
-        <div v-else class="empty">
+        <SkeletonProjects v-else-if="status === 'pending' || status === 'idle'" :variant="view" />
+
+        <div v-else class="empty pop">
           <span class="empty-icon"><FolderPlus :size="22" /></span>
           <h4 class="empty-title">No projects yet</h4>
           <p class="empty-text">Add a folder from your projects root to open it in one click.</p>

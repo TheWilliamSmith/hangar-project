@@ -110,6 +110,8 @@ onBeforeUnmount(close)
 
 .menu-list {
   position: absolute;
+  transform-origin: top right;
+  animation: menu-in var(--duration-base) var(--ease-out) backwards;
   top: calc(100% + 6px);
   right: 0;
   z-index: 20;
@@ -128,11 +130,25 @@ onBeforeUnmount(close)
 .menu-list.start {
   right: auto;
   left: 0;
+  transform-origin: top left;
 }
 
 .menu-list.upward {
   top: auto;
   bottom: calc(100% + 6px);
+  transform-origin: bottom right;
+}
+
+.menu-list.upward.start {
+  transform-origin: bottom left;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 -4px;
+  }
 }
 
 .divider {

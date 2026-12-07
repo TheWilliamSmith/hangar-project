@@ -5,6 +5,7 @@ import { comparableUrl } from '../../shared/schemas/links'
 import { MAX_LINKS, type ProjectLink } from '../../shared/types/links'
 import type { Project } from '../../shared/types/project'
 import { LinkIconView } from '../utils/link-icons'
+import { linkKeys } from '../utils/links'
 import ConfirmDialog from './ConfirmDialog.vue'
 import DetailSection from './DetailSection.vue'
 import LinkFormDialog from './LinkFormDialog.vue'
@@ -15,6 +16,7 @@ const props = defineProps<{
 }>()
 
 const links = useProjectLinks(toRef(props, 'project'))
+const keys = computed(() => linkKeys(props.project.links))
 const full = computed(() => props.project.links.length >= MAX_LINKS)
 const suggested = computed(() => {
   const saved = new Set(props.project.links.map(link => comparableUrl(link.url)))
@@ -40,8 +42,8 @@ const suggested = computed(() => {
 
     <p v-if="links.error && !links.formOpen && !links.deleting" class="field-error" role="alert">{{ links.error }}</p>
 
-    <ul v-if="project.links.length || suggested.length" class="links">
-      <li v-for="(link, index) in project.links" :key="`${index}-${link.url}`" class="link-row" data-testid="project-link">
+    <TransitionGroup v-if="project.links.length || suggested.length" tag="ul" name="list" class="links">
+      <li v-for="(link, index) in project.links" :key="`saved-${keys[index]}`" class="link-row" data-testid="project-link">
         <a :href="link.url" target="_blank" rel="noopener noreferrer" class="link-open">
           <LinkIconView :icon="link.icon" :size="16" />
           <span class="link-name">{{ link.label }}</span>
@@ -98,7 +100,7 @@ const suggested = computed(() => {
           </button>
         </div>
       </li>
-    </ul>
+    </TransitionGroup>
 
     <p v-else class="muted">No links yet: local server, staging, production, Linear, Figma, dashboards…</p>
 
@@ -142,8 +144,17 @@ const suggested = computed(() => {
   border-radius: var(--radius-sm);
 }
 
+.link-row {
+  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-base) ease;
+}
+
 .link-row:hover {
   border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.link-open:hover .link-out {
+  translate: 2px -2px;
 }
 
 .link-open {
@@ -189,6 +200,7 @@ const suggested = computed(() => {
 
 .link-out {
   color: var(--color-text-subtle);
+  transition: translate var(--duration-fast) var(--ease-out);
 }
 
 .link-actions {

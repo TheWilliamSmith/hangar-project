@@ -1,10 +1,19 @@
 <script setup lang="ts">
 import { Monitor, Moon, Sun } from 'lucide-vue-next'
 import type { ChoiceOption } from '../utils/choices'
+import { withViewTransition } from '../utils/motion'
 import type { Theme } from '../utils/theme'
 import ChoiceCards from './ChoiceCards.vue'
 
 const theme = useTheme()
+
+const selected = computed<Theme>({
+  get: () => theme.value,
+  set: value => withViewTransition(() => {
+    theme.value = value
+    document.documentElement.dataset.theme = value
+  }),
+})
 
 const options: ChoiceOption<Theme>[] = [
   { value: 'system', label: 'System', hint: 'Follows macOS appearance', icon: Monitor },
@@ -14,7 +23,7 @@ const options: ChoiceOption<Theme>[] = [
 </script>
 
 <template>
-  <ChoiceCards v-model="theme" name="theme" legend="Theme" :options="options">
+  <ChoiceCards v-model="selected" name="theme" legend="Theme" :options="options">
     <template #preview="{ value }">
       <span class="theme-preview" :class="value">
         <span class="rail" />

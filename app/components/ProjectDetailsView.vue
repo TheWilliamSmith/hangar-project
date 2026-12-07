@@ -20,6 +20,7 @@ import GitDetailsSection from './GitDetailsSection.vue'
 import PackageDetailsSection from './PackageDetailsSection.vue'
 import ProjectLinksSection from './ProjectLinksSection.vue'
 import ProjectShortcuts from './ProjectShortcuts.vue'
+import SkeletonFacts from './SkeletonFacts.vue'
 import StackBadges from './StackBadges.vue'
 import TechArt from './TechArt.vue'
 
@@ -39,6 +40,7 @@ const emit = defineEmits<{
 const insight = computed(() => props.details?.insight ?? EMPTY_INSIGHT)
 const primary = computed(() => primaryStack(insight.value.stacks))
 const description = computed(() => props.details?.manifest?.description ?? null)
+const loading = computed(() => props.details === null)
 const files = computed(() => new Set(props.details?.files ?? []))
 const parent = computed(() => props.ancestors.at(-1) ?? null)
 const children = computed(() => props.project.children.map((child) => {
@@ -59,7 +61,7 @@ const children = computed(() => props.project.children.map((child) => {
       <span class="crumb current" aria-current="page">{{ project.name }}</span>
     </nav>
 
-    <section class="card hero" :class="{ pinned: project.pinned }">
+    <section class="card hero pop" :class="{ pinned: project.pinned }">
       <div class="hero-body">
         <div class="hero-title">
           <h2 class="hero-name">{{ project.name }}</h2>
@@ -87,7 +89,7 @@ const children = computed(() => props.project.children.map((child) => {
     </p>
 
     <div class="grid">
-      <DetailSection title="Overview" :icon="Info">
+      <DetailSection title="Overview" :icon="Info" class="rise" style="--i: 1">
         <dl class="facts">
           <dt>Folder</dt>
           <dd class="mono" :title="project.path">{{ project.path }}</dd>
@@ -118,15 +120,19 @@ const children = computed(() => props.project.children.map((child) => {
         </dl>
       </DetailSection>
 
-      <GitDetailsSection :git="details?.git ?? null" :insight="insight" :now="now" />
+      <GitDetailsSection :git="details?.git ?? null" :insight="insight" :now="now" :loading="loading" class="rise" style="--i: 2" />
 
-      <DetailSection title="Stack" :icon="Layers">
-        <StackBadges v-if="insight.stacks.length" :stacks="insight.stacks" :max="insight.stacks.length" />
+      <DetailSection title="Stack" :icon="Layers" class="rise" style="--i: 3">
+        <div v-if="loading" class="badge-skeletons" aria-hidden="true" data-testid="skeleton">
+          <span v-for="width in [58, 72, 64]" :key="width" class="skeleton" :style="{ width: `${width}px` }" />
+        </div>
+        <StackBadges v-else-if="insight.stacks.length" :stacks="insight.stacks" :max="insight.stacks.length" />
         <p v-else class="muted">No stack detected.</p>
       </DetailSection>
 
-      <DetailSection title="Project files" :icon="FileText">
-        <ul class="files">
+      <DetailSection title="Project files" :icon="FileText" class="rise" style="--i: 4">
+        <SkeletonFacts v-if="loading" :rows="3" />
+        <ul v-else class="files">
           <li v-for="file in PROJECT_FILES" :key="file" class="file" :class="{ present: files.has(file) }" data-testid="project-file">
             <Check v-if="files.has(file)" :size="14" aria-label="Present" />
             <Minus v-else :size="14" aria-label="Missing" />
@@ -135,11 +141,11 @@ const children = computed(() => props.project.children.map((child) => {
         </ul>
       </DetailSection>
 
-      <ProjectLinksSection :project="project" :detected="details?.detectedLinks ?? []" class="wide" />
+      <ProjectLinksSection :project="project" :detected="details?.detectedLinks ?? []" class="wide rise" style="--i: 5" />
 
-      <PackageDetailsSection :manifest="details?.manifest ?? null" class="wide" />
+      <PackageDetailsSection :manifest="details?.manifest ?? null" :loading="loading" class="wide rise" style="--i: 6" />
 
-      <DetailSection v-if="project.children.length" title="Sub-projects" :icon="FolderTree" class="wide">
+      <DetailSection v-if="project.children.length" title="Sub-projects" :icon="FolderTree" class="wide rise" style="--i: 7">
         <ul class="children">
           <li v-for="{ child, path } in children" :key="child.id">
             <NuxtLink :to="projectPagePath(child.id)" class="child" data-testid="sub-project">
@@ -279,6 +285,16 @@ a.crumb:hover {
   margin-left: 6px;
   color: var(--color-text-subtle);
   font-size: 12.5px;
+}
+
+.badge-skeletons {
+  display: flex;
+  gap: 6px;
+}
+
+.badge-skeletons .skeleton {
+  height: 22px;
+  border-radius: 999px;
 }
 
 .files {

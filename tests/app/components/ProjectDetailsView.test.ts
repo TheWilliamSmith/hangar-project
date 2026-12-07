@@ -112,6 +112,14 @@ describe('ProjectDetailsView', () => {
     expect(wrapper.find('[data-testid="add-link"]').exists()).toBe(true)
   })
 
+  it('shows skeletons while the details load', async () => {
+    const wrapper = await mount({ details: null })
+
+    expect(wrapper.findAll('[data-testid="skeleton"]').length).toBeGreaterThanOrEqual(4)
+    expect(wrapper.text()).not.toContain('Not a git repository.')
+    expect(wrapper.text()).not.toContain('No package.json in this folder.')
+  })
+
   it('warns when the folder cannot be read', async () => {
     const wrapper = await mount({ details: { ...details, available: false, manifest: null, git: null, files: [] } })
 

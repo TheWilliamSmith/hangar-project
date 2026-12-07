@@ -3,7 +3,7 @@ import type { ProjectInsight, ProjectInsights } from '../../shared/types/insight
 const EMPTY: ProjectInsight = { stacks: [], branch: null, remote: null }
 
 export function useInsights() {
-  const { data, refresh } = useFetch<ProjectInsights>('/api/insights', {
+  const { data, status, refresh } = useFetch<ProjectInsights>('/api/insights', {
     key: 'insights',
     server: false,
     lazy: true,
@@ -14,5 +14,7 @@ export function useInsights() {
     return data.value?.[id] ?? EMPTY
   }
 
-  return { insights: data, insightOf, refresh }
+  const loading = computed(() => status.value === 'idle' || status.value === 'pending')
+
+  return { insights: data, insightOf, loading, refresh }
 }

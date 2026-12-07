@@ -3,15 +3,20 @@ import { Package } from 'lucide-vue-next'
 import type { PackageManifest } from '../../shared/types/details'
 import { dependencySummary, packageTitle } from '../utils/details'
 import DetailSection from './DetailSection.vue'
+import SkeletonFacts from './SkeletonFacts.vue'
 
-defineProps<{
+withDefaults(defineProps<{
   manifest: PackageManifest | null
-}>()
+  loading?: boolean
+}>(), {
+  loading: false,
+})
 </script>
 
 <template>
   <DetailSection title="Package" :icon="Package">
-    <template v-if="manifest">
+    <SkeletonFacts v-if="loading" :rows="4" />
+    <template v-else-if="manifest">
       <dl class="facts">
         <dt>Package</dt>
         <dd class="mono">{{ packageTitle(manifest) ?? 'Unnamed' }}</dd>

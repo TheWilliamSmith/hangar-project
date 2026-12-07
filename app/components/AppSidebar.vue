@@ -203,15 +203,32 @@ const rootState = computed(() => (rootReady.value ? 'Mounted read-only' : 'Not a
   color: var(--color-text);
   font-weight: 500;
   text-decoration: none;
+  transition: background var(--duration-fast) ease, box-shadow var(--duration-base) ease, scale var(--duration-fast) var(--ease-out);
 }
 
 .nav-item:hover {
   background: var(--color-surface-hover);
 }
 
+.nav-item:active {
+  scale: 0.98;
+}
+
+.nav-item :deep(svg) {
+  transition: translate var(--duration-base) var(--ease-spring), color var(--duration-fast) ease;
+}
+
+.nav-item:hover :deep(svg) {
+  translate: 2px 0;
+}
+
 .nav-item.active {
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
+}
+
+.nav-item.active :deep(svg) {
+  color: var(--color-accent);
 }
 
 .nav-count {

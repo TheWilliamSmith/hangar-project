@@ -5,17 +5,22 @@ import type { ProjectInsight } from '../../shared/types/insight'
 import { RemoteIcon } from '../utils/brand-icons'
 import { formatDateTime, formatRelativeTime } from '../utils/projects'
 import DetailSection from './DetailSection.vue'
+import SkeletonFacts from './SkeletonFacts.vue'
 
-defineProps<{
+withDefaults(defineProps<{
   git: GitDetails | null
   insight: ProjectInsight
   now: Date
-}>()
+  loading?: boolean
+}>(), {
+  loading: false,
+})
 </script>
 
 <template>
   <DetailSection title="Git" :icon="GitBranch">
-    <dl v-if="git" class="facts">
+    <SkeletonFacts v-if="loading" :rows="4" />
+    <dl v-else-if="git" class="facts">
       <dt>Branch</dt>
       <dd class="mono">{{ insight.branch ?? 'Unknown' }}</dd>
       <dt>Remote</dt>

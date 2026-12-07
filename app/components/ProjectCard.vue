@@ -67,12 +67,13 @@ const primary = computed(() => primaryStack(props.insight.stacks))
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-base) ease, translate var(--duration-base) var(--ease-out);
 }
 
 .project-card:hover {
   border-color: var(--color-border-strong);
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 8px 24px light-dark(rgb(16 16 20 / 8%), rgb(0 0 0 / 45%));
+  translate: 0 -2px;
 }
 
 .project-card:has([role="menu"]) {

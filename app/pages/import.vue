@@ -189,14 +189,4 @@ code {
 .selected {
   color: var(--color-text-muted);
 }
-
-.spinning {
-  animation: spin 0.9s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 </style>

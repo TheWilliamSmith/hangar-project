@@ -15,7 +15,12 @@ describe('ProjectTable', () => {
 
     const rows = wrapper.findAll('[data-testid="project-row"]')
     expect(rows.map(row => row.find('.name-text').text())).toEqual(['group', 'web', 'ui', 'solo'])
-    expect(rows.map(row => row.attributes('style'))).toEqual(['--depth: 0;', '--depth: 1;', '--depth: 2;', '--depth: 0;'])
+    expect(rows.map(row => row.attributes('style'))).toEqual([
+      '--depth: 0; --i: 0;',
+      '--depth: 1; --i: 1;',
+      '--depth: 2; --i: 2;',
+      '--depth: 0; --i: 3;',
+    ])
     expect(rows[0]?.find('.count').text()).toBe('2')
     expect(rows[1]?.text()).toContain('nuxt')
   })
@@ -99,5 +104,16 @@ describe('ProjectTable', () => {
     await wrapper.find(`[data-key="${action}"]`).trigger('click')
 
     expect(wrapper.emitted('action')?.[0]).toEqual([action, ui])
+  })
+
+  it('shows a stack placeholder while insights load, then the badges', async () => {
+    const projects = [node({ id: 'api', name: 'api' }), node({ id: 'web', name: 'web' })]
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, insights: {}, collapsed: new Set<string>(), insightsLoading: true } })
+
+    expect(wrapper.findAll('[data-testid="skeleton"]')).toHaveLength(2)
+
+    await wrapper.setProps({ insightsLoading: false })
+
+    expect(wrapper.findAll('[data-testid="skeleton"]')).toHaveLength(0)
   })
 })

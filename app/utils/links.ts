@@ -166,3 +166,12 @@ export function movedLink(links: ProjectLink[], index: number, offset: -1 | 1): 
   }
   return moved
 }
+
+export function linkKeys(links: ProjectLink[]): string[] {
+  const seen = new Map<string, number>()
+  return links.map((link) => {
+    const occurrence = seen.get(link.url) ?? 0
+    seen.set(link.url, occurrence + 1)
+    return `${link.url}#${occurrence}`
+  })
+}

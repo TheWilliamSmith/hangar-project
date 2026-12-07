@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defaultLinkLabel, movedLink, suggestLinkIcon, withLink, withoutLink } from '../../../app/utils/links'
+import { defaultLinkLabel, linkKeys, movedLink, suggestLinkIcon, withLink, withoutLink } from '../../../app/utils/links'
 import type { ProjectLink } from '../../../shared/types/links'
 
 const local: ProjectLink = { label: 'Local', url: 'http://localhost:3000/', icon: 'laptop' }
@@ -49,5 +49,14 @@ describe('link utils', () => {
     expect(movedLink(links, 0, 1)).toEqual([board, local, mockups])
     expect(movedLink(links, 0, -1)).toBe(links)
     expect(movedLink(links, 2, 1)).toBe(links)
+  })
+
+  it('gives each link a key that survives reordering, even for duplicate URLs', () => {
+    expect(linkKeys([local, board, local])).toEqual([
+      'http://localhost:3000/#0',
+      'https://linear.app/team/project/a#0',
+      'http://localhost:3000/#1',
+    ])
+    expect(linkKeys(movedLink([local, board], 0, 1))).toEqual(['https://linear.app/team/project/a#0', 'http://localhost:3000/#0'])
   })
 })

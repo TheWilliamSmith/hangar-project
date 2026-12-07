@@ -69,7 +69,8 @@ onBeforeUnmount(() => {
   place-items: center;
   padding: 24px;
   background: var(--color-overlay);
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(4px);
+  animation: overlay-in var(--duration-base) ease backwards;
 }
 
 .dialog {
@@ -80,6 +81,22 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: var(--shadow-dialog);
+  animation: dialog-in 0.35s var(--ease-out) backwards;
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0);
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.95;
+    translate: 0 12px;
+  }
 }
 
 .dialog-header {

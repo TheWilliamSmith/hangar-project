@@ -151,7 +151,8 @@ function onKeydown(event: KeyboardEvent): void {
   justify-content: center;
   padding: 14vh 24px 24px;
   background: var(--color-overlay);
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(4px);
+  animation: palette-fade var(--duration-base) ease backwards;
 }
 
 .palette {
@@ -165,6 +166,21 @@ function onKeydown(event: KeyboardEvent): void {
   background: var(--color-surface);
   box-shadow: var(--shadow-dialog);
   align-self: flex-start;
+  animation: palette-in 0.3s var(--ease-out) backwards;
+}
+
+@keyframes palette-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 -10px;
+  }
 }
 
 .search {
@@ -202,6 +218,7 @@ function onKeydown(event: KeyboardEvent): void {
   padding: 8px 10px;
   border-radius: var(--radius-md);
   cursor: pointer;
+  transition: background var(--duration-fast) ease;
 }
 
 .result.active {
