@@ -4,6 +4,7 @@ export interface Project {
   path: string
   parentId: string | null
   pinned: boolean
+  hideChanges: boolean
   tags: string[]
   lastOpenedAt: string | null
   createdAt: string

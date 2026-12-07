@@ -1,0 +1,138 @@
+<script setup lang="ts">
+import { CircleCheck, RefreshCw } from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import type { Project } from '../../shared/types/project'
+import PageHeader from '../components/PageHeader.vue'
+import ProjectChangesCard from '../components/ProjectChangesCard.vue'
+import StatCard from '../components/StatCard.vue'
+import ToggleSwitch from '../components/ToggleSwitch.vue'
+import { changesSummary, changesView } from '../utils/changes'
+import { errorMessage } from '../utils/projects'
+
+useHead({ title: 'Changes · Hangar' })
+
+const { projects, update } = useProjects()
+const { changes, status, error, refresh } = useChanges()
+const { settings } = useSettings()
+const { launch } = useLauncher()
+const { insightOf } = useInsights()
+
+const showHidden = ref(false)
+const now = ref(new Date())
+const toggleError = ref<string | null>(null)
+
+const view = computed(() => changesView(projects.value, changes.value, showHidden.value))
+const summary = computed(() => changesSummary(view.value.entries))
+const loading = computed(() => status.value === 'pending' || status.value === 'idle')
+
+async function reload(): Promise<void> {
+  now.value = new Date()
+  await refresh()
+}
+
+async function toggleHidden(project: Project): Promise<void> {
+  toggleError.value = null
+  try {
+    await update(project.id, { hideChanges: !project.hideChanges })
+  }
+  catch (failure) {
+    toggleError.value = errorMessage(failure)
+  }
+}
+</script>
+
+<template>
+  <div class="page">
+    <PageHeader title="Changes">
+      <ToggleSwitch v-model="showHidden" data-testid="show-hidden">
+        <span class="toggle-label">Show hidden <span class="mono">({{ view.hiddenCount }})</span></span>
+      </ToggleSwitch>
+      <button type="button" class="btn" :disabled="loading" @click="reload">
+        <RefreshCw :size="16" :class="{ spinning: loading }" />
+        Refresh
+      </button>
+    </PageHeader>
+
+    <div class="page-content">
+      <section class="page-intro">
+        <div>
+          <h2 class="page-intro-title">Work in progress</h2>
+          <p class="page-intro-text">Uncommitted files and unpushed commits across your git projects. Read-only: commit from your editor or terminal.</p>
+        </div>
+      </section>
+
+      <section class="stats">
+        <StatCard label="Projects" :value="summary.projects" hint="With pending work" accent="var(--color-accent)" />
+        <StatCard label="Uncommitted files" :value="summary.files" hint="Modified, added, deleted or new" accent="#7c5cff" />
+        <StatCard label="Unpushed commits" :value="summary.unpushed" hint="Waiting for a push" accent="#2f7df6" />
+      </section>
+
+      <p v-if="toggleError" class="banner banner-danger" role="alert">{{ toggleError }}</p>
+      <p v-if="error" class="banner banner-danger" role="alert">Hangar could not read the git changes: {{ errorMessage(error) }}</p>
+
+      <p v-if="loading && !changes.length" class="loading">Reading repositories…</p>
+
+      <div v-else-if="view.entries.length" class="list">
+        <ProjectChangesCard
+          v-for="entry in view.entries"
+          :key="entry.project.id"
+          :entry="entry"
+          :shortcuts="settings.shortcuts.cards"
+          :remote="insightOf(entry.project.id).remote"
+          :now="now"
+          @launch="(shortcut, project) => launch(project, shortcut)"
+          @toggle-hidden="toggleHidden"
+        />
+      </div>
+
+      <div v-else-if="!error" class="card empty">
+        <span class="empty-icon"><CircleCheck :size="22" /></span>
+        <h3 class="empty-title">Everything is committed and pushed</h3>
+        <p class="empty-text">
+          {{ view.hiddenCount ? `${view.hiddenCount} hidden project${view.hiddenCount > 1 ? 's have' : ' has'} pending work.` : 'No pending work in your git projects.' }}
+        </p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+}
+
+.toggle-label {
+  color: var(--color-text-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.loading {
+  padding: 32px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (width <= 900px) {
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+</style>

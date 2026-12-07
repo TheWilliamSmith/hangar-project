@@ -15,6 +15,7 @@ model Project {
   parent       Project?  @relation("ProjectTree", fields: [parentId], references: [id], onDelete: Cascade)
   children     Project[] @relation("ProjectTree")
   pinned       Boolean   @default(false)
+  hideChanges  Boolean   @default(false)
   tags         String    @default("")
   lastOpenedAt DateTime?
   createdAt    DateTime  @default(now())

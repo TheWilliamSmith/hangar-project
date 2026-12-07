@@ -68,6 +68,7 @@ export function createProjectService(
         path,
         parentId,
         pinned: input.pinned,
+        hideChanges: false,
         tags: serializeTags(input.tags),
       })
       return toProject(created)
@@ -90,6 +91,7 @@ export function createProjectService(
         path,
         parentId,
         pinned: input.pinned,
+        hideChanges: input.hideChanges,
         tags: input.tags === undefined ? undefined : serializeTags(input.tags),
       })
       return toProject(updated)

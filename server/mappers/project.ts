@@ -18,6 +18,7 @@ export function toProject(record: ProjectRecord): Project {
     path: record.path,
     parentId: record.parentId,
     pinned: record.pinned,
+    hideChanges: record.hideChanges,
     tags: parseTags(record.tags),
     lastOpenedAt: record.lastOpenedAt?.toISOString() ?? null,
     createdAt: record.createdAt.toISOString(),

@@ -9,6 +9,7 @@ export interface ProjectRecord {
   path: string
   parentId: string | null
   pinned: boolean
+  hideChanges: boolean
   tags: string
   lastOpenedAt: Date | null
   createdAt: Date
@@ -20,6 +21,7 @@ export interface ProjectData {
   path: string
   parentId: string | null
   pinned: boolean
+  hideChanges: boolean
   tags: string
 }
 

@@ -16,17 +16,21 @@ export async function realSubdirectory(base: string, ...segments: string[]): Pro
   return current
 }
 
-export async function readRegularFile(path: string, maxBytes: number): Promise<string | null> {
+export async function readRegularBytes(path: string, maxBytes: number): Promise<Buffer | null> {
   try {
     const entry = await lstat(path)
     if (!entry.isFile() || entry.size > maxBytes) {
       return null
     }
-    return await readFile(path, 'utf8')
+    return await readFile(path)
   }
   catch {
     return null
   }
+}
+
+export async function readRegularFile(path: string, maxBytes: number): Promise<string | null> {
+  return (await readRegularBytes(path, maxBytes))?.toString('utf8') ?? null
 }
 
 export async function readFileTail(path: string, maxBytes: number): Promise<string | null> {

@@ -19,6 +19,7 @@
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "7.10.1",
     "@prisma/client": "7.10.1",
+    "isomorphic-git": "^1.45.3",
     "lucide-vue-next": "^1.0.0",
     "nuxt": "^4.7.1",
     "simple-icons": "^16.39.0",

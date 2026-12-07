@@ -135,7 +135,16 @@ describe('ProjectService', () => {
 
       const updated = await service.update(project.id, { name: 'Hangar', pinned: true })
 
-      expect(updated).toMatchObject({ name: 'Hangar', path: fixture.dir('hangar'), pinned: true, tags: ['nuxt'] })
+      expect(updated).toMatchObject({ name: 'Hangar', path: fixture.dir('hangar'), pinned: true, hideChanges: false, tags: ['nuxt'] })
+    })
+
+    it('hides a project from the changes view and keeps the flag on later edits', async () => {
+      const project = await service.create({ name: 'hangar', path: fixture.dir('hangar'), parentId: null, pinned: false, tags: [] })
+
+      await service.update(project.id, { hideChanges: true })
+      const renamed = await service.update(project.id, { name: 'Hangar' })
+
+      expect(renamed).toMatchObject({ name: 'Hangar', hideChanges: true })
     })
 
     it('moves a project into a group and out of it', async () => {

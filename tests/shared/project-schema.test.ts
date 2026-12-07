@@ -30,4 +30,9 @@ describe('updateProjectSchema', () => {
   it('accepts a null parent to leave a group', () => {
     expect(updateProjectSchema.parse({ parentId: null })).toEqual({ parentId: null })
   })
+
+  it('accepts hiding a project from the changes view, but not on creation', () => {
+    expect(updateProjectSchema.parse({ hideChanges: true })).toEqual({ hideChanges: true })
+    expect(createProjectSchema.parse({ name: 'web', path: '/dev/web', hideChanges: true })).not.toHaveProperty('hideChanges')
+  })
 })

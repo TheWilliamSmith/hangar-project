@@ -6,10 +6,13 @@ import { createProjectService } from '../services/project-service'
 import { createScanService } from '../services/scan-service'
 import { createGitInspector } from '../services/git-inspector'
 import { createInsightService, createProjectInspector } from '../services/insight-service'
+import { createChangesService } from '../services/changes-service'
 import { createDetailsService } from '../services/details-service'
 import { createFileInspector } from '../services/file-inspector'
 import { createManifestReader } from '../services/manifest-reader'
+import { createWorkingTreeInspector } from '../services/working-tree-inspector'
 import { createStackDetector } from '../services/stack-detector'
+import type { ChangesService } from '../types/changes'
 import type { DetailsService } from '../types/details'
 import type { InsightService } from '../types/insight'
 import type { ProjectService } from '../types/project'
@@ -41,4 +44,9 @@ export function useDetailsService(event: H3Event): DetailsService {
   const { repository, paths } = buildServices(event)
   const git = createGitInspector()
   return createDetailsService(repository, paths, createProjectInspector(createStackDetector(), git), git, createManifestReader(), createFileInspector())
+}
+
+export function useChangesService(event: H3Event): ChangesService {
+  const { repository, paths } = buildServices(event)
+  return createChangesService(repository, paths, createWorkingTreeInspector())
 }

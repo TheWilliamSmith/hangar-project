@@ -8,6 +8,7 @@ export function project(overrides: Partial<Project> = {}): Project {
     path: '/Users/dev/hangar',
     parentId: null,
     pinned: false,
+    hideChanges: false,
     tags: [],
     lastOpenedAt: null,
     createdAt: '2026-12-01T10:00:00.000Z',

@@ -31,7 +31,7 @@ export const createProjectSchema = z.object({
   tags: fields.tags.default([]),
 })
 
-export const updateProjectSchema = z.object(fields).partial()
+export const updateProjectSchema = z.object({ ...fields, hideChanges: z.boolean() }).partial()
 
 export type CreateProjectInput = z.infer<typeof createProjectSchema>
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>
