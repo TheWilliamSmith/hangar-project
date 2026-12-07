@@ -3,7 +3,7 @@ import type { Component } from 'vue'
 
 defineProps<{
   label: string
-  options: { value: T, label: string, icon: Component }[]
+  options: { value: T, label: string, icon?: Component }[]
 }>()
 
 const model = defineModel<T>({ required: true })
@@ -22,7 +22,7 @@ const model = defineModel<T>({ required: true })
       :data-value="option.value"
       @click="model = option.value"
     >
-      <component :is="option.icon" :size="14" />
+      <component :is="option.icon" v-if="option.icon" :size="14" />
       {{ option.label }}
     </button>
   </div>

@@ -10,3 +10,11 @@ export async function readInput<T extends z.ZodType>(event: H3Event, schema: T):
   }
   return result.data
 }
+
+export function readQueryInput<T extends z.ZodType>(event: H3Event, schema: T): z.output<T> {
+  const result = schema.safeParse(getQuery(event))
+  if (!result.success) {
+    throw new DomainError('invalid_input', formatValidationError(result.error))
+  }
+  return result.data
+}

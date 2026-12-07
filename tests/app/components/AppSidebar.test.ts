@@ -11,7 +11,7 @@ describe('AppSidebar', () => {
     const wrapper = await mountSuspended(AppSidebar, { props: { compact: false } })
 
     expect(wrapper.find('.brand-name').exists()).toBe(true)
-    expect(wrapper.findAll('.nav-item').map(item => item.attributes('title'))).toEqual(['Projects', 'Changes', 'Import', 'Settings'])
+    expect(wrapper.findAll('.nav-item').map(item => item.attributes('title'))).toEqual(['Projects', 'Changes', 'Stats', 'Import', 'Settings'])
     expect(wrapper.find('.nav').text()).toContain('Settings')
     expect(wrapper.text()).toContain('Pinned')
     expect(wrapper.find('[role="radiogroup"]').exists()).toBe(false)

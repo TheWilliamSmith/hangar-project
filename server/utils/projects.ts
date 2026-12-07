@@ -12,11 +12,17 @@ import { createFileInspector } from '../services/file-inspector'
 import { createManifestReader } from '../services/manifest-reader'
 import { createWorkingTreeInspector } from '../services/working-tree-inspector'
 import { createStackDetector } from '../services/stack-detector'
+import { createCachedHistoryReader, createHistoryReader } from '../services/history-reader'
+import { createStatsService } from '../services/stats-service'
 import type { ChangesService } from '../types/changes'
 import type { DetailsService } from '../types/details'
 import type { InsightService } from '../types/insight'
 import type { ProjectService } from '../types/project'
 import type { ScanService } from '../types/scan'
+import type { StatsService } from '../types/stats'
+
+const HISTORY_TTL_MS = 5 * 60 * 1000
+const histories = createCachedHistoryReader(createHistoryReader(), HISTORY_TTL_MS)
 
 function buildServices(event: H3Event) {
   const { projectsRoot } = useRuntimeConfig(event)
@@ -49,4 +55,9 @@ export function useDetailsService(event: H3Event): DetailsService {
 export function useChangesService(event: H3Event): ChangesService {
   const { repository, paths } = buildServices(event)
   return createChangesService(repository, paths, createWorkingTreeInspector())
+}
+
+export function useStatsService(event: H3Event): StatsService {
+  const { repository, paths } = buildServices(event)
+  return createStatsService(repository, paths, histories)
 }

@@ -37,6 +37,21 @@
   --duration-base: 0.25s;
   --duration-slow: 0.45s;
   --stagger: 35ms;
+  --chart-1: light-dark(#f26a1b, #e76624);
+  --chart-2: light-dark(#257de0, #338ced);
+  --chart-3: light-dark(#00b894, #00a888);
+  --chart-violet: light-dark(#6a4ce2, #9887ef);
+  --chart-other: light-dark(#a3a3ab, #5f5f69);
+  --chart-grid: light-dark(#efeff1, #222228);
+  --chart-track: light-dark(#f1f1f3, #222228);
+  --activity-active: light-dark(#83300a, #f7ad7e);
+  --activity-recent: light-dark(#c9520f, #e8702d);
+  --activity-dormant: light-dark(#ec7a35, #bb5219);
+  --activity-dead: light-dark(#f4a06a, #8a3c14);
+  --activity-active-ink: light-dark(#ffffff, #17171a);
+  --activity-recent-ink: light-dark(#ffffff, #17171a);
+  --activity-dormant-ink: light-dark(#17171a, #ffffff);
+  --activity-dead-ink: light-dark(#17171a, #ffffff);
   --skeleton-base: light-dark(#ececef, #1f1f24);
   --skeleton-shine: light-dark(#f7f7f9, #2a2a31);
 }
@@ -399,6 +414,62 @@ select {
   border-radius: 4px;
   background: var(--color-surface);
   color: var(--color-text);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.chart-card {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  min-width: 0;
+  padding: 22px 24px;
+}
+
+.chart-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chart-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.chart-subtitle {
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.axis-label {
+  fill: var(--color-text-subtle);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .skeleton {
