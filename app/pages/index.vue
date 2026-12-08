@@ -8,6 +8,7 @@ import PageHeader from '../components/layout/PageHeader.vue'
 import ProjectDialogs from '../components/project/dialogs/ProjectDialogs.vue'
 import ProjectCardView from '../components/project/list/ProjectCardView.vue'
 import ProjectTable from '../components/project/list/ProjectTable.vue'
+import TagFilter from '../components/project/list/TagFilter.vue'
 import SkeletonProjects from '../components/skeletons/SkeletonProjects.vue'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import TreeControls from '../components/ui/TreeControls.vue'
@@ -17,12 +18,14 @@ import { useInsights } from '../composables/project/useInsights'
 import { useLauncher } from '../composables/project/useLauncher'
 import { useProjectEditor } from '../composables/project/useProjectEditor'
 import { useProjects } from '../composables/project/useProjects'
+import { useTagFilter } from '../composables/project/useTagFilter'
 import { useCookieChoice } from '../composables/ui/useCookieChoice'
 import type { ProjectAction } from '../types/project/menu'
 import { healthSummary } from '../utils/project/health'
 import { computeProjectStats, filterProjectTree, groupIds, PROJECT_VIEWS } from '../utils/project/projects'
 import { isShortcut } from '../utils/project/shortcuts'
 import { stackLabels } from '../utils/project/stacks'
+import { filterByTags, tagCounts } from '../utils/project/tags'
 import { isPending } from '../utils/ui/fetch'
 
 useHead({ title: 'Projects · Hangar' })
@@ -42,13 +45,21 @@ const viewOptions = [
 
 const { insights, insightOf, loading: insightsLoading } = useInsights()
 const query = ref('')
+const tagFilter = useTagFilter()
+const tags = computed(() => tagCounts(projects.value, tagFilter.selected.value))
 const visibleProjects = computed(() =>
-  filterProjectTree(projects.value, query.value, project => stackLabels(insightOf(project.id).stacks)),
+  filterProjectTree(filterByTags(projects.value, tagFilter.selected.value), query.value, project => stackLabels(insightOf(project.id).stacks)),
 )
+
+const noMatch = computed(() => {
+  const tagged = tagFilter.selected.value.map(tag => `#${tag}`).join(' ')
+  const searched = query.value.trim() ? `"${query.value.trim()}"` : ''
+  return `No project matches ${[searched, tagged].filter(Boolean).join(' with ')}.`
+})
 
 const { launch } = useLauncher()
 const { collapsed, toggle: toggleGroup, collapseAll, expandAll } = useCollapsedGroups()
-const searching = computed(() => query.value.trim().length > 0)
+const searching = computed(() => query.value.trim().length > 0 || tagFilter.selected.value.length > 0)
 const visibleCollapsed = computed(() => (searching.value ? new Set<string>() : collapsed.value))
 const allGroupIds = computed(() => groupIds(projects.value))
 const canCollapse = computed(() => !searching.value && allGroupIds.value.some(id => !collapsed.value.has(id)))
@@ -125,10 +136,12 @@ function onAction(action: ProjectAction, project: Project): void {
           </div>
         </header>
 
+        <TagFilter :tags="tags" :active="tagFilter.selected.value.length > 0" class="list-tags" @clear="tagFilter.clear" />
+
         <p v-if="editor.error && !editor.formOpen && !editor.deleting" class="banner banner-danger list-error" role="alert">{{ editor.error }}</p>
 
         <template v-if="projects.length">
-          <p v-if="!visibleProjects.length" class="no-match">No project matches "{{ query }}".</p>
+          <p v-if="!visibleProjects.length" class="no-match" data-testid="no-match">{{ noMatch }}</p>
           <ProjectTable
             v-else-if="view === 'table'"
             :projects="visibleProjects"
@@ -215,6 +228,10 @@ function onAction(action: ProjectAction, project: Project): void {
   padding: 32px 12px 40px;
   color: var(--color-text-muted);
   text-align: center;
+}
+
+.list-tags {
+  margin: 0 12px 14px;
 }
 
 .list-error {

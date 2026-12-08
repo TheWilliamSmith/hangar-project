@@ -86,18 +86,19 @@ function matches(project: Project, query: string, extraTerms: ExtraTerms): boole
     .some(value => value.toLowerCase().includes(query))
 }
 
-export function filterProjectTree(nodes: ProjectNode[], query: string, extraTerms: ExtraTerms = () => []): ProjectNode[] {
-  const normalized = query.trim().toLowerCase()
-  if (!normalized) {
-    return nodes
-  }
+export function filterTree(nodes: ProjectNode[], keep: (project: Project) => boolean): ProjectNode[] {
   return nodes.flatMap((node) => {
-    if (matches(node, normalized, extraTerms)) {
+    if (keep(node)) {
       return [node]
     }
-    const children = filterProjectTree(node.children, normalized, extraTerms)
+    const children = filterTree(node.children, keep)
     return children.length > 0 ? [{ ...node, children }] : []
   })
+}
+
+export function filterProjectTree(nodes: ProjectNode[], query: string, extraTerms: ExtraTerms = () => []): ProjectNode[] {
+  const normalized = query.trim().toLowerCase()
+  return normalized ? filterTree(nodes, node => matches(node, normalized, extraTerms)) : nodes
 }
 
 export const EMPTY_INSIGHT: ProjectInsight = { stacks: [], branch: null, remote: null }

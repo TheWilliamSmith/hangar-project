@@ -10,6 +10,7 @@ import { primaryStack } from '../../../utils/project/stacks'
 import ProjectActionMenu from '../ProjectActionMenu.vue'
 import ProjectFolderBadge from '../ProjectFolderBadge.vue'
 import ProjectShortcuts from '../ProjectShortcuts.vue'
+import TagChip from '../TagChip.vue'
 import TechArt from '../TechArt.vue'
 
 const props = defineProps<{
@@ -41,7 +42,7 @@ const primary = computed(() => primaryStack(props.insight.stacks))
         <span class="path mono" :title="project.path">{{ path }}</span>
       </p>
       <div v-if="project.tags.length" class="tags">
-        <span v-for="tag in project.tags" :key="tag" class="tag">{{ tag }}</span>
+        <TagChip v-for="tag in project.tags" :key="tag" :tag="tag" />
       </div>
       <div class="actions">
         <ProjectShortcuts

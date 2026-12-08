@@ -13,6 +13,7 @@ import ProjectActionMenu from '../ProjectActionMenu.vue'
 import ProjectFolderBadge from '../ProjectFolderBadge.vue'
 import ProjectShortcuts from '../ProjectShortcuts.vue'
 import StackBadges from '../StackBadges.vue'
+import TagChip from '../TagChip.vue'
 
 const props = withDefaults(defineProps<{
   projects: ProjectNode[]
@@ -93,7 +94,7 @@ const rows = computed(() => flattenTree(props.projects, node => !props.collapsed
         </td>
         <td>
           <div class="tags">
-            <span v-for="tag in row.node.tags" :key="tag" class="tag">{{ tag }}</span>
+            <TagChip v-for="tag in row.node.tags" :key="tag" :tag="tag" />
           </div>
         </td>
         <td class="updated mono">{{ row.node.lastOpenedAt ? formatRelativeTime(row.node.lastOpenedAt, now) : 'never' }}</td>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ancestorsOf, cardGroups, computeProjectStats, descendantIds, displayPath, filterProjectTree, findProject, flattenProjects, folderName, groupIds, groupOptions, parseTagInput, projectMeta, projectPagePath, relativePath } from '../../../../app/utils/project/projects'
+import { ancestorsOf, cardGroups, computeProjectStats, descendantIds, displayPath, filterProjectTree, filterTree, findProject, flattenProjects, folderName, groupIds, groupOptions, parseTagInput, projectMeta, projectPagePath, relativePath } from '../../../../app/utils/project/projects'
 import { flattenTree } from '../../../../app/utils/ui/tree'
 import { node, project } from '../../fixtures'
 
@@ -55,6 +55,11 @@ describe('project utils', () => {
 
   it('excludes the edited project and its descendants from group options', () => {
     expect(groupOptions(tree, 'web').map(option => option.id)).toEqual(['group', 'api', 'solo'])
+  })
+
+  it('filters any tree with a predicate', () => {
+    expect(flattenProjects(filterTree(tree, project => project.id === 'ui')).map(item => item.id)).toEqual(['group', 'web', 'ui'])
+    expect(filterTree(tree, () => false)).toEqual([])
   })
 
   it('keeps the whole tree for an empty query', () => {

@@ -3,7 +3,7 @@ import { projectLinksSchema } from './links'
 import { projectNotesSchema } from './notes'
 import { runCommandsSchema } from './run'
 
-const tag = z
+export const tagSchema = z
   .string()
   .trim()
   .toLowerCase()
@@ -22,7 +22,7 @@ const fields = {
   parentId: z.string().min(1).nullable(),
   pinned: z.boolean(),
   tags: z
-    .array(tag)
+    .array(tagSchema)
     .max(20)
     .transform(tags => [...new Set(tags)]),
 }

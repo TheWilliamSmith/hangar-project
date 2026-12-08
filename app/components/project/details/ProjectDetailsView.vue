@@ -13,6 +13,7 @@ import SkeletonFacts from '../../skeletons/SkeletonFacts.vue'
 import ProjectFolderBadge from '../ProjectFolderBadge.vue'
 import ProjectShortcuts from '../ProjectShortcuts.vue'
 import StackBadges from '../StackBadges.vue'
+import TagChip from '../TagChip.vue'
 import TechArt from '../TechArt.vue'
 import DetailSection from './DetailSection.vue'
 import GitDetailsSection from './GitDetailsSection.vue'
@@ -106,7 +107,7 @@ const children = computed(() => props.project.children.map((child) => {
           <dt>Tags</dt>
           <dd>
             <div v-if="project.tags.length" class="chips">
-              <span v-for="tag in project.tags" :key="tag" class="tag">{{ tag }}</span>
+              <TagChip v-for="tag in project.tags" :key="tag" :tag="tag" />
             </div>
             <span v-else class="muted">No tags</span>
           </dd>
