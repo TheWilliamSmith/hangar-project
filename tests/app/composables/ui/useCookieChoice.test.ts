@@ -11,7 +11,8 @@ describe('useCookieChoice', () => {
     range.value = '12m'
     expect(useCookieChoice('test-range', RANGES, '30d').value).toBe('12m')
 
-    useCookie('test-range').value = '5y'
+    const loose = useCookieChoice<string>('test-range', RANGES, '30d')
+    loose.value = '5y'
     expect(useCookieChoice('test-range', RANGES, '30d').value).toBe('30d')
   })
 })

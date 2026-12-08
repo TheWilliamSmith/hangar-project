@@ -2,8 +2,9 @@
 import { GitBranch } from 'lucide-vue-next'
 import type { GitDetails } from '../../../../shared/types/details'
 import type { ProjectInsight } from '../../../../shared/types/insight'
+import { useDateFormat } from '../../../composables/settings/useDateFormat'
 import { RemoteIcon } from '../../../utils/project/brand-icons'
-import { formatDateTime, formatRelativeTime } from '../../../utils/ui/format'
+import { formatDateTime } from '../../../utils/ui/format'
 import SkeletonFacts from '../../skeletons/SkeletonFacts.vue'
 import DetailSection from './DetailSection.vue'
 
@@ -15,6 +16,8 @@ withDefaults(defineProps<{
 }>(), {
   loading: false,
 })
+
+const when = useDateFormat()
 </script>
 
 <template>
@@ -35,7 +38,7 @@ withDefaults(defineProps<{
       <dd>
         <template v-if="git.lastActivity">
           <span class="activity">{{ git.lastActivity.message }}</span>
-          <span class="when" :title="formatDateTime(git.lastActivity.date)">{{ formatRelativeTime(git.lastActivity.date, now) }}</span>
+          <span class="when" :title="formatDateTime(git.lastActivity.date)">{{ when(git.lastActivity.date, now) }}</span>
         </template>
         <span v-else class="muted">Unknown</span>
       </dd>

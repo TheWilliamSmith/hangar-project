@@ -1,3 +1,5 @@
+import type { DateStyle } from '../settings/appearance'
+
 export function formatDateTime(date: string): string {
   return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date))
 }
@@ -16,6 +18,19 @@ export function formatRelativeTime(date: string, now: Date): string {
     }
   }
   return 'just now'
+}
+
+export function formatShortDate(date: string, now: Date): string {
+  const value = new Date(date)
+  const sameYear = value.getFullYear() === now.getFullYear()
+  const options: Intl.DateTimeFormatOptions = sameYear
+    ? { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
+    : { month: 'short', day: 'numeric', year: 'numeric' }
+  return new Intl.DateTimeFormat('en', options).format(value)
+}
+
+export function formatWhen(date: string, now: Date, style: DateStyle): string {
+  return style === 'relative' ? formatRelativeTime(date, now) : formatShortDate(date, now)
 }
 
 export function counted(count: number, singular: string, plural: string): string {

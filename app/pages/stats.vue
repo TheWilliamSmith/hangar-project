@@ -17,7 +17,7 @@ import StatsGraveyard from '../components/workspace/stats/StatsGraveyard.vue'
 import StatsKpis from '../components/workspace/stats/StatsKpis.vue'
 import { useInsights } from '../composables/project/useInsights'
 import { useProjects } from '../composables/project/useProjects'
-import { useCookieChoice } from '../composables/ui/useCookieChoice'
+import { useWorkspacePreferences } from '../composables/settings/useWorkspacePreferences'
 import { useStats } from '../composables/workspace/useStats'
 import { RemoteIcon } from '../utils/project/brand-icons'
 import { errorMessage } from '../utils/ui/errors'
@@ -38,7 +38,7 @@ import {
 
 useHead({ title: 'Stats · Hangar' })
 
-const range = useCookieChoice('hangar-stats-range', STATS_RANGES, '30d')
+const { statsRange: range } = useWorkspacePreferences()
 const rangeOptions = STATS_RANGES.map(value => ({ value, label: RANGE_LABELS[value].short }))
 
 const { stats, loading, refreshing, error, reload } = useStats(range)

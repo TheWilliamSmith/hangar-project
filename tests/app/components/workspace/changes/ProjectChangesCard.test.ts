@@ -1,5 +1,5 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import ProjectChangesCard from '../../../../../app/components/workspace/changes/ProjectChangesCard.vue'
 import type { ChangedFile, ProjectChanges } from '../../../../../shared/types/changes'
 import { node } from '../../../fixtures'
@@ -31,6 +31,10 @@ function mount(hideChanges = false) {
 }
 
 describe('ProjectChangesCard', () => {
+  afterEach(() => {
+    useCookie('hangar-changes-files').value = null
+  })
+
   it('shows the branch, ahead and behind counts and the first changed files', async () => {
     const wrapper = await mount()
 
@@ -79,5 +83,17 @@ describe('ProjectChangesCard', () => {
     expect(visible.find('[data-testid="toggle-hidden"]').attributes('aria-label')).toBe('Hide api from Changes')
     expect(hidden.find('[data-testid="toggle-hidden"]').attributes('aria-label')).toBe('Show api in Changes')
     expect(hidden.find('[data-testid="changes-card"]').classes()).toContain('hidden')
+  })
+
+  it.each([
+    ['four', 4, true],
+    ['all', 10, false],
+  ])('lists %s files before Show all', async (limit, count, more) => {
+    useCookie('hangar-changes-files').value = limit
+
+    const wrapper = await mount()
+
+    expect(wrapper.findAll('[data-testid="changed-file"]')).toHaveLength(count)
+    expect(wrapper.find('.more').exists()).toBe(more)
   })
 })

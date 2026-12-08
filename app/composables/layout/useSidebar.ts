@@ -1,7 +1,8 @@
 import { computed } from 'vue'
+import { COOKIE_MAX_AGE_SECONDS } from '../ui/useCookieChoice'
 
 export function useSidebar() {
-  const cookie = useCookie<boolean>('hangar-sidebar-compact', { default: () => false, sameSite: 'lax', maxAge: 60 * 60 * 24 * 365 })
+  const cookie = useCookie<boolean>('hangar-sidebar-compact', { default: () => false, sameSite: 'lax', maxAge: COOKIE_MAX_AGE_SECONDS })
 
   const compact = computed(() => cookie.value === true)
 

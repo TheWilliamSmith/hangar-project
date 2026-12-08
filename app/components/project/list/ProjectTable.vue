@@ -4,10 +4,13 @@ import { computed } from 'vue'
 import type { ProjectInsights } from '../../../../shared/types/insight'
 import type { Project, ProjectNode } from '../../../../shared/types/project'
 import { useListSelection } from '../../../composables/project/useListSelection'
+import { useDateFormat } from '../../../composables/settings/useDateFormat'
+import { useProjectPreferences } from '../../../composables/settings/useProjectPreferences'
 import { useSettings } from '../../../composables/settings/useSettings'
 import type { ProjectAction } from '../../../types/project/menu'
 import { descendantIds, EMPTY_INSIGHT, isArchived } from '../../../utils/project/projects'
-import { formatRelativeTime } from '../../../utils/ui/format'
+import { shortcutAriaLabel } from '../../../utils/project/shortcuts'
+import { formatDateTime } from '../../../utils/ui/format'
 import { flattenTree } from '../../../utils/ui/tree'
 import GroupToggle from '../../ui/GroupToggle.vue'
 import ArchivedBadge from '../ArchivedBadge.vue'
@@ -34,6 +37,9 @@ const emit = defineEmits<{
 
 const { settings } = useSettings()
 const { isSelected } = useListSelection()
+const { details, nameAction } = useProjectPreferences()
+const when = useDateFormat()
+const shown = computed(() => new Set(details.value))
 const actionsWidth = computed(() => `${(settings.value.shortcuts.table.length + 1) * 32 + 20}px`)
 
 const rows = computed(() => flattenTree(props.projects, node => !props.collapsed.has(node.id)))
@@ -43,11 +49,11 @@ const rows = computed(() => flattenTree(props.projects, node => !props.collapsed
   <table class="table">
     <thead>
       <tr>
-        <th class="mono-label">Project</th>
-        <th class="mono-label">Folder</th>
-        <th class="mono-label">Stack</th>
-        <th class="mono-label">Tags</th>
-        <th class="mono-label">Opened</th>
+        <th class="mono-label col-project">Project</th>
+        <th v-if="shown.has('path')" class="mono-label col-folder">Folder</th>
+        <th v-if="shown.has('stack')" class="mono-label col-stack">Stack</th>
+        <th v-if="shown.has('tags')" class="mono-label">Tags</th>
+        <th v-if="shown.has('opened')" class="mono-label col-opened">Opened</th>
         <th :style="{ width: actionsWidth }"><span class="sr-only">Actions</span></th>
       </tr>
     </thead>
@@ -77,8 +83,8 @@ const rows = computed(() => flattenTree(props.projects, node => !props.collapsed
             <button
               type="button"
               class="name-text"
-              :title="`Open ${row.node.name} in VS Code`"
-              @click="emit('action', 'vscode', row.node)"
+              :title="shortcutAriaLabel(nameAction, row.node.name, (insights[row.node.id] ?? EMPTY_INSIGHT).remote)"
+              @click="emit('action', nameAction, row.node)"
             >
               {{ row.node.name }}
             </button>
@@ -87,22 +93,24 @@ const rows = computed(() => flattenTree(props.projects, node => !props.collapsed
             <span v-if="row.node.children.length > 0" class="count mono">{{ descendantIds(row.node).length }}</span>
           </div>
         </td>
-        <td>
+        <td v-if="shown.has('path')">
           <div class="folder">
             <ProjectFolderBadge :project-id="row.node.id" compact />
             <span class="path mono" :title="row.node.path">{{ row.node.path }}</span>
           </div>
         </td>
-        <td>
+        <td v-if="shown.has('stack')">
           <span v-if="insightsLoading && !insights[row.node.id]" class="skeleton stack-skeleton" data-testid="skeleton" />
           <StackBadges v-else :stacks="(insights[row.node.id] ?? EMPTY_INSIGHT).stacks" :max="2" nowrap class="fade-in" />
         </td>
-        <td>
+        <td v-if="shown.has('tags')">
           <div class="tags">
             <TagChip v-for="tag in row.node.tags" :key="tag" :tag="tag" />
           </div>
         </td>
-        <td class="updated mono">{{ row.node.lastOpenedAt ? formatRelativeTime(row.node.lastOpenedAt, now) : 'never' }}</td>
+        <td v-if="shown.has('opened')" class="updated mono" :title="row.node.lastOpenedAt ? formatDateTime(row.node.lastOpenedAt) : undefined">
+          {{ row.node.lastOpenedAt ? when(row.node.lastOpenedAt, now) : 'never' }}
+        </td>
         <td>
           <div class="actions">
             <ProjectShortcuts
@@ -137,24 +145,24 @@ th {
   font-weight: 400;
 }
 
-th:nth-child(1) {
+.col-project {
   width: 26%;
 }
 
-th:nth-child(2) {
+.col-folder {
   width: 20%;
 }
 
-th:nth-child(3) {
+.col-stack {
   width: 200px;
 }
 
-th:nth-child(5) {
-  width: 100px;
+.col-opened {
+  width: 110px;
 }
 
 td {
-  height: 54px;
+  height: var(--density-row);
   padding: 0 12px;
   border-top: 1px solid var(--color-border);
   vertical-align: middle;
@@ -197,10 +205,10 @@ tr.selected td:first-child {
 .nested .name::before {
   content: "";
   position: absolute;
-  top: -27px;
+  top: calc(var(--density-row) / -2);
   left: calc(var(--depth) * 26px - 16px);
   width: 12px;
-  height: 36px;
+  height: calc(var(--density-row) / 2 + 9px);
   border-bottom: 1px solid var(--color-border-strong);
   border-left: 1px solid var(--color-border-strong);
   border-bottom-left-radius: 6px;

@@ -1,5 +1,6 @@
 import type { Project, ProjectNode } from '../../../shared/types/project'
 import type { PaletteEntry } from '../../types/layout/search'
+import { openedTime } from '../project/projects'
 
 export function paletteEntries(nodes: ProjectNode[], trail: string[] = []): PaletteEntry[] {
   return nodes.flatMap(node => [
@@ -8,13 +9,9 @@ export function paletteEntries(nodes: ProjectNode[], trail: string[] = []): Pale
   ])
 }
 
-function openedAt(project: Project): number {
-  return project.lastOpenedAt ? new Date(project.lastOpenedAt).getTime() : 0
-}
-
 function compareDefault(a: PaletteEntry, b: PaletteEntry): number {
   return Number(b.project.pinned) - Number(a.project.pinned)
-    || openedAt(b.project) - openedAt(a.project)
+    || openedTime(b.project) - openedTime(a.project)
     || a.project.name.localeCompare(b.project.name)
 }
 
@@ -59,6 +56,6 @@ export function searchEntries(entries: PaletteEntry[], query: string, limit: num
 export function recentProjects(projects: Project[], limit: number): Project[] {
   return projects
     .filter(project => project.lastOpenedAt !== null)
-    .sort((a, b) => openedAt(b) - openedAt(a))
+    .sort((a, b) => openedTime(b) - openedTime(a))
     .slice(0, limit)
 }

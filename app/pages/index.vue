@@ -21,15 +21,16 @@ import { useListKeyboard } from '../composables/project/useListKeyboard'
 import { useProjectEditor } from '../composables/project/useProjectEditor'
 import { useProjects } from '../composables/project/useProjects'
 import { useTagFilter } from '../composables/project/useTagFilter'
+import { useProjectPreferences } from '../composables/settings/useProjectPreferences'
 import { useCollapsedGroups } from '../composables/ui/useCollapsedGroups'
-import { useCookieChoice } from '../composables/ui/useCookieChoice'
 import type { PageCommand } from '../types/project/list-keys'
 import type { ProjectAction } from '../types/project/menu'
 import { healthSummary } from '../utils/project/health'
-import { archivedCount, cardGroups, cardOrder, computeProjectStats, filterProjectTree, groupIds, PROJECT_VIEWS } from '../utils/project/projects'
+import { archivedCount, cardGroups, cardOrder, computeProjectStats, filterProjectTree, groupIds, sortProjectTree } from '../utils/project/projects'
 import { isShortcut } from '../utils/project/shortcuts'
 import { stackLabels } from '../utils/project/stacks'
 import { filterByTags, tagCounts } from '../utils/project/tags'
+import { SORT_LABELS } from '../utils/settings/projects'
 import { isPending } from '../utils/ui/fetch'
 import { flattenTree } from '../utils/ui/tree'
 
@@ -42,7 +43,7 @@ const now = ref(new Date())
 const stats = computed(() => computeProjectStats(activeProjects.value, now.value))
 const healthState = computed(() => healthSummary(health.value))
 
-const view = useCookieChoice('hangar-view', PROJECT_VIEWS, 'table')
+const { view, sort } = useProjectPreferences()
 const viewOptions = [
   { value: 'table' as const, label: 'Table', icon: Rows3 },
   { value: 'cards' as const, label: 'Cards', icon: LayoutGrid },
@@ -54,7 +55,7 @@ const search = ref<HTMLInputElement | null>(null)
 const showArchived = ref(false)
 const archived = computed(() => archivedCount(projects.value))
 const includeArchived = computed(() => showArchived.value && archived.value > 0)
-const listed = computed(() => (includeArchived.value ? projects.value : activeProjects.value))
+const listed = computed(() => sortProjectTree(includeArchived.value ? projects.value : activeProjects.value, sort.value))
 const tagFilter = useTagFilter()
 const tags = computed(() => tagCounts(listed.value, tagFilter.selected.value))
 const visibleProjects = computed(() =>
@@ -157,7 +158,7 @@ useListKeyboard(orderedProjects, {
         <header class="list-header">
           <div>
             <h3 class="list-title">All projects</h3>
-            <p class="list-subtitle">Pinned first, then alphabetical. Groups list their sub-projects.</p>
+            <p class="list-subtitle">Pinned first, then {{ SORT_LABELS[sort] }}. Groups list their sub-projects.</p>
           </div>
           <div class="list-tools">
             <ToggleSwitch v-if="archived" v-model="showArchived" data-testid="show-archived">

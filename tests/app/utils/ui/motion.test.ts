@@ -35,6 +35,17 @@ describe('motion utils', () => {
     expect(prefersReducedMotion()).toBe(true)
   })
 
+  it.each([
+    ['full', false],
+    ['reduced', true],
+    ['off', true],
+  ])('follows the %s animation setting of Hangar', (motion, expected) => {
+    vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) })
+    vi.stubGlobal('document', { documentElement: { dataset: { motion } } })
+
+    expect(prefersReducedMotion()).toBe(expected)
+  })
+
   it('applies the update directly without the view transition API', () => {
     const update = vi.fn()
 

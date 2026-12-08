@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { counted, formatCount, formatDateTime, formatRelativeTime } from '../../../../app/utils/ui/format'
+import { counted, formatCount, formatDateTime, formatRelativeTime, formatShortDate, formatWhen } from '../../../../app/utils/ui/format'
 
 const now = new Date('2026-12-06T12:00:00.000Z')
 
@@ -16,6 +16,16 @@ describe('format utils', () => {
     ['2026-12-01T12:00:00.000Z', '5 days ago'],
   ])('formats %s as %s', (date, expected) => {
     expect(formatRelativeTime(date, now)).toBe(expected)
+  })
+
+  it('formats a short absolute date, with the year only for another year', () => {
+    expect(formatShortDate('2026-11-20T08:05:00.000Z', now)).toMatch(/^Nov 20, \d{2}:05$/)
+    expect(formatShortDate('2025-11-20T12:00:00.000Z', now)).toBe('Nov 20, 2025')
+  })
+
+  it('formats a date in the chosen style', () => {
+    expect(formatWhen('2026-12-06T09:00:00.000Z', now, 'relative')).toBe('3 hr. ago')
+    expect(formatWhen('2025-03-01T12:00:00.000Z', now, 'absolute')).toBe('Mar 1, 2025')
   })
 
   it('pluralizes counts', () => {

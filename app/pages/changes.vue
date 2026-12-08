@@ -11,6 +11,7 @@ import { useInsights } from '../composables/project/useInsights'
 import { useLauncher } from '../composables/project/useLauncher'
 import { useProjects } from '../composables/project/useProjects'
 import { useSettings } from '../composables/settings/useSettings'
+import { useWorkspacePreferences } from '../composables/settings/useWorkspacePreferences'
 import { useChanges } from '../composables/workspace/useChanges'
 import { errorMessage } from '../utils/ui/errors'
 import { isPending } from '../utils/ui/fetch'
@@ -24,7 +25,8 @@ const { settings } = useSettings()
 const { launch } = useLauncher()
 const { insightOf } = useInsights()
 
-const showHidden = ref(false)
+const { hiddenChanges } = useWorkspacePreferences()
+const showHidden = ref(hiddenChanges.value === 'shown')
 const now = ref(new Date())
 const toggleError = ref<string | null>(null)
 

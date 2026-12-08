@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ExternalLink, GitCommitHorizontal } from 'lucide-vue-next'
 import type { ActivityEvent } from '../../../../shared/types/stats'
-import { formatRelativeTime } from '../../../utils/ui/format'
+import { useDateFormat } from '../../../composables/settings/useDateFormat'
 import { projectName } from '../../../utils/workspace/stats'
 import ProjectLink from '../../project/ProjectLink.vue'
 
@@ -10,6 +10,8 @@ defineProps<{
   names: Map<string, string>
   now: Date
 }>()
+
+const when = useDateFormat()
 </script>
 
 <template>
@@ -22,7 +24,7 @@ defineProps<{
       <span class="feed-body">
         <span class="feed-head">
           <ProjectLink :project-id="event.projectId" :name="projectName(names, event.projectId)" />
-          <span class="feed-time">{{ formatRelativeTime(event.at, now) }}</span>
+          <span class="feed-time">{{ when(event.at, now) }}</span>
         </span>
         <span class="feed-text">{{ event.kind === 'commit' ? event.message : 'Opened from Hangar' }}</span>
       </span>

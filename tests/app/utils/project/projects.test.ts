@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ancestorsOf, archivedCount, cardGroups, cardOrder, computeProjectStats, descendantIds, displayPath, filterProjectTree, filterTree, findProject, flattenProjects, folderName, groupIds, groupOptions, isArchived, parseTagInput, projectMeta, projectPagePath, relativePath, withoutArchived } from '../../../../app/utils/project/projects'
+import { ancestorsOf, archivedCount, cardGroups, cardOrder, computeProjectStats, descendantIds, displayPath, filterProjectTree, filterTree, findProject, flattenProjects, folderName, groupIds, groupOptions, isArchived, parseTagInput, projectMeta, projectPagePath, relativePath, sortProjectTree, withoutArchived } from '../../../../app/utils/project/projects'
 import { flattenTree } from '../../../../app/utils/ui/tree'
 import { node, project } from '../../fixtures'
 
@@ -123,9 +123,39 @@ describe('project utils', () => {
     const now = new Date('2026-12-06T12:00:00.000Z')
     const opened = project({ lastOpenedAt: '2026-12-06T11:30:00.000Z' })
 
-    expect(projectMeta(opened, 'main', now)).toBe('main · opened 30 min. ago')
-    expect(projectMeta(opened, null, now)).toBe('opened 30 min. ago')
-    expect(projectMeta(project(), 'dev', now)).toBe('dev · never opened')
+    const options = { branch: 'main', opened: true, now, dates: 'relative' as const }
+
+    expect(projectMeta(opened, options)).toBe('main · opened 30 min. ago')
+    expect(projectMeta(opened, { ...options, branch: null })).toBe('opened 30 min. ago')
+    expect(projectMeta(project(), { ...options, branch: 'dev' })).toBe('dev · never opened')
+  })
+
+  it('shows only the details asked for, with absolute dates on demand', () => {
+    const now = new Date('2026-12-06T12:00:00.000Z')
+    const opened = project({ lastOpenedAt: '2026-12-06T11:30:00.000Z' })
+
+    expect(projectMeta(opened, { branch: null, opened: false, now, dates: 'relative' })).toBe('')
+    expect(projectMeta(opened, { branch: 'main', opened: false, now, dates: 'relative' })).toBe('main')
+    expect(projectMeta(opened, { branch: null, opened: true, now, dates: 'absolute' })).toMatch(/^opened Dec 6, \d{2}:30$/)
+  })
+
+  it('sorts each level with pinned projects first', () => {
+    const nodes = [
+      node({ id: 'b', name: 'beta', createdAt: '2026-01-03T00:00:00.000Z', lastOpenedAt: '2026-12-01T00:00:00.000Z' }),
+      node({ id: 'a', name: 'alpha', createdAt: '2026-01-01T00:00:00.000Z', lastOpenedAt: null }, [
+        node({ id: 'a2', name: 'zeta', createdAt: '2026-01-05T00:00:00.000Z' }),
+        node({ id: 'a1', name: 'eta', createdAt: '2026-01-04T00:00:00.000Z' }),
+      ]),
+      node({ id: 'p', name: 'pinned', pinned: true, createdAt: '2025-01-01T00:00:00.000Z' }),
+      node({ id: 'c', name: 'gamma', createdAt: '2026-01-02T00:00:00.000Z', lastOpenedAt: '2026-12-05T00:00:00.000Z' }),
+    ]
+    const ids = (sort: 'name' | 'opened' | 'created') => sortProjectTree(nodes, sort).map(item => item.id)
+
+    expect(ids('name')).toEqual(['p', 'a', 'b', 'c'])
+    expect(ids('opened')).toEqual(['p', 'c', 'b', 'a'])
+    expect(ids('created')).toEqual(['p', 'b', 'c', 'a'])
+    expect(sortProjectTree(nodes, 'name')[1]?.children.map(item => item.id)).toEqual(['a1', 'a2'])
+    expect(sortProjectTree(nodes, 'created')[3]?.children.map(item => item.id)).toEqual(['a2', 'a1'])
   })
 
   it('lists the cards in the order they appear, skipping collapsed groups', () => {

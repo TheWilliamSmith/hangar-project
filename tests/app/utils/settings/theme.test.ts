@@ -1,17 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { isTheme, THEME_COLORS, themeColorMeta } from '../../../../app/utils/settings/theme'
+import { THEME_COLORS, themeColorMeta } from '../../../../app/utils/settings/theme'
 
 describe('theme utils', () => {
-  it.each([
-    ['system', true],
-    ['light', true],
-    ['dark', true],
-    ['sepia', false],
-    [undefined, false],
-  ])('recognizes %s as a theme: %s', (value, expected) => {
-    expect(isTheme(value)).toBe(expected)
-  })
-
   it('uses a single theme color for a forced theme', () => {
     expect(themeColorMeta('dark')).toEqual([{ name: 'theme-color', content: THEME_COLORS.dark }])
   })

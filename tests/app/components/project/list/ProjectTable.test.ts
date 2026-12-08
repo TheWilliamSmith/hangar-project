@@ -1,5 +1,5 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import ProjectTable from '../../../../../app/components/project/list/ProjectTable.vue'
 import { provideListSelection } from '../../../../../app/composables/project/useListSelection'
@@ -8,6 +8,12 @@ import { node } from '../../../fixtures'
 const now = new Date('2026-12-06T12:00:00.000Z')
 
 describe('ProjectTable', () => {
+  afterEach(() => {
+    useCookie('hangar-project-details').value = null
+    useCookie('hangar-name-action').value = null
+    useCookie('hangar-dates').value = null
+  })
+
   const ui = node({ id: 'ui', name: 'ui', parentId: 'web', path: '/Users/dev/group/web/ui' })
   const web = node({ id: 'web', name: 'web', parentId: 'group', path: '/Users/dev/group/web', tags: ['nuxt'] }, [ui])
   const projects = [node({ id: 'group', name: 'group', path: '/Users/dev/group', pinned: true }, [web]), node({ id: 'solo', name: 'solo' })]
@@ -137,5 +143,27 @@ describe('ProjectTable', () => {
     await wrapper.setProps({ insightsLoading: false })
 
     expect(wrapper.findAll('[data-testid="skeleton"]')).toHaveLength(0)
+  })
+
+  it('shows only the chosen detail columns', async () => {
+    useCookie('hangar-project-details').value = ['tags']
+
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, insights: {}, collapsed: new Set<string>() } })
+
+    expect(wrapper.findAll('th.mono-label').map(header => header.text())).toEqual(['Project', 'Tags'])
+    expect(wrapper.findAll('[data-testid="project-row"]')[1]?.findAll('td')).toHaveLength(3)
+  })
+
+  it('runs the chosen action from the project name and shows absolute dates on demand', async () => {
+    useCookie('hangar-name-action').value = 'warp-tab'
+    useCookie('hangar-dates').value = 'absolute'
+    const opened = node({ id: 'api', name: 'api', lastOpenedAt: '2026-11-20T08:05:00.000Z' })
+
+    const wrapper = await mountSuspended(ProjectTable, { props: { projects: [opened], now, insights: {}, collapsed: new Set<string>() } })
+    await wrapper.find('.name-text').trigger('click')
+
+    expect(wrapper.emitted('action')).toEqual([['warp-tab', opened]])
+    expect(wrapper.find('.name-text').attributes('title')).toBe('Open api in Warp')
+    expect(wrapper.find('.updated').text()).toMatch(/^Nov 20, \d{2}:05$/)
   })
 })

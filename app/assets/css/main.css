@@ -61,7 +61,25 @@
   --activity-dead-ink: light-dark(#17171a, #ffffff);
   --skeleton-base: light-dark(#ececef, #1f1f24);
   --skeleton-shine: light-dark(#f7f7f9, #2a2a31);
+  --density-row: 54px;
+  --density-card-padding: 16px 20px;
+  --density-card-gap: 8px;
+  --density-list-gap: 8px;
+  --density-page-gap: 24px;
+  --density-page-padding: 28px;
+  --density-item: 34px;
 }
+
+:root[data-density="compact"] {
+  --density-row: 42px;
+  --density-card-padding: 10px 16px;
+  --density-card-gap: 5px;
+  --density-list-gap: 6px;
+  --density-page-gap: 16px;
+  --density-page-padding: 20px;
+  --density-item: 29px;
+}
+
 
 :root[data-theme="light"] {
   color-scheme: light;
@@ -290,8 +308,8 @@ select {
 
 .page-content {
   display: grid;
-  gap: 24px;
-  padding: 28px;
+  gap: var(--density-page-gap);
+  padding: var(--density-page-padding);
 }
 
 .page-intro {
@@ -609,6 +627,21 @@ select {
   to {
     rotate: 360deg;
   }
+}
+
+:root:is([data-motion="reduced"], [data-motion="off"]) *,
+:root:is([data-motion="reduced"], [data-motion="off"]) *::before,
+:root:is([data-motion="reduced"], [data-motion="off"]) *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+}
+
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

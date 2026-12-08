@@ -11,10 +11,6 @@ export const THEME_COLORS: Record<ResolvedTheme, string> = {
   dark: '#0c0c0e',
 }
 
-export function isTheme(value: unknown): value is Theme {
-  return THEMES.some(theme => theme === value)
-}
-
 export function themeColorMeta(theme: Theme): ThemeColorMeta[] {
   if (theme !== 'system') {
     return [{ name: 'theme-color', content: THEME_COLORS[theme] }]

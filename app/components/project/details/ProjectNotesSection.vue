@@ -4,7 +4,8 @@ import { nextTick, reactive, toRef, useTemplateRef } from 'vue'
 import { MAX_NOTES_LENGTH } from '../../../../shared/types/notes'
 import type { Project } from '../../../../shared/types/project'
 import { useProjectNotes } from '../../../composables/project/useProjectNotes'
-import { formatDateTime, formatRelativeTime } from '../../../utils/ui/format'
+import { useDateFormat } from '../../../composables/settings/useDateFormat'
+import { formatDateTime } from '../../../utils/ui/format'
 import DetailSection from './DetailSection.vue'
 
 const props = defineProps<{
@@ -27,6 +28,8 @@ function leave(): void {
     notes.cancel()
   }
 }
+
+const when = useDateFormat()
 </script>
 
 <template>
@@ -39,7 +42,7 @@ function leave(): void {
           :title="formatDateTime(project.notesUpdatedAt)"
           data-testid="notes-edited"
         >
-          Edited {{ formatRelativeTime(project.notesUpdatedAt, now) }}
+          Edited {{ when(project.notesUpdatedAt, now) }}
         </span>
         <button
           v-if="project.notes && !notes.editing"

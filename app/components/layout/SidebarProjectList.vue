@@ -4,7 +4,9 @@ import type { Component } from 'vue'
 import type { ProjectInsights } from '../../../shared/types/insight'
 import type { Project } from '../../../shared/types/project'
 import type { Shortcut } from '../../../shared/types/settings'
+import { useProjectPreferences } from '../../composables/settings/useProjectPreferences'
 import type { LaunchShortcut } from '../../types/project/shortcuts'
+import { shortcutAriaLabel } from '../../utils/project/shortcuts'
 import ProjectShortcuts from '../project/ProjectShortcuts.vue'
 
 defineProps<{
@@ -19,6 +21,8 @@ defineProps<{
 const emit = defineEmits<{
   launch: [project: Project, shortcut: LaunchShortcut]
 }>()
+
+const { nameAction } = useProjectPreferences()
 </script>
 
 <template>
@@ -32,8 +36,8 @@ const emit = defineEmits<{
         <button
           type="button"
           class="item-open"
-          :title="`Open ${project.name} in VS Code`"
-          @click="emit('launch', project, 'vscode')"
+          :title="shortcutAriaLabel(nameAction, project.name, insights[project.id]?.remote ?? null)"
+          @click="emit('launch', project, nameAction)"
         >
           <FolderGit2 :size="15" />
           <span class="item-name">{{ project.name }}</span>
@@ -99,7 +103,7 @@ const emit = defineEmits<{
   align-items: center;
   gap: 10px;
   min-width: 0;
-  height: 34px;
+  height: var(--density-item);
   padding: 0 8px;
   border: 0;
   background: none;

@@ -4,14 +4,15 @@ import { computed, ref } from 'vue'
 import type { RemoteRepository } from '../../../../shared/types/insight'
 import type { Project } from '../../../../shared/types/project'
 import type { Shortcut } from '../../../../shared/types/settings'
+import { useDateFormat } from '../../../composables/settings/useDateFormat'
+import { useWorkspacePreferences } from '../../../composables/settings/useWorkspacePreferences'
 import type { LaunchShortcut } from '../../../types/project/shortcuts'
 import type { ChangesEntry } from '../../../types/workspace/changes'
 import { displayPath, projectPagePath } from '../../../utils/project/projects'
-import { formatDateTime, formatRelativeTime, counted } from '../../../utils/ui/format'
+import { fileLimit } from '../../../utils/settings/workspace'
+import { formatDateTime, counted } from '../../../utils/ui/format'
 import { FILE_STATUS_META, statusCounts } from '../../../utils/workspace/changes'
 import ProjectShortcuts from '../../project/ProjectShortcuts.vue'
-
-const FILE_PREVIEW = 8
 
 const props = defineProps<{
   entry: ChangesEntry
@@ -25,10 +26,13 @@ const emit = defineEmits<{
   'toggle-hidden': [project: Project]
 }>()
 
+const { changesFiles } = useWorkspacePreferences()
+const when = useDateFormat()
+const preview = computed(() => fileLimit(changesFiles.value))
 const expanded = ref(false)
 const project = computed(() => props.entry.project)
 const changes = computed(() => props.entry.changes)
-const files = computed(() => (expanded.value ? changes.value.files : changes.value.files.slice(0, FILE_PREVIEW)))
+const files = computed(() => (expanded.value ? changes.value.files : changes.value.files.slice(0, preview.value)))
 const counts = computed(() => statusCounts(changes.value.files))
 const truncated = computed(() => changes.value.fileCount - changes.value.files.length)
 </script>
@@ -86,7 +90,7 @@ const truncated = computed(() => changes.value.fileCount - changes.value.files.l
           <span v-if="file.staged" class="staged">staged</span>
         </li>
       </ul>
-      <button v-if="changes.files.length > FILE_PREVIEW" type="button" class="more" @click="expanded = !expanded">
+      <button v-if="changes.files.length > preview" type="button" class="more" @click="expanded = !expanded">
         {{ expanded ? 'Show less' : `Show all ${changes.files.length}` }}
       </button>
       <p v-if="truncated > 0 && expanded" class="note">{{ counted(truncated, 'more file is', 'more files are') }} not listed.</p>
@@ -101,7 +105,7 @@ const truncated = computed(() => changes.value.fileCount - changes.value.files.l
         <li v-for="commit in changes.unpushed" :key="commit.oid" class="commit" data-testid="unpushed-commit">
           <span class="oid mono">{{ commit.oid }}</span>
           <span class="message">{{ commit.message }}</span>
-          <span class="when" :title="formatDateTime(commit.date)">{{ formatRelativeTime(commit.date, now) }}</span>
+          <span class="when" :title="formatDateTime(commit.date)">{{ when(commit.date, now) }}</span>
         </li>
       </ul>
     </section>

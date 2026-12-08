@@ -1,7 +1,8 @@
 import type { ProjectInsight } from '../../../shared/types/insight'
 import type { Project, ProjectNode } from '../../../shared/types/project'
-import type { CardGroup, GroupOption, ProjectStats } from '../../types/project/projects'
-import { formatRelativeTime } from '../ui/format'
+import type { CardGroup, GroupOption, ProjectMetaOptions, ProjectStats } from '../../types/project/projects'
+import type { ProjectSort } from '../settings/projects'
+import { formatWhen } from '../ui/format'
 import { flattenNodes, flattenTree } from '../ui/tree'
 
 export const PROJECT_VIEWS = ['table', 'cards'] as const
@@ -127,9 +128,25 @@ export function displayPath(path: string): string {
   return path.replace(/^\/(?:Users|home)\/[^/]+(?=\/|$)/, '~')
 }
 
-export function projectMeta(project: Project, branch: string | null, now: Date): string {
-  const opened = project.lastOpenedAt ? `opened ${formatRelativeTime(project.lastOpenedAt, now)}` : 'never opened'
-  return branch ? `${branch} · ${opened}` : opened
+export function projectMeta(project: Project, { branch, opened, now, dates }: ProjectMetaOptions): string {
+  const openedLabel = project.lastOpenedAt ? `opened ${formatWhen(project.lastOpenedAt, now, dates)}` : 'never opened'
+  return [branch, opened ? openedLabel : null].filter(Boolean).join(' · ')
+}
+
+export function openedTime(project: Project): number {
+  return project.lastOpenedAt ? new Date(project.lastOpenedAt).getTime() : 0
+}
+
+const SORT_ORDERS: Record<ProjectSort, (a: Project, b: Project) => number> = {
+  name: () => 0,
+  opened: (a, b) => openedTime(b) - openedTime(a),
+  created: (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+}
+
+export function sortProjectTree(nodes: ProjectNode[], sort: ProjectSort): ProjectNode[] {
+  return [...nodes]
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || SORT_ORDERS[sort](a, b) || a.name.localeCompare(b.name))
+    .map(node => ({ ...node, children: sortProjectTree(node.children, sort) }))
 }
 
 export function relativePath(path: string, parentPath: string | null): string {

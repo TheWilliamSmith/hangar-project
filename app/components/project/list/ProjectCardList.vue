@@ -38,6 +38,6 @@ const emit = defineEmits<{
 <style scoped>
 .card-list {
   display: grid;
-  gap: 8px;
+  gap: var(--density-list-gap);
 }
 </style>

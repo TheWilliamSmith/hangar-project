@@ -1,5 +1,5 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import ProjectCard from '../../../../../app/components/project/list/ProjectCard.vue'
 import { STACK_META } from '../../../../../app/utils/project/stacks'
 import type { ProjectInsight } from '../../../../../shared/types/insight'
@@ -9,6 +9,11 @@ import { project } from '../../../fixtures'
 const now = new Date('2026-12-06T12:00:00.000Z')
 
 describe('ProjectCard', () => {
+  afterEach(() => {
+    useCookie('hangar-project-details').value = null
+    useCookie('hangar-name-action').value = null
+  })
+
   const hangar = project({ path: '/Users/dev/perso/hangar', lastOpenedAt: '2026-12-06T10:00:00.000Z', tags: ['tool'] })
   const remote = { provider: 'github' as const, url: 'https://github.com/me/hangar' }
   const insight: ProjectInsight = { stacks: ['nuxt', 'typescript', 'pnpm', 'docker'], branch: 'main', remote }
@@ -94,5 +99,35 @@ describe('ProjectCard', () => {
 
     expect(wrapper.emitted('action')).toEqual([['remote', hangar]])
     expect(wrapper.find('[data-key="remote"]').text()).toBe('Open on GitHub')
+  })
+
+  it('shows only the chosen details', async () => {
+    useCookie('hangar-project-details').value = ['branch', 'tags']
+
+    const wrapper = await mount()
+
+    expect(wrapper.find('[data-testid="card-meta"]').text()).toBe('main')
+    expect(wrapper.find('[data-testid="card-tags"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="card-path"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="card-art"]').exists()).toBe(false)
+    expect(wrapper.find('.project-card').classes()).toContain('plain')
+  })
+
+  it('hides the meta line when neither branch nor opening is shown', async () => {
+    useCookie('hangar-project-details').value = ['path']
+
+    const wrapper = await mount()
+
+    expect(wrapper.find('[data-testid="card-meta"]').exists()).toBe(false)
+  })
+
+  it('runs the chosen action from the project name', async () => {
+    useCookie('hangar-name-action').value = 'details'
+
+    const wrapper = await mount()
+    await wrapper.find('.name-open').trigger('click')
+
+    expect(wrapper.emitted('action')).toEqual([['details', hangar]])
+    expect(wrapper.find('.name-open').attributes('title')).toBe('View the details of hangar')
   })
 })

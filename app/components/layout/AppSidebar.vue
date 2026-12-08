@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Activity, ChartColumnBig, Clock, FolderSearch, GitCommitHorizontal, LayoutGrid, PanelLeftClose, PanelLeftOpen, Pin, Search, Settings, Warehouse } from 'lucide-vue-next'
+import { Clock, PanelLeftClose, PanelLeftOpen, Pin, Search, Warehouse } from 'lucide-vue-next'
 import { computed } from 'vue'
 import { useCommandPalette } from '../../composables/layout/useCommandPalette'
 import { useHealth, useHealthRefreshOnFocus } from '../../composables/project/useHealth'
@@ -7,11 +7,12 @@ import { useInsights } from '../../composables/project/useInsights'
 import { useLauncher } from '../../composables/project/useLauncher'
 import { useProjects } from '../../composables/project/useProjects'
 import { useSettings } from '../../composables/settings/useSettings'
+import { useSidebarPreferences } from '../../composables/settings/useSidebarPreferences'
+import { visibleNavItems } from '../../utils/layout/navigation'
 import { recentProjects } from '../../utils/layout/search'
 import { flattenProjects } from '../../utils/project/projects'
+import { recentLimit } from '../../utils/settings/sidebar'
 import SidebarProjectList from './SidebarProjectList.vue'
-
-const RECENT_LIMIT = 5
 
 defineProps<{
   compact: boolean
@@ -28,10 +29,12 @@ const { launch } = useLauncher()
 const { insights } = useInsights()
 const { settings } = useSettings()
 const palette = useCommandPalette()
+const { recent: recentSize, pinned: pinnedVisibility, pages } = useSidebarPreferences()
 
+const navItems = computed(() => visibleNavItems(pages.value))
 const all = computed(() => flattenProjects(activeProjects.value))
 const pinned = computed(() => all.value.filter(project => project.pinned))
-const recent = computed(() => recentProjects(all.value, RECENT_LIMIT))
+const recent = computed(() => recentProjects(all.value, recentLimit(recentSize.value)))
 const rootReady = computed(() => health.value?.projectsRootReadable === true)
 const rootState = computed(() => (rootReady.value ? 'Mounted read-only' : 'Not available'))
 </script>
@@ -62,37 +65,26 @@ const rootState = computed(() => (rootReady.value ? 'Mounted read-only' : 'Not a
     </button>
 
     <nav class="nav">
-      <NuxtLink to="/" class="nav-item" exact-active-class="active" title="Projects">
-        <LayoutGrid :size="17" />
+      <NuxtLink
+        v-for="item in navItems"
+        :key="item.to"
+        :to="item.to"
+        class="nav-item"
+        :active-class="item.exact ? undefined : 'active'"
+        :exact-active-class="item.exact ? 'active' : undefined"
+        :title="item.label"
+      >
+        <component :is="item.icon" :size="17" />
         <template v-if="!compact">
-          <span>Projects</span>
-          <span class="nav-count mono">{{ all.length }}</span>
+          <span>{{ item.label }}</span>
+          <span v-if="item.counted" class="nav-count mono">{{ all.length }}</span>
         </template>
-      </NuxtLink>
-      <NuxtLink to="/changes" class="nav-item" active-class="active" title="Changes">
-        <GitCommitHorizontal :size="17" />
-        <span v-if="!compact">Changes</span>
-      </NuxtLink>
-      <NuxtLink to="/running" class="nav-item" active-class="active" title="Running">
-        <Activity :size="17" />
-        <span v-if="!compact">Running</span>
-      </NuxtLink>
-      <NuxtLink to="/stats" class="nav-item" active-class="active" title="Stats">
-        <ChartColumnBig :size="17" />
-        <span v-if="!compact">Stats</span>
-      </NuxtLink>
-      <NuxtLink to="/import" class="nav-item" active-class="active" title="Import">
-        <FolderSearch :size="17" />
-        <span v-if="!compact">Import</span>
-      </NuxtLink>
-      <NuxtLink to="/settings" class="nav-item" active-class="active" title="Settings">
-        <Settings :size="17" />
-        <span v-if="!compact">Settings</span>
       </NuxtLink>
     </nav>
 
     <template v-if="!compact">
       <SidebarProjectList
+        v-if="pinnedVisibility === 'shown'"
         title="Pinned"
         :icon="Pin"
         :projects="pinned"
@@ -102,6 +94,7 @@ const rootState = computed(() => (rootReady.value ? 'Mounted read-only' : 'Not a
         @launch="launch"
       />
       <SidebarProjectList
+        v-if="recentSize !== 'hidden'"
         title="Recent"
         :icon="Clock"
         :projects="recent"

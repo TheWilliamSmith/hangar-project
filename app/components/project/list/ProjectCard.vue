@@ -5,8 +5,11 @@ import type { ProjectInsight } from '../../../../shared/types/insight'
 import type { Project } from '../../../../shared/types/project'
 import type { Shortcut } from '../../../../shared/types/settings'
 import { useListSelection } from '../../../composables/project/useListSelection'
+import { useAppearancePreferences } from '../../../composables/settings/useAppearancePreferences'
+import { useProjectPreferences } from '../../../composables/settings/useProjectPreferences'
 import type { ProjectAction } from '../../../types/project/menu'
 import { displayPath, projectMeta } from '../../../utils/project/projects'
+import { shortcutAriaLabel } from '../../../utils/project/shortcuts'
 import { primaryStack } from '../../../utils/project/stacks'
 import ArchivedBadge from '../ArchivedBadge.vue'
 import ProjectActionMenu from '../ProjectActionMenu.vue'
@@ -27,26 +30,43 @@ const emit = defineEmits<{
 }>()
 
 const { isSelected } = useListSelection()
+const { details, nameAction } = useProjectPreferences()
+const { dates } = useAppearancePreferences()
 
-const meta = computed(() => projectMeta(props.project, props.insight.branch, props.now))
+const shown = computed(() => new Set(details.value))
+const meta = computed(() => projectMeta(props.project, {
+  branch: shown.value.has('branch') ? props.insight.branch : null,
+  opened: shown.value.has('opened'),
+  now: props.now,
+  dates: dates.value,
+}))
 const path = computed(() => displayPath(props.project.path))
 const primary = computed(() => primaryStack(props.insight.stacks))
 </script>
 
 <template>
-  <article class="project-card" :class="{ pinned: project.pinned, archived: project.archivedAt, selected: isSelected(project.id) }" :data-project-id="project.id" data-testid="project-card">
+  <article
+    class="project-card"
+    :class="{ pinned: project.pinned, archived: project.archivedAt, selected: isSelected(project.id), plain: !shown.has('stack') }"
+    :data-project-id="project.id"
+    data-testid="project-card"
+  >
     <div class="body">
       <div class="title">
-        <h3 class="name">{{ project.name }}</h3>
+        <h3 class="name">
+          <button type="button" class="name-open" :title="shortcutAriaLabel(nameAction, project.name, insight.remote)" @click="emit('action', nameAction, project)">
+            {{ project.name }}
+          </button>
+        </h3>
         <Pin v-if="project.pinned" :size="13" class="pin" aria-label="Pinned" />
         <ArchivedBadge v-if="project.archivedAt" :archived-at="project.archivedAt" />
-        <span class="meta mono">{{ meta }}</span>
+        <span v-if="meta" class="meta mono" data-testid="card-meta">{{ meta }}</span>
       </div>
-      <p class="folder">
+      <p v-if="shown.has('path')" class="folder" data-testid="card-path">
         <ProjectFolderBadge :project-id="project.id" compact />
         <span class="path mono" :title="project.path">{{ path }}</span>
       </p>
-      <div v-if="project.tags.length" class="tags">
+      <div v-if="shown.has('tags') && project.tags.length" class="tags" data-testid="card-tags">
         <TagChip v-for="tag in project.tags" :key="tag" :tag="tag" />
       </div>
       <div class="actions">
@@ -65,7 +85,7 @@ const primary = computed(() => primaryStack(props.insight.stacks))
         />
       </div>
     </div>
-    <div class="art">
+    <div v-if="shown.has('stack')" class="art" data-testid="card-art">
       <TechArt :stack="primary" />
     </div>
   </article>
@@ -108,9 +128,9 @@ const primary = computed(() => primaryStack(props.insight.stacks))
   z-index: 1;
   display: grid;
   align-content: start;
-  gap: 8px;
+  gap: var(--density-card-gap);
   max-width: calc(100% - 200px);
-  padding: 16px 20px;
+  padding: var(--density-card-padding);
 }
 
 .title {
@@ -128,6 +148,29 @@ const primary = computed(() => primaryStack(props.insight.stacks))
   letter-spacing: -0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.name-open {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.name-open:hover {
+  color: var(--color-accent);
+}
+
+.plain .body {
+  max-width: none;
 }
 
 .pin {

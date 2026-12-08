@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ProjectActivity } from '../../../../shared/types/stats'
-import { formatRelativeTime } from '../../../utils/ui/format'
+import { useDateFormat } from '../../../composables/settings/useDateFormat'
 import { projectName } from '../../../utils/workspace/stats'
 import ProjectLink from '../../project/ProjectLink.vue'
 import ActivityStatusChip from './ActivityStatusChip.vue'
@@ -10,6 +10,8 @@ defineProps<{
   names: Map<string, string>
   now: Date
 }>()
+
+const when = useDateFormat()
 </script>
 
 <template>
@@ -17,7 +19,7 @@ defineProps<{
     <li v-for="(item, index) in projects" :key="item.projectId" class="grave rise" :style="{ '--i': index }" data-testid="grave">
       <ProjectLink :project-id="item.projectId" :name="projectName(names, item.projectId)" />
       <ActivityStatusChip :status="item.status" />
-      <span class="grave-age">{{ item.lastActivityAt ? formatRelativeTime(item.lastActivityAt, now) : 'no commit found' }}</span>
+      <span class="grave-age">{{ item.lastActivityAt ? when(item.lastActivityAt, now) : 'no commit found' }}</span>
     </li>
   </ul>
   <p v-else class="muted">No dormant project. Everything is alive.</p>
