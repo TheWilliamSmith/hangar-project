@@ -112,6 +112,8 @@ const truncated = computed(() => changes.value.fileCount - changes.value.files.l
   </article>
 </template>
 
+<style scoped src="./file-status.css"></style>
+
 <style scoped>
 .changes {
   display: grid;
@@ -250,32 +252,6 @@ const truncated = computed(() => changes.value.fileCount - changes.value.files.l
 .file + .file,
 .commit + .commit {
   border-top: 1px solid var(--color-border);
-}
-
-.status {
-  flex: none;
-  width: 14px;
-  font-weight: 700;
-  text-align: center;
-}
-
-.added,
-.untracked {
-  color: var(--color-success);
-}
-
-.modified {
-  color: var(--color-accent);
-}
-
-.deleted {
-  color: var(--color-danger);
-}
-
-.file-path {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .staged {

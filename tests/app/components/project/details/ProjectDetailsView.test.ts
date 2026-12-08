@@ -54,10 +54,10 @@ describe('ProjectDetailsView', () => {
     expect(wrapper.findAll('[data-testid="stack-badge"]').map(badge => badge.text())).toEqual(['NestJS', 'Docker'])
   })
 
-  it('opens the sections with the project notes', async () => {
+  it('opens the sections with where you left off, then the project notes', async () => {
     const wrapper = await mount()
 
-    expect(wrapper.findAll('.detail-title').map(title => title.text())[0]).toBe('Notes')
+    expect(wrapper.findAll('.detail-title').map(title => title.text()).slice(0, 2)).toEqual(['Pick up where you left off', 'Notes'])
     expect(wrapper.find('[data-testid="add-notes"]').exists()).toBe(true)
   })
 

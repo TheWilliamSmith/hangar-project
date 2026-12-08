@@ -1,0 +1,25 @@
+.status {
+  flex: none;
+  width: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.added,
+.untracked {
+  color: var(--color-success);
+}
+
+.modified {
+  color: var(--color-accent);
+}
+
+.deleted {
+  color: var(--color-danger);
+}
+
+.file-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
