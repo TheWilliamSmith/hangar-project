@@ -4,7 +4,11 @@ import { createWarpLauncher } from '../../../../server/services/launch/warp-laun
 describe('createWarpLauncher', () => {
   it('writes the tab config and returns its Warp link', async () => {
     const written: string[] = []
-    const launcher = createWarpLauncher({ write: async (stem) => { written.push(stem) } })
+    const launcher = createWarpLauncher({
+      write: async (stem) => {
+        written.push(stem)
+      },
+    })
 
     await expect(launcher.launch({ stem: 'hangar_abc', name: 'Hangar: api', directory: '/dev/api', commands: ['pnpm dev'] })).resolves.toEqual({
       url: 'warp://tab_config/hangar_abc',

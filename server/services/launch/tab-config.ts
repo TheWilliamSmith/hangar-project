@@ -1,13 +1,11 @@
+import { isAsciiControl } from '../../lib/text'
 import type { TabConfig } from '../../types/run'
 
 const ESCAPES: Record<string, string> = { '"': '\\"', '\\': '\\\\' }
-const LAST_CONTROL = 0x1f
-const DELETE = 0x7f
 
 function escapeCharacter(character: string): string {
-  const code = character.codePointAt(0) ?? 0
-  if (code <= LAST_CONTROL || code === DELETE) {
-    return `\\u${code.toString(16).padStart(4, '0')}`
+  if (isAsciiControl(character)) {
+    return `\\u${(character.codePointAt(0) ?? 0).toString(16).padStart(4, '0')}`
   }
   return ESCAPES[character] ?? character
 }

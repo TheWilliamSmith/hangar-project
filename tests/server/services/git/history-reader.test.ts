@@ -83,7 +83,10 @@ describe('createCachedHistoryReader', () => {
     let time = 0
     const read = vi.fn<HistoryReader['read']>(async path => (path === '/broken' ? Promise.reject(new Error('corrupt')) : history))
     const cached = createCachedHistoryReader({ read }, 1000, () => time)
-    return { read, cached, advance: (ms: number) => { time += ms } }
+    const advance = (ms: number) => {
+      time += ms
+    }
+    return { read, cached, advance }
   }
 
   it('reuses a history until it expires', async () => {

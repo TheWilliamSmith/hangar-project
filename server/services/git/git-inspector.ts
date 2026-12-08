@@ -2,6 +2,7 @@ import { readdir } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
 import type { GitActivity, GitDetails } from '../../../shared/types/details'
 import type { RemoteRepository } from '../../../shared/types/insight'
+import { hasAsciiControl } from '../../lib/text'
 import type { GitInspector } from '../../types/insight'
 import { readFileTail, readRegularFile, realSubdirectory } from '../filesystem/safe-files'
 import { remoteUrlFromConfig, toRemoteRepository } from './git-remote'
@@ -17,10 +18,10 @@ const SYMBOLIC_REF = /^ref: refs\/heads\/(\S+)$/
 const COMMIT = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/
 const PACKED_BRANCH = /^[0-9a-f]{40,64} refs\/heads\/(\S+)$/
 const REFLOG_ENTRY = /^[0-9a-f]{40,64} [0-9a-f]{40,64} [^\t]*> (\d{1,12}) [+-]\d{4}\t(.*)$/
-const BRANCH_NAME = /^[^\s~^:?*[\\\x00-\x1f\x7f]+$/
+const BRANCH_NAME = /^[^\s~^:?*[\\]+$/
 
 function isBranchName(name: string): boolean {
-  return name.length <= BRANCH_MAX_LENGTH && BRANCH_NAME.test(name)
+  return name.length <= BRANCH_MAX_LENGTH && BRANCH_NAME.test(name) && !hasAsciiControl(name)
 }
 
 async function gitDirectory(path: string): Promise<string | null> {

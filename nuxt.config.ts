@@ -1,9 +1,7 @@
 export default defineNuxtConfig({
-  compatibilityDate: '2026-12-01',
-  devtools: { enabled: false },
-  css: ['~/assets/css/main.css'],
   components: { dirs: [] },
   imports: { scan: false },
+  devtools: { enabled: false },
   app: {
     pageTransition: { name: 'page', mode: 'out-in' },
     head: {
@@ -19,11 +17,13 @@ export default defineNuxtConfig({
       ],
     },
   },
+  css: ['~/assets/css/main.css'],
   runtimeConfig: {
     projectsRoot: process.env.PROJECTS_ROOT ?? '',
     warpTabConfigsDir: '',
     dockerHost: '',
   },
+  compatibilityDate: '2026-12-01',
   nitro: {
     preset: 'node-server',
   },

@@ -25,7 +25,11 @@ describe('RunService', () => {
   function setup(detected: string[] = ['pnpm dev', 'docker compose up']) {
     const written: { stem: string, content: string }[] = []
     const detector: RunDetector = { detect: vi.fn(async () => detected) }
-    const writer: TabConfigWriter = { write: async (stem, content) => { written.push({ stem, content }) } }
+    const writer: TabConfigWriter = {
+      write: async (stem, content) => {
+        written.push({ stem, content })
+      },
+    }
     const makefiles: MakefileReader = {
       read: async () => ({ file: 'Makefile', targets: [{ name: 'up', description: null, recipe: [] }], truncated: false }),
     }

@@ -22,7 +22,7 @@ const parts = computed(() => props.segments
         v-for="(part, index) in parts"
         :key="part.key"
         class="part"
-        :style="{ flexGrow: part.value, background: part.color, color: part.ink, '--i': index }"
+        :style="{ 'flexGrow': part.value, 'background': part.color, 'color': part.ink, '--i': index }"
         :title="`${part.label}: ${part.value} ${unit} · ${part.share}%`"
         data-testid="segment"
       >

@@ -92,6 +92,13 @@ describe('createGitInspector', () => {
       await expect(details(path)).resolves.toEqual({ branches: ['develop', 'feat/cards', 'main'], branchCount: 3, lastActivity: null })
     })
 
+    it('drops packed branch names with control characters', async () => {
+      const path = await repository('unsafe-branches', 'ref: refs/heads/main\n')
+      await writeFile(join(path, '.git', 'packed-refs'), `${sha('a')} refs/heads/main\n${sha('b')} refs/heads/evil\u001b[31m\n${sha('c')} refs/heads/bell\u0007\n`)
+
+      await expect(details(path)).resolves.toMatchObject({ branches: ['main'], branchCount: 1 })
+    })
+
     it('reads the last reflog entry without the author', async () => {
       const path = await repository('activity', 'ref: refs/heads/main\n')
       await mkdir(join(path, '.git', 'logs'), { recursive: true })

@@ -12,6 +12,7 @@
     "preview": "nuxt preview",
     "postinstall": "prisma generate && nuxt prepare",
     "typecheck": "nuxt typecheck",
+    "lint": "eslint .",
     "test": "vitest run",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy"
@@ -31,11 +32,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@nuxt/eslint-config": "^1.17.0",
     "@nuxt/test-utils": "^4.4.0",
     "@types/mdast": "^4.0.4",
     "@types/node": "^26.6.11",
     "@vue/test-utils": "^2.6.0",
     "dotenv": "^18.0.10",
+    "eslint": "^10.16.0",
     "happy-dom": "^21.0.4",
     "prisma": "7.10.1",
     "typescript": "^6.0.3",

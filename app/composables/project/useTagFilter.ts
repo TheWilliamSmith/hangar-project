@@ -11,8 +11,7 @@ export function useTagFilter() {
   const selected = computed(() => (onProjects.value ? parseTagQuery(route.query[TAG_QUERY_KEY]) : []))
 
   function locationFor(tags: string[]): RouteLocationRaw {
-    const query = onProjects.value ? { ...route.query } : {}
-    delete query[TAG_QUERY_KEY]
+    const query = onProjects.value ? Object.fromEntries(Object.entries(route.query).filter(([key]) => key !== TAG_QUERY_KEY)) : {}
     const value = serializeTagQuery(tags)
     return { path: PROJECTS_PATH, query: value ? { ...query, [TAG_QUERY_KEY]: value } : query }
   }
