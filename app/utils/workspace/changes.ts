@@ -1,8 +1,10 @@
-import type { ChangedFile, FileStatus, ProjectChanges } from '../../../shared/types/changes'
+import type { ChangedFile, ChangesSnapshot, FileStatus, ProjectChanges } from '../../../shared/types/changes'
 import { FILE_STATUSES } from '../../../shared/types/changes'
 import type { ProjectNode } from '../../../shared/types/project'
 import type { ChangesEntry, ChangesSummary, ChangesView } from '../../types/workspace/changes'
 import { flattenProjects, withoutArchived } from '../project/projects'
+
+const SNAPSHOT_FRESH_MS = 10_000
 
 export const FILE_STATUS_META: Record<FileStatus, { letter: string, label: string }> = {
   added: { letter: 'A', label: 'Added' },
@@ -35,4 +37,8 @@ export function statusCounts(files: ChangedFile[]): { status: FileStatus, count:
   return FILE_STATUSES
     .map(status => ({ status, count: files.filter(file => file.status === status).length }))
     .filter(item => item.count > 0)
+}
+
+export function isStaleSnapshot(snapshot: ChangesSnapshot, now: Date): boolean {
+  return now.getTime() - Date.parse(snapshot.checkedAt) > SNAPSHOT_FRESH_MS
 }

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { DomainError } from '../../../../server/errors/domain-error'
 import { createProjectRepository } from '../../../../server/repositories/project-repository'
 import { createChangesService, hasPendingWork } from '../../../../server/services/git/changes-service'
+import { createChangesSnapshots } from '../../../../server/services/git/changes-snapshots'
 import type { WorkingTreeInspector } from '../../../../server/types/changes'
 import type { PathValidator } from '../../../../server/types/project'
 import type { RepositoryChanges } from '../../../../shared/types/changes'
@@ -80,7 +81,7 @@ describe('ChangesService', () => {
     await create('plain', '/dev/plain')
     await create('broken', '/dev/broken')
     await create('escaped', '/outside')
-    const service = createChangesService(createProjectRepository(database.prisma), paths, inspector)
+    const service = createChangesService(createProjectRepository(database.prisma), paths, inspector, createChangesSnapshots())
 
     const changes = await service.list()
 
@@ -91,5 +92,19 @@ describe('ChangesService', () => {
     expect(changes).toHaveLength(2)
     expect(inspected).not.toContain('/outside')
     expect(inspected).not.toContain('/real/outside')
+  })
+
+  it('keeps the listed changes in a snapshot until a refresh', async () => {
+    const service = createChangesService(createProjectRepository(database.prisma), paths, inspector, createChangesSnapshots())
+    const first = await service.snapshot({ refresh: false })
+    const count = inspected.length
+
+    const cached = await service.snapshot({ refresh: false })
+    expect(cached).toBe(first)
+    expect(inspected).toHaveLength(count)
+
+    const fresh = await service.snapshot({ refresh: true })
+    expect(fresh.changes).toEqual(first.changes)
+    expect(inspected.length).toBeGreaterThan(count)
   })
 })

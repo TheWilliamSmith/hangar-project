@@ -11,6 +11,7 @@ import { createReadmeReader } from '../services/details/readme-reader'
 import { createRunDetector } from '../services/details/run-detector'
 import { createFileInspector } from '../services/filesystem/file-inspector'
 import { createChangesService } from '../services/git/changes-service'
+import { createChangesSnapshots } from '../services/git/changes-snapshots'
 import { createGitInspector } from '../services/git/git-inspector'
 import { createCachedHistoryReader, createHistoryReader } from '../services/git/history-reader'
 import { createWorkingTreeInspector } from '../services/git/working-tree-inspector'
@@ -42,8 +43,9 @@ import type { StatsService } from '../types/stats'
 
 const HISTORY_TTL_MS = 5 * 60 * 1000
 const histories = createCachedHistoryReader(createHistoryReader(), HISTORY_TTL_MS)
+const changeSnapshots = createChangesSnapshots()
 
-function buildServices(event: H3Event) {
+function buildServices(event?: H3Event) {
   const { projectsRoot } = useRuntimeConfig(event)
   const repository = createProjectRepository(usePrisma())
   const paths = createPathValidator(projectsRoot)
@@ -88,9 +90,9 @@ export function useDetailsService(event: H3Event): DetailsService {
   )
 }
 
-export function useChangesService(event: H3Event): ChangesService {
+export function useChangesService(event?: H3Event): ChangesService {
   const { repository, paths } = buildServices(event)
-  return createChangesService(repository, paths, createWorkingTreeInspector())
+  return createChangesService(repository, paths, createWorkingTreeInspector(), changeSnapshots)
 }
 
 export function useStatsService(event: H3Event): StatsService {

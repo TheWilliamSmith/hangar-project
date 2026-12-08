@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changesSummary, changesView, statusCounts } from '../../../../app/utils/workspace/changes'
+import { changesSummary, changesView, isStaleSnapshot, statusCounts } from '../../../../app/utils/workspace/changes'
 import type { ProjectChanges } from '../../../../shared/types/changes'
 import { node } from '../../fixtures'
 
@@ -54,5 +54,12 @@ describe('changes utils', () => {
       { path: 'a.ts', status: 'modified', staged: true },
       { path: 'c.ts', status: 'modified', staged: false },
     ])).toEqual([{ status: 'modified', count: 2 }, { status: 'untracked', count: 1 }])
+  })
+
+  it('treats a snapshot older than 10 seconds as stale', () => {
+    const snapshot = { changes: [], checkedAt: '2026-12-08T10:00:00.000Z' }
+
+    expect(isStaleSnapshot(snapshot, new Date('2026-12-08T10:00:10.000Z'))).toBe(false)
+    expect(isStaleSnapshot(snapshot, new Date('2026-12-08T10:00:10.001Z'))).toBe(true)
   })
 })

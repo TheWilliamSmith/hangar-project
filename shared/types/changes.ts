@@ -27,3 +27,8 @@ export interface RepositoryChanges {
 export interface ProjectChanges extends RepositoryChanges {
   projectId: string
 }
+
+export interface ChangesSnapshot {
+  changes: ProjectChanges[]
+  checkedAt: string
+}

@@ -19,7 +19,7 @@ import { changesSummary, changesView } from '../utils/workspace/changes'
 useHead({ title: 'Changes · Hangar' })
 
 const { projects, update } = useProjects()
-const { changes, status, error, refresh } = useChanges()
+const { changes, status, error, refreshing, revalidate } = useChanges()
 const { settings } = useSettings()
 const { launch } = useLauncher()
 const { insightOf } = useInsights()
@@ -31,10 +31,11 @@ const toggleError = ref<string | null>(null)
 const view = computed(() => changesView(projects.value, changes.value, showHidden.value))
 const summary = computed(() => changesSummary(view.value.entries))
 const loading = computed(() => isPending(status.value))
+const busy = computed(() => loading.value || refreshing.value)
 
 async function reload(): Promise<void> {
   now.value = new Date()
-  await refresh()
+  await revalidate()
 }
 
 async function toggleHidden(project: Project): Promise<void> {
@@ -54,8 +55,8 @@ async function toggleHidden(project: Project): Promise<void> {
       <ToggleSwitch v-model="showHidden" data-testid="show-hidden">
         <span class="toggle-label">Show hidden <span class="mono">({{ view.hiddenCount }})</span></span>
       </ToggleSwitch>
-      <button type="button" class="btn" :disabled="loading" @click="reload">
-        <RefreshCw :size="16" :class="{ spinning: loading }" />
+      <button type="button" class="btn" :disabled="busy" @click="reload">
+        <RefreshCw :size="16" :class="{ spinning: busy }" />
         Refresh
       </button>
     </PageHeader>
