@@ -13,6 +13,7 @@ defineProps<{
     :open="editor.formOpen"
     :project="editor.editing"
     :groups="editor.groups"
+    :tags="editor.tags"
     :pending="editor.pending"
     :error="editor.error"
     @close="editor.closeForm"

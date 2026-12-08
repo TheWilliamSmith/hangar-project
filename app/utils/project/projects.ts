@@ -171,13 +171,6 @@ export function computeProjectStats(nodes: ProjectNode[], now: Date): ProjectSta
   }
 }
 
-export function parseTagInput(value: string): string[] {
-  return value
-    .split(/[\s,]+/)
-    .map(tag => tag.trim())
-    .filter(Boolean)
-}
-
 export function folderName(path: string): string {
   return path.replace(/\/+$/, '').split('/').pop() ?? ''
 }

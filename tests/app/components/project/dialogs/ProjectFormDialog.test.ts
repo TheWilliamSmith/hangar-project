@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import ProjectFormDialog from '../../../../../app/components/project/dialogs/ProjectFormDialog.vue'
 import { project } from '../../../fixtures'
 
-const baseProps = { open: true, project: null, groups: [], pending: false, error: null }
+const baseProps = { open: true, project: null, groups: [], tags: [{ tag: 'nuxt', count: 3 }], pending: false, error: null }
 const group = { id: 'group', name: 'group', path: '/Users/dev/group', trail: [] }
 const web = { id: 'web', name: 'web', path: '/Users/dev/web', trail: [] }
 
@@ -43,7 +43,11 @@ describe('ProjectFormDialog', () => {
     await type('parentId', 'gro')
     await new Promise(resolve => setTimeout(resolve))
     document.body.querySelector<HTMLElement>('[data-testid="group-result"]')?.click()
-    await type('tags', 'Nuxt, api')
+    field('tags').dispatchEvent(new Event('focus'))
+    await type('tags', 'nu')
+    field('tags').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
+    await type('tags', 'api')
+    field('tags').dispatchEvent(new Event('blur'))
     await submit()
 
     expect(wrapper.emitted('submit')?.[0]).toEqual([
@@ -69,7 +73,7 @@ describe('ProjectFormDialog', () => {
     })
 
     expect(field('name').value).toBe('api')
-    expect(field('tags').value).toBe('nuxt')
+    expect([...document.body.querySelectorAll('[data-testid="picked-tag"]')].map(tag => tag.textContent?.trim())).toEqual(['nuxt'])
     expect(field('parentId').value).toBe('group')
     expect(document.body.textContent).toContain('Save changes')
   })

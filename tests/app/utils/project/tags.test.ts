@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterByTags, hasAllTags, parseTagQuery, serializeTagQuery, tagCounts, toggledTags } from '../../../../app/utils/project/tags'
+import { filterByTags, hasAllTags, parseTagQuery, serializeTagQuery, splitTagInput, tagCounts, tagIssue, tagOptions, toggledTags } from '../../../../app/utils/project/tags'
 import { node, project } from '../../fixtures'
 
 const tree = [
@@ -54,5 +54,39 @@ describe('tag utils', () => {
       { tag: 'perso', count: 1 },
       { tag: 'gone', count: 0 },
     ])
+  })
+
+  describe('tag picker', () => {
+    const known = [{ tag: 'docker', count: 4 }, { tag: 'nuxt', count: 9 }, { tag: 'node', count: 2 }, { tag: 'api', count: 1 }]
+    const names = (query: string, picked: string[] = []) => tagOptions(known, picked, query, 10).map(option => option.kind === 'create' ? `+${option.tag}` : option.tag)
+
+    it('lists every tag by use when nothing is typed', () => {
+      expect(names('')).toEqual(['nuxt', 'docker', 'node', 'api'])
+    })
+
+    it('ranks the closest tags first and marks the picked ones', () => {
+      expect(names('do')).toEqual(['docker', '+do'])
+      expect(names('nxt')).toEqual(['+nxt', 'nuxt'])
+      expect(tagOptions(known, ['nuxt'], 'nu', 10)).toEqual([{ kind: 'tag', tag: 'nuxt', count: 9, picked: true }, { kind: 'create', tag: 'nu' }])
+    })
+
+    it('offers to create a new tag but never a duplicate or an invalid one', () => {
+      expect(names('Redis')).toEqual(['+redis'])
+      expect(names('nuxt')).toEqual(['nuxt'])
+      expect(names('redis', ['redis'])).toEqual(['redis'])
+      expect(names('a b!')).toEqual([])
+    })
+
+    it('explains why a typed tag is invalid', () => {
+      expect(tagIssue('')).toBeNull()
+      expect(tagIssue('nuxt')).toBeNull()
+      expect(tagIssue('a+b')).toBe('Tags may only contain letters, digits, dots, dashes and underscores')
+    })
+
+    it('splits pasted text into complete tags and the part still being typed', () => {
+      expect(splitTagInput(' nuxt, docker  api')).toEqual({ complete: ['nuxt', 'docker'], rest: 'api' })
+      expect(splitTagInput('nuxt,')).toEqual({ complete: ['nuxt'], rest: '' })
+      expect(splitTagInput('nu')).toEqual({ complete: [], rest: 'nu' })
+    })
   })
 })

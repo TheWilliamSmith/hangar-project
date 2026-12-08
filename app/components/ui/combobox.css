@@ -1,0 +1,129 @@
+.combobox {
+  display: grid;
+  gap: 6px;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 6px 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+
+.control:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.control.invalid {
+  border-color: var(--color-danger);
+}
+
+.control-icon {
+  flex: none;
+  color: var(--color-text-subtle);
+}
+
+.control-input {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+}
+
+.control-input::placeholder {
+  color: var(--color-text-subtle);
+}
+
+.clear {
+  display: grid;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.clear:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.results {
+  display: grid;
+  gap: 2px;
+  max-height: 248px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  list-style: none;
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.result.active {
+  background: var(--color-surface-hover);
+}
+
+.result[aria-selected="true"] .result-name {
+  color: var(--color-accent);
+}
+
+.result-icon {
+  display: grid;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.result-icon.accent {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.result-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.result-name {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty {
+  padding: 10px 8px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}

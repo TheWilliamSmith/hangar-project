@@ -3,10 +3,12 @@ import { computed, reactive, ref, watch } from 'vue'
 import { createProjectSchema, type CreateProjectInput } from '../../../../shared/schemas/project'
 import type { Project } from '../../../../shared/types/project'
 import type { GroupOption } from '../../../types/project/projects'
+import type { TagCount } from '../../../types/project/tags'
 import { closestGroup } from '../../../utils/project/groups'
-import { folderName, parseTagInput } from '../../../utils/project/projects'
+import { folderName } from '../../../utils/project/projects'
 import AppDialog from '../../ui/AppDialog.vue'
 import GroupCombobox from './GroupCombobox.vue'
+import TagPicker from './TagPicker.vue'
 
 type Field = 'name' | 'path' | 'parentId' | 'tags'
 
@@ -14,6 +16,7 @@ const props = defineProps<{
   open: boolean
   project: Project | null
   groups: GroupOption[]
+  tags: TagCount[]
   pending: boolean
   error: string | null
 }>()
@@ -23,7 +26,7 @@ const emit = defineEmits<{
   submit: [input: CreateProjectInput]
 }>()
 
-const form = reactive({ name: '', path: '', parentId: '', tags: '', pinned: false })
+const form = reactive({ name: '', path: '', parentId: '', tags: [] as string[], pinned: false })
 const fieldErrors = ref<Partial<Record<Field, string>>>({})
 
 const editing = computed(() => props.project !== null)
@@ -38,7 +41,7 @@ watch(
     form.name = props.project?.name ?? ''
     form.path = props.project?.path ?? ''
     form.parentId = props.project?.parentId ?? ''
-    form.tags = props.project?.tags.join(', ') ?? ''
+    form.tags = [...(props.project?.tags ?? [])]
     form.pinned = props.project?.pinned ?? false
     fieldErrors.value = {}
   },
@@ -57,7 +60,7 @@ function submit(): void {
     path: form.path,
     parentId: form.parentId || null,
     pinned: form.pinned,
-    tags: parseTagInput(form.tags),
+    tags: form.tags,
   })
   if (!result.success) {
     const errors: Partial<Record<Field, string>> = {}
@@ -121,19 +124,12 @@ function submit(): void {
         <span v-else class="field-hint">Any project can be a group. Its folder must contain this project folder.</span>
       </div>
 
-      <label class="field">
+      <div class="field">
         <span class="field-label">Tags</span>
-        <input
-          v-model="form.tags"
-          name="tags"
-          class="input"
-          :class="{ invalid: fieldErrors.tags }"
-          placeholder="nuxt, docker"
-          autocomplete="off"
-        >
+        <TagPicker v-model="form.tags" :tags="tags" :invalid="Boolean(fieldErrors.tags)" />
         <span v-if="fieldErrors.tags" class="field-error">{{ fieldErrors.tags }}</span>
-        <span v-else class="field-hint">Separate tags with commas.</span>
-      </label>
+        <span v-else class="field-hint">Pick an existing tag or type a new one, then press Enter.</span>
+      </div>
 
       <label class="toggle">
         <input v-model="form.pinned" name="pinned" type="checkbox">

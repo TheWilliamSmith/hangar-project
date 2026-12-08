@@ -3,6 +3,7 @@ import type { CreateProjectInput } from '../../../shared/schemas/project'
 import type { Project } from '../../../shared/types/project'
 import type { ProjectEditorOptions } from '../../types/project/project-editor'
 import { descendantIds, findProject, groupOptions, isArchived } from '../../utils/project/projects'
+import { tagCounts } from '../../utils/project/tags'
 import { errorMessage } from '../../utils/ui/errors'
 import { useProjects } from './useProjects'
 
@@ -16,6 +17,7 @@ export function useProjectEditor(options: ProjectEditorOptions = {}) {
   const error = ref<string | null>(null)
 
   const groups = computed(() => groupOptions(projects.value, editing.value?.id ?? null))
+  const tags = computed(() => tagCounts(projects.value))
 
   const deleteMessage = computed(() => {
     const target = deleting.value ? findProject(projects.value, deleting.value.id) : null
@@ -108,6 +110,7 @@ export function useProjectEditor(options: ProjectEditorOptions = {}) {
     pending,
     error,
     groups,
+    tags,
     deleteMessage,
     openCreate,
     openEdit,

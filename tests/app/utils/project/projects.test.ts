@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ancestorsOf, archivedCount, cardGroups, cardOrder, computeProjectStats, descendantIds, displayPath, filterProjectTree, filterTree, findProject, flattenProjects, folderName, groupIds, groupOptions, isArchived, parseTagInput, projectMeta, projectPagePath, relativePath, sortProjectTree, withoutArchived } from '../../../../app/utils/project/projects'
+import { ancestorsOf, archivedCount, cardGroups, cardOrder, computeProjectStats, descendantIds, displayPath, filterProjectTree, filterTree, findProject, flattenProjects, folderName, groupIds, groupOptions, isArchived, projectMeta, projectPagePath, relativePath, sortProjectTree, withoutArchived } from '../../../../app/utils/project/projects'
 import { flattenTree } from '../../../../app/utils/ui/tree'
 import { node, project } from '../../fixtures'
 
@@ -99,11 +99,6 @@ describe('project utils', () => {
     expect(ancestorsOf(tree, 'ui').map(ancestor => ancestor.id)).toEqual(['group', 'web'])
     expect(ancestorsOf(tree, 'group')).toEqual([])
     expect(ancestorsOf(tree, 'unknown')).toEqual([])
-  })
-
-  it('parses tags separated by commas or spaces', () => {
-    expect(parseTagInput(' nuxt, docker  api,,')).toEqual(['nuxt', 'docker', 'api'])
-    expect(parseTagInput('   ')).toEqual([])
   })
 
   it('returns the last folder of a path', () => {

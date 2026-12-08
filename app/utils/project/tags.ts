@@ -1,6 +1,7 @@
 import { tagSchema } from '../../../shared/schemas/project'
 import type { Project, ProjectNode } from '../../../shared/types/project'
-import type { TagCount } from '../../types/project/tags'
+import type { TagCount, TagInput, TagOption } from '../../types/project/tags'
+import { nameScore } from '../ui/match'
 import { filterTree, flattenProjects } from './projects'
 
 export const TAG_QUERY_KEY = 'tags'
@@ -8,6 +9,10 @@ export const TAG_QUERY_KEY = 'tags'
 const TAG_SEPARATOR = ','
 
 const MAX_SELECTED_TAGS = 20
+
+const INPUT_SEPARATORS = /[\s,]+/
+
+const PREFIX_SCORE = 1
 
 export function parseTagQuery(value: unknown): string[] {
   const raw = (Array.isArray(value) ? value : [value]).filter((item): item is string => typeof item === 'string')
@@ -44,4 +49,36 @@ export function tagCounts(nodes: ProjectNode[], selected: string[] = []): TagCou
   return [...counts]
     .map(([tag, count]) => ({ tag, count }))
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
+}
+
+export function tagIssue(query: string): string | null {
+  if (!query.trim()) {
+    return null
+  }
+  return tagSchema.safeParse(query).error?.issues[0]?.message ?? null
+}
+
+export function splitTagInput(value: string): TagInput {
+  const parts = value.split(INPUT_SEPARATORS)
+  const rest = parts.pop() ?? ''
+  return { complete: parts.filter(Boolean), rest }
+}
+
+export function tagOptions(tags: TagCount[], picked: string[], query: string, limit: number): TagOption[] {
+  const normalized = query.trim().toLowerCase()
+  const known = [...tags, ...picked.filter(tag => !tags.some(item => item.tag === tag)).map(tag => ({ tag, count: 0 }))]
+  const ranked = known
+    .flatMap((item) => {
+      const score = normalized ? nameScore(item.tag, normalized) : 0
+      return score === null ? [] : [{ item, score }]
+    })
+    .sort((a, b) => a.score - b.score || b.item.count - a.item.count || a.item.tag.localeCompare(b.item.tag))
+    .slice(0, limit)
+  const options: TagOption[] = ranked.map(({ item }) => ({ kind: 'tag', tag: item.tag, count: item.count, picked: picked.includes(item.tag) }))
+  const parsed = tagSchema.safeParse(normalized)
+  if (!parsed.success || known.some(item => item.tag === parsed.data)) {
+    return options
+  }
+  const created: TagOption = { kind: 'create', tag: parsed.data }
+  return ranked.some(({ score }) => score <= PREFIX_SCORE) ? [...options, created] : [created, ...options]
 }
