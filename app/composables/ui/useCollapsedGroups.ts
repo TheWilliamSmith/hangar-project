@@ -1,7 +1,7 @@
 import { computed } from 'vue'
 
-export function useCollapsedGroups() {
-  const cookie = useCookie<string[]>('hangar-collapsed', { default: () => [], sameSite: 'lax' })
+export function useCollapsedGroups(cookieName: string) {
+  const cookie = useCookie<string[]>(cookieName, { default: () => [], sameSite: 'lax' })
 
   const collapsed = computed(() => new Set(cookie.value))
 

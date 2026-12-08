@@ -6,13 +6,18 @@ import { VscodeIcon } from '../../../utils/project/brand-icons'
 import { linkIconComponent } from '../../../utils/project/details/link-icons'
 import { displayPath, projectPagePath } from '../../../utils/project/projects'
 import { canStop, containerTone, groupTone, portLabel, portUrl, RUNTIME_KIND_LABELS, upCount } from '../../../utils/workspace/runtime'
+import GroupToggle from '../../ui/GroupToggle.vue'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   group: RuntimeGroup
   projectName: string | null
-}>()
+  collapsed?: boolean
+}>(), {
+  collapsed: false,
+})
 
 const emit = defineEmits<{
+  'toggle': [key: string]
   'relaunch': [group: RuntimeGroup]
   'stop': [group: RuntimeGroup]
   'stop-container': [group: RuntimeGroup, container: RuntimeContainer]
@@ -20,11 +25,18 @@ const emit = defineEmits<{
 
 const tone = computed(() => groupTone(props.group))
 const kindIcon = computed(() => (props.group.kind === 'devcontainer' ? VscodeIcon : linkIconComponent('docker')))
+
+function onHeadClick(event: MouseEvent): void {
+  if (!(event.target instanceof Element && event.target.closest('a, button'))) {
+    emit('toggle', props.group.key)
+  }
+}
 </script>
 
 <template>
-  <article class="card runtime-group" :class="tone" data-testid="runtime-group">
-    <header class="group-head">
+  <article class="card runtime-group" :class="[tone, { collapsed }]" data-testid="runtime-group">
+    <header class="group-head" @click="onHeadClick">
+      <GroupToggle :name="group.name" :expanded="!collapsed" @toggle="emit('toggle', group.key)" />
       <span class="kind-icon" :title="RUNTIME_KIND_LABELS[group.kind]">
         <component :is="kindIcon" :size="18" />
       </span>
@@ -53,7 +65,7 @@ const kindIcon = computed(() => (props.group.kind === 'devcontainer' ? VscodeIco
       </button>
     </header>
 
-    <ul class="containers">
+    <ul v-if="!collapsed" class="containers pop" data-testid="runtime-containers">
       <li v-for="container in group.containers" :key="container.id" class="container" data-testid="runtime-container">
         <span class="state-dot" :class="containerTone(container)" :title="container.state" />
         <span class="container-name">{{ container.service ?? container.name }}</span>
@@ -107,6 +119,8 @@ const kindIcon = computed(() => (props.group.kind === 'devcontainer' ? VscodeIco
   align-items: center;
   gap: 12px;
   min-width: 0;
+  cursor: pointer;
+  user-select: none;
 }
 
 .kind-icon {

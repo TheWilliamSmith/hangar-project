@@ -57,6 +57,27 @@ describe('RuntimeGroupCard', () => {
     expect(wrapper.emitted('stop-container')).toEqual([[running, web]])
   })
 
+  it('hides the containers of a collapsed stack but keeps its state and actions', async () => {
+    const wrapper = await mountSuspended(RuntimeGroupCard, { props: { group: running, projectName: 'Shop', collapsed: true } })
+
+    expect(wrapper.classes()).toContain('collapsed')
+    expect(wrapper.find('[data-testid="runtime-containers"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="runtime-state"]').text()).toBe('1/2 up')
+    expect(wrapper.find('[data-testid="stop-group"]').exists()).toBe(true)
+    expect(wrapper.find('[aria-label="Expand shop"]').attributes('aria-expanded')).toBe('false')
+  })
+
+  it('toggles from the chevron or the header, not from its buttons and links', async () => {
+    const wrapper = await mountSuspended(RuntimeGroupCard, { props: { group: running, projectName: 'Shop' } })
+
+    await wrapper.find('[aria-label="Collapse shop"]').trigger('click')
+    await wrapper.find('.group-name').trigger('click')
+    await wrapper.find('[data-testid="stop-group"]').trigger('click')
+    await wrapper.find('[data-testid="runtime-project"]').trigger('click')
+
+    expect(wrapper.emitted('toggle')).toEqual([[running.key], [running.key]])
+  })
+
   it('never offers to stop Hangar’s own stack', async () => {
     const wrapper = await mountSuspended(RuntimeGroupCard, { props: { group: { ...running, self: true }, projectName: 'Hangar' } })
 

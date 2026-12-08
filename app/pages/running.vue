@@ -7,9 +7,11 @@ import PageHeader from '../components/layout/PageHeader.vue'
 import SkeletonChangeCards from '../components/skeletons/SkeletonChangeCards.vue'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
+import TreeControls from '../components/ui/TreeControls.vue'
 import RuntimeGroupCard from '../components/workspace/runtime/RuntimeGroupCard.vue'
 import { useLauncher } from '../composables/project/useLauncher'
 import { useProjects } from '../composables/project/useProjects'
+import { useCollapsedGroups } from '../composables/ui/useCollapsedGroups'
 import { useCookieChoice } from '../composables/ui/useCookieChoice'
 import { useRuntime } from '../composables/workspace/useRuntime'
 import { errorMessage } from '../utils/ui/errors'
@@ -36,6 +38,9 @@ const viewOptions = computed(() => [
   { value: 'running' as const, label: `Running · ${summary.value.running}`, icon: CirclePlay },
   { value: 'stopped' as const, label: `Stopped · ${summary.value.stopped}`, icon: CirclePause },
 ])
+const { collapsed, toggle, collapseAll, expandAll } = useCollapsedGroups('hangar-running-collapsed')
+const canCollapse = computed(() => shown.value.some(group => !collapsed.value.has(group.key)))
+const canExpand = computed(() => shown.value.some(group => collapsed.value.has(group.key)))
 const checked = computed(() => (overview.value ? formatRelativeTime(overview.value.checkedAt, new Date()) : null))
 
 function nameOf(group: RuntimeGroup): string | null {
@@ -68,6 +73,12 @@ function stopContainer(group: RuntimeGroup, container: RuntimeContainer): Promis
   <div class="page">
     <PageHeader title="Running">
       <SegmentedControl v-model="view" label="Show" :options="viewOptions" />
+      <TreeControls
+        :can-expand="canExpand"
+        :can-collapse="canCollapse"
+        @expand-all="expandAll"
+        @collapse-all="collapseAll(groups.map(group => group.key))"
+      />
       <button
         v-if="view === 'running' && summary.stoppable"
         type="button"
@@ -118,6 +129,8 @@ function stopContainer(group: RuntimeGroup, container: RuntimeContainer): Promis
           :style="{ '--i': index }"
           :group="group"
           :project-name="nameOf(group)"
+          :collapsed="collapsed.has(group.key)"
+          @toggle="toggle"
           @relaunch="relaunch"
           @stop="stopGroup"
           @stop-container="stopContainer"

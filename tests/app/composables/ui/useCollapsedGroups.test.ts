@@ -1,13 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { useCollapsedGroups } from '../../../../app/composables/project/useCollapsedGroups'
+import { useCollapsedGroups } from '../../../../app/composables/ui/useCollapsedGroups'
+
+const COOKIE = 'test-collapsed'
 
 describe('useCollapsedGroups', () => {
   beforeEach(() => {
-    useCollapsedGroups().expandAll()
+    useCollapsedGroups(COOKIE).expandAll()
+    useCollapsedGroups('test-other').expandAll()
   })
 
   it('toggles a single group', () => {
-    const groups = useCollapsedGroups()
+    const groups = useCollapsedGroups(COOKIE)
 
     groups.toggle('a')
     expect([...groups.collapsed.value]).toEqual(['a'])
@@ -16,7 +19,7 @@ describe('useCollapsedGroups', () => {
   })
 
   it('collapses every given group and expands them all again', () => {
-    const groups = useCollapsedGroups()
+    const groups = useCollapsedGroups(COOKIE)
     groups.toggle('a')
 
     groups.collapseAll(['a', 'b', 'c'])
@@ -24,5 +27,12 @@ describe('useCollapsedGroups', () => {
 
     groups.expandAll()
     expect([...groups.collapsed.value]).toEqual([])
+  })
+
+  it('keeps each list in its own cookie', () => {
+    useCollapsedGroups(COOKIE).toggle('a')
+
+    expect([...useCollapsedGroups('test-other').collapsed.value]).toEqual([])
+    expect(useCookie(COOKIE).value).toEqual(['a'])
   })
 })

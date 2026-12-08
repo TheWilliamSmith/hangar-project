@@ -14,7 +14,6 @@ import SkeletonProjects from '../components/skeletons/SkeletonProjects.vue'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import ToggleSwitch from '../components/ui/ToggleSwitch.vue'
 import TreeControls from '../components/ui/TreeControls.vue'
-import { useCollapsedGroups } from '../composables/project/useCollapsedGroups'
 import { useHealth } from '../composables/project/useHealth'
 import { useInsights } from '../composables/project/useInsights'
 import { useLauncher } from '../composables/project/useLauncher'
@@ -22,6 +21,7 @@ import { useListKeyboard } from '../composables/project/useListKeyboard'
 import { useProjectEditor } from '../composables/project/useProjectEditor'
 import { useProjects } from '../composables/project/useProjects'
 import { useTagFilter } from '../composables/project/useTagFilter'
+import { useCollapsedGroups } from '../composables/ui/useCollapsedGroups'
 import { useCookieChoice } from '../composables/ui/useCookieChoice'
 import type { PageCommand } from '../types/project/list-keys'
 import type { ProjectAction } from '../types/project/menu'
@@ -71,7 +71,7 @@ const noMatch = computed(() => {
 })
 
 const { launch } = useLauncher()
-const { collapsed, toggle: toggleGroup, collapseAll, expandAll } = useCollapsedGroups()
+const { collapsed, toggle: toggleGroup, collapseAll, expandAll } = useCollapsedGroups('hangar-collapsed')
 const searching = computed(() => query.value.trim().length > 0 || tagFilter.selected.value.length > 0)
 const visibleCollapsed = computed(() => (searching.value ? new Set<string>() : collapsed.value))
 const allGroupIds = computed(() => groupIds(listed.value))
