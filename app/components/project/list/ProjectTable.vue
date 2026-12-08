@@ -3,12 +3,14 @@ import { Folder, FolderTree, Pin } from 'lucide-vue-next'
 import { computed } from 'vue'
 import type { ProjectInsights } from '../../../../shared/types/insight'
 import type { Project, ProjectNode } from '../../../../shared/types/project'
+import { useListSelection } from '../../../composables/project/useListSelection'
 import { useSettings } from '../../../composables/settings/useSettings'
 import type { ProjectAction } from '../../../types/project/menu'
-import { descendantIds, EMPTY_INSIGHT } from '../../../utils/project/projects'
+import { descendantIds, EMPTY_INSIGHT, isArchived } from '../../../utils/project/projects'
 import { formatRelativeTime } from '../../../utils/ui/format'
 import { flattenTree } from '../../../utils/ui/tree'
 import GroupToggle from '../../ui/GroupToggle.vue'
+import ArchivedBadge from '../ArchivedBadge.vue'
 import ProjectActionMenu from '../ProjectActionMenu.vue'
 import ProjectFolderBadge from '../ProjectFolderBadge.vue'
 import ProjectShortcuts from '../ProjectShortcuts.vue'
@@ -31,6 +33,7 @@ const emit = defineEmits<{
 }>()
 
 const { settings } = useSettings()
+const { isSelected } = useListSelection()
 const actionsWidth = computed(() => `${(settings.value.shortcuts.table.length + 1) * 32 + 20}px`)
 
 const rows = computed(() => flattenTree(props.projects, node => !props.collapsed.has(node.id)))
@@ -53,8 +56,9 @@ const rows = computed(() => flattenTree(props.projects, node => !props.collapsed
         v-for="(row, index) in rows"
         :key="row.node.id"
         class="rise"
-        :class="{ nested: row.depth > 0 }"
+        :class="{ nested: row.depth > 0, archived: isArchived(row.node), selected: isSelected(row.node.id) }"
         :style="{ '--depth': row.depth, '--i': index }"
+        :data-project-id="row.node.id"
         data-testid="project-row"
       >
         <td>
@@ -79,6 +83,7 @@ const rows = computed(() => flattenTree(props.projects, node => !props.collapsed
               {{ row.node.name }}
             </button>
             <Pin v-if="row.node.pinned" :size="13" class="pin" aria-label="Pinned" />
+            <ArchivedBadge v-if="row.node.archivedAt" :archived-at="row.node.archivedAt" />
             <span v-if="row.node.children.length > 0" class="count mono">{{ descendantIds(row.node).length }}</span>
           </div>
         </td>
@@ -157,6 +162,19 @@ td {
 
 tr:hover td {
   background: var(--color-surface-muted);
+}
+
+tr.selected td {
+  background: var(--color-accent-soft);
+}
+
+tr.selected td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.archived .name-text,
+.archived .path {
+  color: var(--color-text-subtle);
 }
 
 .name {

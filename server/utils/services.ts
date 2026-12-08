@@ -2,6 +2,7 @@ import type { H3Event } from 'h3'
 import { hostname } from 'node:os'
 import { createProjectRepository } from '../repositories/project-repository'
 import { createSettingsRepository } from '../repositories/settings-repository'
+import { createConfigService } from '../services/config/config-service'
 import { createDetailsService } from '../services/details/details-service'
 import { createMakefileReader } from '../services/details/makefile-reader'
 import { createManifestReader } from '../services/details/manifest-reader'
@@ -28,6 +29,7 @@ import { createPathValidator } from '../services/security/path-validator'
 import { createSettingsService } from '../services/settings/settings-service'
 import { createStatsService } from '../services/stats/stats-service'
 import type { ChangesService } from '../types/changes'
+import type { ConfigService } from '../types/config'
 import type { DetailsService } from '../types/details'
 import type { FolderChecker } from '../types/health'
 import type { InsightService } from '../types/insight'
@@ -118,4 +120,9 @@ export function useRuntimeService(event: H3Event): RuntimeService {
 
 export function useSettingsService(_event: H3Event): SettingsService {
   return createSettingsService(createSettingsRepository(usePrisma()))
+}
+
+export function useConfigService(event: H3Event): ConfigService {
+  const { repository, paths, projects } = buildServices(event)
+  return createConfigService(repository, projects, paths, useSettingsService(event))
 }

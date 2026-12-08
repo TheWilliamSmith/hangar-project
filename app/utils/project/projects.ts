@@ -42,6 +42,18 @@ export function descendantIds(node: ProjectNode): string[] {
   return flattenProjects(node.children).map(project => project.id)
 }
 
+export function isArchived(project: Project): boolean {
+  return project.archivedAt !== null
+}
+
+export function withoutArchived(nodes: ProjectNode[]): ProjectNode[] {
+  return nodes.flatMap(node => (isArchived(node) ? [] : [{ ...node, children: withoutArchived(node.children) }]))
+}
+
+export function archivedCount(nodes: ProjectNode[]): number {
+  return flattenProjects(nodes).filter(isArchived).length
+}
+
 export function isGroup(node: ProjectNode): boolean {
   return node.children.length > 0
 }
@@ -61,6 +73,14 @@ export function cardGroups(nodes: ProjectNode[]): CardGroup[] {
   const standalone = leavesOf(nodes)
   const own = standalone.length ? [cardGroup(null, standalone)] : []
   return [...nodes.filter(isGroup).map(group => cardGroup(group, group.children)), ...own]
+}
+
+export function cardOrder(groups: CardGroup[], collapsed: Set<string>): ProjectNode[] {
+  return groups.flatMap((entry) => {
+    const own = entry.group ? [entry.group] : []
+    const open = !entry.group || !collapsed.has(entry.group.id)
+    return open ? [...own, ...cardOrder(entry.children, collapsed), ...entry.projects] : own
+  })
 }
 
 export function groupIds(nodes: ProjectNode[]): string[] {

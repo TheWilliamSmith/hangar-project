@@ -15,6 +15,7 @@ export function project(overrides: Partial<Project> = {}): Project {
     runCommands: [],
     notes: '',
     notesUpdatedAt: null,
+    archivedAt: null,
     lastOpenedAt: null,
     createdAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z',

@@ -21,6 +21,7 @@ model Project {
   runCommands    String    @default("")
   notes          String    @default("")
   notesUpdatedAt DateTime?
+  archivedAt     DateTime?
   lastOpenedAt   DateTime?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt

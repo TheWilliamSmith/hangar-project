@@ -1,4 +1,4 @@
-import { Pencil, Pin, PinOff, Trash2 } from 'lucide-vue-next'
+import { Archive, ArchiveRestore, Pencil, Pin, PinOff, Trash2 } from 'lucide-vue-next'
 import type { RemoteRepository } from '../../../shared/types/insight'
 import { OPEN_TARGETS } from '../../../shared/types/launch'
 import type { ProjectLink } from '../../../shared/types/links'
@@ -7,9 +7,10 @@ import type { ProjectAction } from '../../types/project/menu'
 import type { ActionMenuItem } from '../../types/ui/action-menu'
 import { remoteIconOf } from './brand-icons'
 import { linkIconComponent } from './details/link-icons'
+import { isArchived } from './projects'
 import { LAUNCH_SHORTCUTS, remoteTitle, SHORTCUT_META } from './shortcuts'
 
-const ACTIONS: ProjectAction[] = [...LAUNCH_SHORTCUTS, 'toggle-pin', 'edit', 'remove']
+const ACTIONS: ProjectAction[] = [...LAUNCH_SHORTCUTS, 'toggle-pin', 'toggle-archive', 'edit', 'remove']
 
 const LINK_KEY_PREFIX = 'link:'
 
@@ -22,6 +23,9 @@ export function projectMenuItems(project: Project, remote: RemoteRepository | nu
     project.pinned
       ? { key: 'toggle-pin', label: 'Unpin', icon: PinOff, divider: true }
       : { key: 'toggle-pin', label: 'Pin', icon: Pin, divider: true },
+    isArchived(project)
+      ? { key: 'toggle-archive', label: 'Unarchive', icon: ArchiveRestore }
+      : { key: 'toggle-archive', label: 'Archive', icon: Archive },
     { key: 'edit', label: 'Edit', icon: Pencil },
     { key: 'remove', label: 'Delete', icon: Trash2, danger: true },
   ]

@@ -1,6 +1,7 @@
 import { computed } from 'vue'
 import type { CreateProjectInput, UpdateProjectInput } from '../../../shared/schemas/project'
 import type { ProjectNode } from '../../../shared/types/project'
+import { withoutArchived } from '../../utils/project/projects'
 
 export function useProjects() {
   const { data, status, error, refresh } = useFetch<ProjectNode[]>('/api/projects', {
@@ -9,6 +10,7 @@ export function useProjects() {
   })
 
   const projects = computed(() => data.value ?? [])
+  const activeProjects = computed(() => withoutArchived(projects.value))
 
   function projectUrl(id: string): string {
     return `/api/projects/${encodeURIComponent(id)}`
@@ -33,5 +35,5 @@ export function useProjects() {
     await Promise.all([refresh(), refreshNuxtData('health')])
   }
 
-  return { projects, status, error, create, update, remove }
+  return { projects, activeProjects, status, error, create, update, remove }
 }

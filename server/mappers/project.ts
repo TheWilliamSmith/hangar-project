@@ -53,6 +53,7 @@ export function toProject(record: ProjectRecord): Project {
     runCommands: parseRunCommands(record.runCommands),
     notes: record.notes,
     notesUpdatedAt: record.notesUpdatedAt?.toISOString() ?? null,
+    archivedAt: record.archivedAt?.toISOString() ?? null,
     lastOpenedAt: record.lastOpenedAt?.toISOString() ?? null,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),

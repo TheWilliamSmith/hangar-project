@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ancestorsOf, cardGroups, computeProjectStats, descendantIds, displayPath, filterProjectTree, filterTree, findProject, flattenProjects, folderName, groupIds, groupOptions, parseTagInput, projectMeta, projectPagePath, relativePath } from '../../../../app/utils/project/projects'
+import { ancestorsOf, archivedCount, cardGroups, cardOrder, computeProjectStats, descendantIds, displayPath, filterProjectTree, filterTree, findProject, flattenProjects, folderName, groupIds, groupOptions, isArchived, parseTagInput, projectMeta, projectPagePath, relativePath, withoutArchived } from '../../../../app/utils/project/projects'
 import { flattenTree } from '../../../../app/utils/ui/tree'
 import { node, project } from '../../fixtures'
 
@@ -126,6 +126,33 @@ describe('project utils', () => {
     expect(projectMeta(opened, 'main', now)).toBe('main · opened 30 min. ago')
     expect(projectMeta(opened, null, now)).toBe('opened 30 min. ago')
     expect(projectMeta(project(), 'dev', now)).toBe('dev · never opened')
+  })
+
+  it('lists the cards in the order they appear, skipping collapsed groups', () => {
+    const ids = (collapsed: string[]) => cardOrder(cardGroups(tree), new Set(collapsed)).map(item => item.id)
+
+    expect(ids([])).toEqual(['group', 'web', 'ui', 'api', 'solo'])
+    expect(ids(['web'])).toEqual(['group', 'web', 'api', 'solo'])
+    expect(ids(['group'])).toEqual(['group', 'solo'])
+  })
+
+  it('hides archived projects with their sub-projects and counts them', () => {
+    const archived = '2026-12-08T09:00:00.000Z'
+    const withArchive = [
+      node({ id: 'group', name: 'group', path: '/dev/group' }, [
+        node({ id: 'api', name: 'api', path: '/dev/group/api', parentId: 'group', archivedAt: archived }),
+        node({ id: 'web', name: 'web', path: '/dev/group/web', parentId: 'group' }),
+      ]),
+      node({ id: 'old', name: 'old', path: '/dev/old', archivedAt: archived }, [
+        node({ id: 'kept', name: 'kept', path: '/dev/old/kept', parentId: 'old' }),
+      ]),
+    ]
+
+    expect(isArchived(project({ archivedAt: archived }))).toBe(true)
+    expect(isArchived(project())).toBe(false)
+    expect(flattenProjects(withoutArchived(withArchive)).map(item => item.id)).toEqual(['group', 'web'])
+    expect(archivedCount(withArchive)).toBe(2)
+    expect(withoutArchived(tree)).toEqual(tree)
   })
 
   it('turns the tree into nested card groups with totals', () => {

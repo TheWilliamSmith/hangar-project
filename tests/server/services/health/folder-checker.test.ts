@@ -6,7 +6,7 @@ import { createProjectsRoot, type ProjectsRootFixture } from '../../../helpers/p
 
 function record(id: string, path: string): ProjectRecord {
   const date = new Date('2026-01-01T00:00:00Z')
-  return { id, name: id, path, parentId: null, pinned: false, hideChanges: false, tags: '', links: '', runCommands: '', notes: '', notesUpdatedAt: null, lastOpenedAt: null, createdAt: date, updatedAt: date }
+  return { id, name: id, path, parentId: null, pinned: false, hideChanges: false, tags: '', links: '', runCommands: '', notes: '', notesUpdatedAt: null, archivedAt: null, lastOpenedAt: null, createdAt: date, updatedAt: date }
 }
 
 describe('createFolderChecker', () => {

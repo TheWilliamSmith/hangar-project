@@ -12,6 +12,7 @@ export interface Project {
   runCommands: string[]
   notes: string
   notesUpdatedAt: string | null
+  archivedAt: string | null
   lastOpenedAt: string | null
   createdAt: string
   updatedAt: string

@@ -15,6 +15,7 @@ export interface ProjectRecord {
   runCommands: string
   notes: string
   notesUpdatedAt: Date | null
+  archivedAt: Date | null
   lastOpenedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -31,6 +32,7 @@ export interface ProjectData {
   runCommands: string
   notes: string
   notesUpdatedAt: Date | null
+  archivedAt: Date | null
 }
 
 export interface ProjectRepository {

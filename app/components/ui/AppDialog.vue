@@ -2,11 +2,15 @@
 import { X } from 'lucide-vue-next'
 import { onBeforeUnmount, watch } from 'vue'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   open: boolean
   title: string
   description?: string
-}>()
+  wide?: boolean
+}>(), {
+  description: undefined,
+  wide: false,
+})
 
 const emit = defineEmits<{
   close: []
@@ -44,7 +48,7 @@ onBeforeUnmount(() => {
 <template>
   <Teleport to="body" :disabled="!open">
     <div v-if="open" class="overlay" @mousedown.self="emit('close')">
-      <section class="dialog" role="dialog" aria-modal="true" :aria-label="title">
+      <section class="dialog" :class="{ wide }" role="dialog" aria-modal="true" :aria-label="title">
         <header class="dialog-header">
           <div>
             <h2 class="dialog-title">{{ title }}</h2>
@@ -97,6 +101,10 @@ onBeforeUnmount(() => {
     scale: 0.95;
     translate: 0 12px;
   }
+}
+
+.dialog.wide {
+  width: min(720px, 100%);
 }
 
 .dialog-header {

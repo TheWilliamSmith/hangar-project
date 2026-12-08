@@ -45,6 +45,12 @@ describe('updateProjectSchema', () => {
     expect(createProjectSchema.parse({ name: 'web', path: '/dev/web', links: [] })).not.toHaveProperty('links')
   })
 
+  it('accepts the archived flag on update only', () => {
+    expect(updateProjectSchema.parse({ archived: true })).toEqual({ archived: true })
+    expect(updateProjectSchema.safeParse({ archived: 'yes' }).success).toBe(false)
+    expect(createProjectSchema.parse({ name: 'web', path: '/dev/web', archived: true })).not.toHaveProperty('archived')
+  })
+
   it('normalizes notes and keeps their line breaks', () => {
     expect(updateProjectSchema.parse({ notes: 'Next: deploy\r\n\tthen tag  \n\n' })).toEqual({ notes: 'Next: deploy\n\tthen tag' })
     expect(updateProjectSchema.parse({ notes: '   ' })).toEqual({ notes: '' })

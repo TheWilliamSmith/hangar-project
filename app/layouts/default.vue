@@ -8,7 +8,7 @@ import { useSidebar } from '../composables/layout/useSidebar'
 import { useLauncher } from '../composables/project/useLauncher'
 import { useProjects } from '../composables/project/useProjects'
 
-const { projects } = useProjects()
+const { activeProjects } = useProjects()
 const { open } = useLauncher()
 const palette = useCommandPalette()
 const sidebar = useSidebar()
@@ -30,7 +30,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     <main class="panel">
       <slot />
     </main>
-    <CommandPalette :open="palette.isOpen.value" :projects="projects" @close="palette.close" @launch="open" />
+    <CommandPalette :open="palette.isOpen.value" :projects="activeProjects" @close="palette.close" @launch="open" />
     <LaunchToast />
   </div>
 </template>

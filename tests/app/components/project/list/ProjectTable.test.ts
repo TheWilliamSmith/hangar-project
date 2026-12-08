@@ -1,6 +1,8 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it } from 'vitest'
+import { defineComponent, h } from 'vue'
 import ProjectTable from '../../../../../app/components/project/list/ProjectTable.vue'
+import { provideListSelection } from '../../../../../app/composables/project/useListSelection'
 import { node } from '../../../fixtures'
 
 const now = new Date('2026-12-06T12:00:00.000Z')
@@ -25,6 +27,24 @@ describe('ProjectTable', () => {
     expect(rows[1]?.text()).toContain('nuxt')
   })
 
+  it('marks archived projects and the selected row', async () => {
+    const archived = node({ id: 'old', name: 'old', path: '/Users/dev/old', archivedAt: '2026-12-08T09:00:00.000Z' })
+    const Host = defineComponent({
+      setup() {
+        provideListSelection().value = 'old'
+        return () => h(ProjectTable, { projects: [archived, node({ id: 'solo', name: 'solo' })], now, insights: {}, collapsed: new Set<string>() })
+      },
+    })
+    const wrapper = await mountSuspended(Host)
+
+    const rows = wrapper.findAll('[data-testid="project-row"]')
+    expect(rows.map(row => row.attributes('data-project-id'))).toEqual(['old', 'solo'])
+    expect(rows[0]?.classes()).toEqual(expect.arrayContaining(['archived', 'selected']))
+    expect(rows[0]?.find('[data-testid="archived-badge"]').text()).toBe('Archived')
+    expect(rows[1]?.classes()).not.toContain('selected')
+    expect(rows[1]?.find('[data-testid="archived-badge"]').exists()).toBe(false)
+  })
+
   it('opens the row menu with open, pin, edit and delete', async () => {
     const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, insights: {}, collapsed: new Set<string>() } })
 
@@ -37,6 +57,7 @@ describe('ProjectTable', () => {
       'Run in Warp',
       'View details',
       'Pin',
+      'Archive',
       'Edit',
       'Delete',
     ])
@@ -98,7 +119,7 @@ describe('ProjectTable', () => {
     expect(rows[0]?.findAll('[data-testid="stack-badge"]')).toHaveLength(0)
   })
 
-  it.each(['vscode', 'warp-tab', 'warp-window', 'run', 'toggle-pin', 'edit', 'remove'])('emits the %s action from the menu', async (action) => {
+  it.each(['vscode', 'warp-tab', 'warp-window', 'run', 'toggle-pin', 'toggle-archive', 'edit', 'remove'])('emits the %s action from the menu', async (action) => {
     const wrapper = await mountSuspended(ProjectTable, { props: { projects, now, insights: {}, collapsed: new Set<string>() } })
 
     await wrapper.find('[aria-label="Actions for ui"]').trigger('click')

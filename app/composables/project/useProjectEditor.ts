@@ -2,7 +2,7 @@ import { computed, reactive, ref } from 'vue'
 import type { CreateProjectInput } from '../../../shared/schemas/project'
 import type { Project } from '../../../shared/types/project'
 import type { ProjectEditorOptions } from '../../types/project/project-editor'
-import { descendantIds, findProject, groupOptions } from '../../utils/project/projects'
+import { descendantIds, findProject, groupOptions, isArchived } from '../../utils/project/projects'
 import { errorMessage } from '../../utils/ui/errors'
 import { useProjects } from './useProjects'
 
@@ -80,6 +80,13 @@ export function useProjectEditor(options: ProjectEditorOptions = {}) {
     )
   }
 
+  function toggleArchive(project: Project): Promise<void> {
+    return run(
+      () => update(project.id, { archived: !isArchived(project) }),
+      () => {},
+    )
+  }
+
   function confirmDelete(): Promise<void> {
     const target = deleting.value
     if (!target) {
@@ -109,6 +116,7 @@ export function useProjectEditor(options: ProjectEditorOptions = {}) {
     closeDelete,
     submitForm,
     togglePin,
+    toggleArchive,
     confirmDelete,
   })
 }

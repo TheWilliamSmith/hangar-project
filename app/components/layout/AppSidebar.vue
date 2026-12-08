@@ -21,7 +21,7 @@ const emit = defineEmits<{
   toggle: []
 }>()
 
-const { projects } = useProjects()
+const { activeProjects } = useProjects()
 const { health } = useHealth()
 useHealthRefreshOnFocus()
 const { launch } = useLauncher()
@@ -29,7 +29,7 @@ const { insights } = useInsights()
 const { settings } = useSettings()
 const palette = useCommandPalette()
 
-const all = computed(() => flattenProjects(projects.value))
+const all = computed(() => flattenProjects(activeProjects.value))
 const pinned = computed(() => all.value.filter(project => project.pinned))
 const recent = computed(() => recentProjects(all.value, RECENT_LIMIT))
 const rootReady = computed(() => health.value?.projectsRootReadable === true)

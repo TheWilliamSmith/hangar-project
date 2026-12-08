@@ -9,6 +9,8 @@ describe('toHttpError', () => {
     ['invalid_path', 400],
     ['invalid_parent', 400],
     ['path_taken', 409],
+    ['unavailable', 503],
+    ['too_large', 413],
   ])('maps %s to %i', (kind, statusCode) => {
     expect(toHttpError(new DomainError(kind, 'message'))).toEqual({ statusCode, message: 'message' })
   })

@@ -1,40 +1,45 @@
 <script setup lang="ts">
-import { FolderPlus, LayoutGrid, Plus, Rows3, Search } from 'lucide-vue-next'
+import { FolderPlus, Keyboard, LayoutGrid, Plus, Rows3, Search } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import type { Project } from '../../shared/types/project'
 import type { Shortcut } from '../../shared/types/settings'
 import StatCard from '../components/charts/StatCard.vue'
 import PageHeader from '../components/layout/PageHeader.vue'
 import ProjectDialogs from '../components/project/dialogs/ProjectDialogs.vue'
+import ListKeyboardHelp from '../components/project/list/ListKeyboardHelp.vue'
 import ProjectCardView from '../components/project/list/ProjectCardView.vue'
 import ProjectTable from '../components/project/list/ProjectTable.vue'
 import TagFilter from '../components/project/list/TagFilter.vue'
 import SkeletonProjects from '../components/skeletons/SkeletonProjects.vue'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
+import ToggleSwitch from '../components/ui/ToggleSwitch.vue'
 import TreeControls from '../components/ui/TreeControls.vue'
 import { useCollapsedGroups } from '../composables/project/useCollapsedGroups'
 import { useHealth } from '../composables/project/useHealth'
 import { useInsights } from '../composables/project/useInsights'
 import { useLauncher } from '../composables/project/useLauncher'
+import { useListKeyboard } from '../composables/project/useListKeyboard'
 import { useProjectEditor } from '../composables/project/useProjectEditor'
 import { useProjects } from '../composables/project/useProjects'
 import { useTagFilter } from '../composables/project/useTagFilter'
 import { useCookieChoice } from '../composables/ui/useCookieChoice'
+import type { PageCommand } from '../types/project/list-keys'
 import type { ProjectAction } from '../types/project/menu'
 import { healthSummary } from '../utils/project/health'
-import { computeProjectStats, filterProjectTree, groupIds, PROJECT_VIEWS } from '../utils/project/projects'
+import { archivedCount, cardGroups, cardOrder, computeProjectStats, filterProjectTree, groupIds, PROJECT_VIEWS } from '../utils/project/projects'
 import { isShortcut } from '../utils/project/shortcuts'
 import { stackLabels } from '../utils/project/stacks'
 import { filterByTags, tagCounts } from '../utils/project/tags'
 import { isPending } from '../utils/ui/fetch'
+import { flattenTree } from '../utils/ui/tree'
 
 useHead({ title: 'Projects · Hangar' })
 
-const { projects, status } = useProjects()
+const { projects, activeProjects, status } = useProjects()
 const { health } = useHealth()
 
 const now = ref(new Date())
-const stats = computed(() => computeProjectStats(projects.value, now.value))
+const stats = computed(() => computeProjectStats(activeProjects.value, now.value))
 const healthState = computed(() => healthSummary(health.value))
 
 const view = useCookieChoice('hangar-view', PROJECT_VIEWS, 'table')
@@ -45,13 +50,21 @@ const viewOptions = [
 
 const { insights, insightOf, loading: insightsLoading } = useInsights()
 const query = ref('')
+const search = ref<HTMLInputElement | null>(null)
+const showArchived = ref(false)
+const archived = computed(() => archivedCount(projects.value))
+const includeArchived = computed(() => showArchived.value && archived.value > 0)
+const listed = computed(() => (includeArchived.value ? projects.value : activeProjects.value))
 const tagFilter = useTagFilter()
-const tags = computed(() => tagCounts(projects.value, tagFilter.selected.value))
+const tags = computed(() => tagCounts(listed.value, tagFilter.selected.value))
 const visibleProjects = computed(() =>
-  filterProjectTree(filterByTags(projects.value, tagFilter.selected.value), query.value, project => stackLabels(insightOf(project.id).stacks)),
+  filterProjectTree(filterByTags(listed.value, tagFilter.selected.value), query.value, project => stackLabels(insightOf(project.id).stacks)),
 )
 
 const noMatch = computed(() => {
+  if (!searching.value) {
+    return 'Every project is archived.'
+  }
   const tagged = tagFilter.selected.value.map(tag => `#${tag}`).join(' ')
   const searched = query.value.trim() ? `"${query.value.trim()}"` : ''
   return `No project matches ${[searched, tagged].filter(Boolean).join(' with ')}.`
@@ -61,7 +74,7 @@ const { launch } = useLauncher()
 const { collapsed, toggle: toggleGroup, collapseAll, expandAll } = useCollapsedGroups()
 const searching = computed(() => query.value.trim().length > 0 || tagFilter.selected.value.length > 0)
 const visibleCollapsed = computed(() => (searching.value ? new Set<string>() : collapsed.value))
-const allGroupIds = computed(() => groupIds(projects.value))
+const allGroupIds = computed(() => groupIds(listed.value))
 const canCollapse = computed(() => !searching.value && allGroupIds.value.some(id => !collapsed.value.has(id)))
 const canExpand = computed(() => !searching.value && allGroupIds.value.some(id => collapsed.value.has(id)))
 
@@ -73,6 +86,7 @@ const editor = useProjectEditor({
 
 const actions: Record<Exclude<ProjectAction, Shortcut>, (project: Project) => unknown> = {
   'toggle-pin': editor.togglePin,
+  'toggle-archive': editor.toggleArchive,
   'edit': editor.openEdit,
   'remove': editor.openDelete,
 }
@@ -84,6 +98,29 @@ function onAction(action: ProjectAction, project: Project): void {
   }
   actions[action](project)
 }
+
+const helpOpen = ref(false)
+const orderedProjects = computed(() => (view.value === 'table'
+  ? flattenTree(visibleProjects.value, node => !visibleCollapsed.value.has(node.id)).map(item => item.node)
+  : cardOrder(cardGroups(visibleProjects.value), visibleCollapsed.value)))
+
+const pageCommands: Record<PageCommand, () => void> = {
+  'focus-search': () => search.value?.focus(),
+  'new': editor.openCreate,
+  'toggle-view': () => {
+    view.value = view.value === 'table' ? 'cards' : 'table'
+  },
+  'help': () => {
+    helpOpen.value = true
+  },
+}
+
+useListKeyboard(orderedProjects, {
+  action: onAction,
+  page: command => pageCommands[command](),
+  toggleGroup,
+  isCollapsed: id => visibleCollapsed.value.has(id),
+})
 </script>
 
 <template>
@@ -123,6 +160,12 @@ function onAction(action: ProjectAction, project: Project): void {
             <p class="list-subtitle">Pinned first, then alphabetical. Groups list their sub-projects.</p>
           </div>
           <div class="list-tools">
+            <ToggleSwitch v-if="archived" v-model="showArchived" data-testid="show-archived">
+              <span class="toggle-label">Show archived <span class="mono">({{ archived }})</span></span>
+            </ToggleSwitch>
+            <button type="button" class="icon-btn keys-btn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts" data-testid="keyboard-help-button" @click="helpOpen = true">
+              <Keyboard :size="16" />
+            </button>
             <TreeControls
               :can-expand="canExpand"
               :can-collapse="canCollapse"
@@ -131,7 +174,8 @@ function onAction(action: ProjectAction, project: Project): void {
             />
             <label class="search">
               <Search :size="15" />
-              <input v-model="query" type="search" name="search" placeholder="Search name, tag or stack" autocomplete="off">
+              <input ref="search" v-model="query" type="search" name="search" placeholder="Search name, tag or stack" autocomplete="off" @keydown.esc="search?.blur()">
+              <kbd class="kbd">/</kbd>
             </label>
           </div>
         </header>
@@ -178,6 +222,7 @@ function onAction(action: ProjectAction, project: Project): void {
     </div>
 
     <ProjectDialogs :editor="editor" />
+    <ListKeyboardHelp :open="helpOpen" @close="helpOpen = false" />
   </div>
 </template>
 
@@ -202,7 +247,7 @@ function onAction(action: ProjectAction, project: Project): void {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 260px;
+  width: 290px;
   height: 36px;
   padding: 0 12px;
   border: 1px solid var(--color-border);
@@ -213,6 +258,10 @@ function onAction(action: ProjectAction, project: Project): void {
 .search:focus-within {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.keys-btn {
+  border: 1px solid var(--color-border);
 }
 
 .search input {

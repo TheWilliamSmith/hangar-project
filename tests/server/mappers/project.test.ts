@@ -15,6 +15,7 @@ function record(overrides: Partial<ProjectRecord>): ProjectRecord {
     runCommands: '',
     notes: '',
     notesUpdatedAt: null,
+    archivedAt: null,
     lastOpenedAt: null,
     createdAt: new Date('2026-12-01T10:00:00.000Z'),
     updatedAt: new Date('2026-12-02T10:00:00.000Z'),
@@ -59,6 +60,11 @@ describe('project mapper', () => {
       notesUpdatedAt: '2026-12-04T10:00:00.000Z',
     })
     expect(toProject(record({})).notesUpdatedAt).toBeNull()
+  })
+
+  it('returns when the project was archived', () => {
+    expect(toProject(record({ archivedAt: new Date('2026-12-08T09:00:00.000Z') })).archivedAt).toBe('2026-12-08T09:00:00.000Z')
+    expect(toProject(record({})).archivedAt).toBeNull()
   })
 
   it('serializes dates as ISO strings', () => {

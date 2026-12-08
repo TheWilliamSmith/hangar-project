@@ -34,6 +34,12 @@ describe('changes utils', () => {
     expect(view.hiddenCount).toBe(1)
   })
 
+  it('leaves out archived projects', () => {
+    const archived = [node({ id: 'api', name: 'api', path: '/dev/api', archivedAt: '2026-12-08T09:00:00.000Z' })]
+
+    expect(changesView(archived, list, true).entries).toEqual([])
+  })
+
   it('includes hidden projects on demand', () => {
     expect(changesView(tree, list, true).entries.map(entry => entry.project.id)).toEqual(['api', 'secret', 'web'])
   })

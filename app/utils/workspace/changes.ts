@@ -2,7 +2,7 @@ import type { ChangedFile, FileStatus, ProjectChanges } from '../../../shared/ty
 import { FILE_STATUSES } from '../../../shared/types/changes'
 import type { ProjectNode } from '../../../shared/types/project'
 import type { ChangesEntry, ChangesSummary, ChangesView } from '../../types/workspace/changes'
-import { flattenProjects } from '../project/projects'
+import { flattenProjects, withoutArchived } from '../project/projects'
 
 export const FILE_STATUS_META: Record<FileStatus, { letter: string, label: string }> = {
   added: { letter: 'A', label: 'Added' },
@@ -12,7 +12,7 @@ export const FILE_STATUS_META: Record<FileStatus, { letter: string, label: strin
 }
 
 export function changesView(projects: ProjectNode[], changes: ProjectChanges[], showHidden: boolean): ChangesView {
-  const byId = new Map(flattenProjects(projects).map(project => [project.id, project]))
+  const byId = new Map(flattenProjects(withoutArchived(projects)).map(project => [project.id, project]))
   const all = changes
     .flatMap((item) => {
       const project = byId.get(item.projectId)

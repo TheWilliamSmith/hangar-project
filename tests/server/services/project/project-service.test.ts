@@ -187,6 +187,19 @@ describe('ProjectService', () => {
       expect(same).toMatchObject({ notes: 'Remember the cache', notesUpdatedAt: '2026-12-08T09:00:00.000Z' })
     })
 
+    it('archives a project once and restores it', async () => {
+      let clock = new Date('2026-12-08T09:00:00.000Z')
+      const timed = createProjectService(createProjectRepository(database.prisma), createPathValidator(fixture.root), () => clock)
+      const project = await timed.create({ name: 'hangar', path: fixture.dir('hangar'), parentId: null, pinned: false, tags: [] })
+
+      expect(project.archivedAt).toBeNull()
+      await expect(timed.update(project.id, { archived: true })).resolves.toMatchObject({ archivedAt: '2026-12-08T09:00:00.000Z' })
+      clock = new Date('2026-12-09T09:00:00.000Z')
+      await expect(timed.update(project.id, { archived: true })).resolves.toMatchObject({ archivedAt: '2026-12-08T09:00:00.000Z' })
+      await expect(timed.update(project.id, { pinned: true })).resolves.toMatchObject({ archivedAt: '2026-12-08T09:00:00.000Z' })
+      await expect(timed.update(project.id, { archived: false })).resolves.toMatchObject({ archivedAt: null })
+    })
+
     it('moves a project into a group and out of it', async () => {
       const group = await createGroup()
       const api = await service.create({ name: 'api', path: fixture.dir('group', 'api'), parentId: null, pinned: false, tags: [] })

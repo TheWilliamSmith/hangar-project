@@ -10,6 +10,7 @@ import { displayPath, EMPTY_INSIGHT, projectPagePath, relativePath } from '../..
 import { primaryStack } from '../../../utils/project/stacks'
 import { formatDateTime, formatRelativeTime } from '../../../utils/ui/format'
 import SkeletonFacts from '../../skeletons/SkeletonFacts.vue'
+import ArchivedBadge from '../ArchivedBadge.vue'
 import ProjectFolderBadge from '../ProjectFolderBadge.vue'
 import ProjectShortcuts from '../ProjectShortcuts.vue'
 import StackBadges from '../StackBadges.vue'
@@ -67,6 +68,7 @@ const children = computed(() => props.project.children.map((child) => {
         <div class="hero-title">
           <h2 class="hero-name">{{ project.name }}</h2>
           <Pin v-if="project.pinned" :size="14" class="pin" aria-label="Pinned" />
+          <ArchivedBadge v-if="project.archivedAt" :archived-at="project.archivedAt" />
         </div>
         <p v-if="description" class="hero-description">{{ description }}</p>
         <p class="hero-folder">

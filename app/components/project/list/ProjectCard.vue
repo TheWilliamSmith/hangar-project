@@ -4,9 +4,11 @@ import { computed } from 'vue'
 import type { ProjectInsight } from '../../../../shared/types/insight'
 import type { Project } from '../../../../shared/types/project'
 import type { Shortcut } from '../../../../shared/types/settings'
+import { useListSelection } from '../../../composables/project/useListSelection'
 import type { ProjectAction } from '../../../types/project/menu'
 import { displayPath, projectMeta } from '../../../utils/project/projects'
 import { primaryStack } from '../../../utils/project/stacks'
+import ArchivedBadge from '../ArchivedBadge.vue'
 import ProjectActionMenu from '../ProjectActionMenu.vue'
 import ProjectFolderBadge from '../ProjectFolderBadge.vue'
 import ProjectShortcuts from '../ProjectShortcuts.vue'
@@ -24,17 +26,20 @@ const emit = defineEmits<{
   action: [action: ProjectAction, project: Project]
 }>()
 
+const { isSelected } = useListSelection()
+
 const meta = computed(() => projectMeta(props.project, props.insight.branch, props.now))
 const path = computed(() => displayPath(props.project.path))
 const primary = computed(() => primaryStack(props.insight.stacks))
 </script>
 
 <template>
-  <article class="project-card" :class="{ pinned: project.pinned }" data-testid="project-card">
+  <article class="project-card" :class="{ pinned: project.pinned, archived: project.archivedAt, selected: isSelected(project.id) }" :data-project-id="project.id" data-testid="project-card">
     <div class="body">
       <div class="title">
         <h3 class="name">{{ project.name }}</h3>
         <Pin v-if="project.pinned" :size="13" class="pin" aria-label="Pinned" />
+        <ArchivedBadge v-if="project.archivedAt" :archived-at="project.archivedAt" />
         <span class="meta mono">{{ meta }}</span>
       </div>
       <p class="folder">
@@ -87,6 +92,15 @@ const primary = computed(() => primaryStack(props.insight.stacks))
 
 .project-card.pinned {
   border-color: var(--color-accent-border);
+}
+
+.project-card.selected {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.project-card.archived {
+  border-style: dashed;
 }
 
 .body {

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import type { ProjectInsights } from '../../../../shared/types/insight'
 import type { Project } from '../../../../shared/types/project'
+import { useListSelection } from '../../../composables/project/useListSelection'
 import type { ProjectAction } from '../../../types/project/menu'
 import type { CardGroup } from '../../../types/project/projects'
 import GroupToggle from '../../ui/GroupToggle.vue'
@@ -20,6 +21,8 @@ const emit = defineEmits<{
   'toggle-group': [id: string]
 }>()
 
+const { isSelected } = useListSelection()
+
 const open = computed(() => !props.entry.group || !props.collapsed.has(props.entry.group.id))
 
 function toggle(): void {
@@ -35,7 +38,12 @@ function forward(action: ProjectAction, project: Project): void {
 
 <template>
   <section class="card-group" :class="level === 0 ? 'root' : 'nested'" data-testid="card-group">
-    <header class="group-head" :class="{ toggleable: entry.group }" @click="toggle">
+    <header
+      class="group-head"
+      :class="{ toggleable: entry.group, selected: entry.group && isSelected(entry.group.id) }"
+      :data-project-id="entry.group?.id"
+      @click="toggle"
+    >
       <GroupToggle v-if="entry.group" :name="entry.group.name" :expanded="open" @toggle="toggle" />
       <h3 class="group-title">{{ entry.group?.name ?? 'Projects' }}</h3>
       <span class="count mono">{{ entry.total }}</span>
@@ -70,6 +78,12 @@ function forward(action: ProjectAction, project: Project): void {
   gap: 8px;
   min-width: 0;
   user-select: none;
+}
+
+.group-head.selected {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
 }
 
 .toggleable {

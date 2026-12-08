@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Pencil, Pin, PinOff, SearchX, Trash2 } from 'lucide-vue-next'
+import { Archive, ArchiveRestore, ArrowLeft, Pencil, Pin, PinOff, SearchX, Trash2 } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import PageHeader from '../../components/layout/PageHeader.vue'
 import ProjectDetailsView from '../../components/project/details/ProjectDetailsView.vue'
@@ -40,6 +40,11 @@ const editor = useProjectEditor({
           <PinOff v-if="project.pinned" :size="16" />
           <Pin v-else :size="16" />
           {{ project.pinned ? 'Unpin' : 'Pin' }}
+        </button>
+        <button type="button" class="btn" :disabled="editor.pending" data-testid="toggle-archive" @click="editor.toggleArchive(project)">
+          <ArchiveRestore v-if="project.archivedAt" :size="16" />
+          <Archive v-else :size="16" />
+          {{ project.archivedAt ? 'Unarchive' : 'Archive' }}
         </button>
         <button type="button" class="btn" @click="editor.openEdit(project)">
           <Pencil :size="16" />

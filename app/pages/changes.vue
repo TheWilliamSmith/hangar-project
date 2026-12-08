@@ -117,12 +117,6 @@ async function toggleHidden(project: Project): Promise<void> {
   gap: 12px;
 }
 
-.toggle-label {
-  color: var(--color-text-muted);
-  font-size: 13.5px;
-  font-weight: 500;
-}
-
 @media (width <= 900px) {
   .stats {
     grid-template-columns: minmax(0, 1fr);
