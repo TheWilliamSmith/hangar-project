@@ -151,28 +151,32 @@ const children = computed(() => props.project.children.map((child) => {
 
       <ProjectReadmeSection v-if="details?.readme" :readme="details.readme" class="wide rise" style="--i: 5" />
 
-      <ProjectRunSection
-        :project="project"
-        :suggestions="details?.runSuggestions ?? []"
-        :loading="loading"
-        class="wide rise"
-        style="--i: 5"
-        @run="emit('launch', 'run', project)"
-      />
+      <div class="column">
+        <ProjectRunSection
+          :project="project"
+          :suggestions="details?.runSuggestions ?? []"
+          :loading="loading"
+          class="rise"
+          style="--i: 5"
+          @run="emit('launch', 'run', project)"
+        />
 
-      <ProjectMakefileSection
-        v-if="details?.makefile"
-        :project="project"
-        :makefile="details.makefile"
-        :suggestions="details.runSuggestions"
-        class="wide rise"
-        style="--i: 6"
-        @run="target => emit('run-target', project, target)"
-      />
+        <PackageDetailsSection :manifest="details?.manifest ?? null" :node-versions="details?.nodeVersions ?? []" :loading="loading" class="rise" style="--i: 6" />
+      </div>
 
-      <ProjectLinksSection :project="project" :detected="details?.detectedLinks ?? []" class="wide rise" style="--i: 7" />
+      <div class="column">
+        <ProjectMakefileSection
+          v-if="details?.makefile"
+          :project="project"
+          :makefile="details.makefile"
+          :suggestions="details.runSuggestions"
+          class="rise"
+          style="--i: 6"
+          @run="target => emit('run-target', project, target)"
+        />
 
-      <PackageDetailsSection :manifest="details?.manifest ?? null" :node-versions="details?.nodeVersions ?? []" :loading="loading" class="wide rise" style="--i: 8" />
+        <ProjectLinksSection :project="project" :detected="details?.detectedLinks ?? []" class="rise" style="--i: 7" />
+      </div>
 
       <DetailSection v-if="project.children.length" title="Sub-projects" :icon="FolderTree" class="wide rise" style="--i: 9">
         <ul class="children">
@@ -305,6 +309,12 @@ a.crumb:hover {
 
 .wide {
   grid-column: 1 / -1;
+}
+
+.column {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
 }
 
 .link {

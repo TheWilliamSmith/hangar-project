@@ -27,9 +27,9 @@ const makefile: ProjectMakefile = {
   truncated: false,
 }
 
-function mount(runCommands: string[] = []) {
+function mount(runCommands: string[] = [], file: ProjectMakefile = makefile) {
   return mountSuspended(ProjectMakefileSection, {
-    props: { project: project({ id: 'stack', name: 'stack', runCommands }), makefile, suggestions: ['pnpm dev'] },
+    props: { project: project({ id: 'stack', name: 'stack', runCommands }), makefile: file, suggestions: ['pnpm dev'] },
   })
 }
 
@@ -80,5 +80,29 @@ describe('ProjectMakefileSection', () => {
 
     const full = await mount(['a', 'b', 'c', 'd'])
     expect(full.findAll('[data-testid="add-make-target"]').every(button => button.attributes('disabled') !== undefined)).toBe(true)
+  })
+
+  it('pages the targets ten at a time', async () => {
+    const targets = Array.from({ length: 12 }, (_, index) => ({ name: `t${index + 1}`, description: null, recipe: [] }))
+    const wrapper = await mount([], { file: 'Makefile', targets, truncated: false })
+    const names = () => wrapper.findAll('.target-name').map(name => name.text())
+
+    expect(names()).toEqual(targets.slice(0, 10).map(target => target.name))
+    expect(wrapper.find('.pagination-range').text()).toBe('1–10 of 12')
+    expect(wrapper.findAll('[data-testid="make-target"]').map(row => row.attributes('style'))).toEqual(targets.slice(0, 10).map((_, index) => `--row: ${index};`))
+    expect(wrapper.find('.targets').classes()).not.toContain('cascade-restart')
+
+    await wrapper.find('[data-testid="next-page"]').trigger('click')
+
+    expect(names()).toEqual(['t11', 't12'])
+    expect(wrapper.find('.targets').classes()).toContain('cascade-restart')
+    expect(wrapper.findAll('[data-testid="make-target"]').every(row => row.classes('cascade'))).toBe(true)
+    expect(wrapper.find('.target .tag').exists()).toBe(false)
+  })
+
+  it('does not page ten targets or less', async () => {
+    const wrapper = await mount()
+
+    expect(wrapper.find('[data-testid="pagination"]').exists()).toBe(false)
   })
 })

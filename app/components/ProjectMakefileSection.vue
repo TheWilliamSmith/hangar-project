@@ -9,6 +9,7 @@ import { counted } from '../utils/details'
 import { errorMessage } from '../utils/projects'
 import { makeCommand, withRunCommand } from '../utils/run'
 import DetailSection from './DetailSection.vue'
+import PaginationBar from './PaginationBar.vue'
 
 const props = defineProps<{
   project: Project
@@ -23,6 +24,8 @@ const emit = defineEmits<{
 const { update } = useProjects()
 const pending = ref(false)
 const error = ref<string | null>(null)
+
+const { page, browsed, pages, offset, visible, range } = usePagination(() => props.makefile.targets)
 
 const planned = computed(() => plannedRunCommands(props.project.runCommands, props.suggestions))
 const full = computed(() => planned.value.length >= MAX_RUN_COMMANDS)
@@ -57,13 +60,19 @@ async function addToRun(target: string): Promise<void> {
 
     <p v-if="error" class="field-error" role="alert">{{ error }}</p>
 
-    <ul v-if="makefile.targets.length" class="targets">
-      <li v-for="(target, index) in makefile.targets" :key="target.name" class="target" data-testid="make-target">
+    <ul v-if="makefile.targets.length" class="targets" :class="{ 'cascade-restart': browsed }">
+      <li
+        v-for="(target, index) in visible"
+        :key="target.name"
+        class="target cascade"
+        :style="{ '--row': index }"
+        data-testid="make-target"
+      >
         <details class="target-body">
           <summary class="target-head">
             <ChevronRight :size="14" class="chevron" />
             <code class="target-name mono">{{ target.name }}</code>
-            <span v-if="index === 0" class="tag" title="Runs when make is called without a target">default</span>
+            <span v-if="offset + index === 0" class="tag" title="Runs when make is called without a target">default</span>
             <span v-if="target.description" class="target-description">{{ target.description }}</span>
           </summary>
           <pre v-if="target.recipe.length" class="recipe mono" data-testid="make-recipe">{{ target.recipe.join('\n') }}</pre>
@@ -97,6 +106,7 @@ async function addToRun(target: string): Promise<void> {
     </ul>
 
     <p v-else class="muted">No target found in {{ makefile.file }}.</p>
+    <PaginationBar v-model:page="page" :pages="pages" :range="range" label="Makefile targets" />
     <p v-if="makefile.truncated" class="muted">Only the first {{ makefile.targets.length }} targets are shown.</p>
   </DetailSection>
 </template>

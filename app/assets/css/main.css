@@ -507,6 +507,15 @@ select {
   animation-delay: calc(min(var(--i, 0), 14) * var(--stagger));
 }
 
+.cascade {
+  animation: rise var(--duration-slow) var(--ease-out) backwards;
+  animation-delay: calc((min(var(--i, 0), 14) + min(var(--row, 0), 14)) * var(--stagger));
+}
+
+.cascade-restart {
+  --i: 0;
+}
+
 .pop {
   animation: pop var(--duration-base) var(--ease-out) backwards;
 }

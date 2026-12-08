@@ -5,6 +5,7 @@ import type { PackageManifest } from '../../shared/types/details'
 import type { NodeVersionHint } from '../../shared/types/node-version'
 import { dependencySummary, NODE_SOURCE_LABELS, nodeVersionConflict, packageTitle } from '../utils/details'
 import DetailSection from './DetailSection.vue'
+import PaginationBar from './PaginationBar.vue'
 import SkeletonFacts from './SkeletonFacts.vue'
 
 const props = withDefaults(defineProps<{
@@ -17,6 +18,7 @@ const props = withDefaults(defineProps<{
 })
 
 const conflict = computed(() => nodeVersionConflict(props.nodeVersions))
+const { page, browsed, pages, visible, range } = usePagination(() => props.manifest?.scripts ?? [])
 </script>
 
 <template>
@@ -50,7 +52,7 @@ const conflict = computed(() => nodeVersionConflict(props.nodeVersions))
         </template>
       </dl>
       <template v-if="manifest">
-        <table v-if="manifest.scripts.length" class="scripts">
+        <table v-if="manifest.scripts.length" class="scripts" :class="{ 'cascade-restart': browsed }">
           <thead>
             <tr>
               <th class="mono-label">Script</th>
@@ -58,13 +60,14 @@ const conflict = computed(() => nodeVersionConflict(props.nodeVersions))
             </tr>
           </thead>
           <tbody>
-            <tr v-for="script in manifest.scripts" :key="script.name" data-testid="script">
+            <tr v-for="(script, index) in visible" :key="script.name" class="cascade" :style="{ '--row': index }" data-testid="script">
               <td class="mono name">{{ script.name }}</td>
               <td class="mono command" :title="script.command">{{ script.command }}</td>
             </tr>
           </tbody>
         </table>
         <p v-else class="muted">No scripts.</p>
+        <PaginationBar v-model:page="page" :pages="pages" :range="range" label="Scripts" />
       </template>
       <p v-else class="muted">No package.json in this folder.</p>
     </template>

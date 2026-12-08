@@ -27,4 +27,25 @@ describe('PackageDetailsSection', () => {
     expect(wrapper.find('.facts').exists()).toBe(false)
     expect(wrapper.text()).toContain('No package.json in this folder.')
   })
+
+  it('pages the scripts ten at a time', async () => {
+    const scripts = Array.from({ length: 15 }, (_, index) => ({ name: `s${index + 1}`, command: `echo ${index + 1}` }))
+    const wrapper = await mountSuspended(PackageDetailsSection, {
+      props: {
+        manifest: { name: 'api', version: null, description: null, packageManager: null, node: null, volta: null, homepage: null, bugs: null, scripts, dependencies: 0, devDependencies: 0 },
+      },
+    })
+    const names = () => wrapper.findAll('[data-testid="script"] .name').map(name => name.text())
+
+    expect(names()).toHaveLength(10)
+    expect(wrapper.find('[data-testid="script"]').classes()).toContain('cascade')
+    expect(wrapper.findAll('[data-testid="script"]')[3]?.attributes('style')).toBe('--row: 3;')
+
+    await wrapper.find('[data-testid="next-page"]').trigger('click')
+
+    expect(wrapper.find('.scripts').classes()).toContain('cascade-restart')
+
+    expect(names()).toEqual(['s11', 's12', 's13', 's14', 's15'])
+    expect(wrapper.find('.pagination-range').text()).toBe('11–15 of 15')
+  })
 })
