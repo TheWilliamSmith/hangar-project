@@ -1,6 +1,7 @@
 import type { Project, ProjectNode } from '../../../shared/types/project'
 import type { PaletteEntry } from '../../types/layout/search'
 import { openedTime } from '../project/projects'
+import { nameScore } from '../ui/match'
 
 export function paletteEntries(nodes: ProjectNode[], trail: string[] = []): PaletteEntry[] {
   return nodes.flatMap(node => [
@@ -16,26 +17,14 @@ function compareDefault(a: PaletteEntry, b: PaletteEntry): number {
 }
 
 function score(entry: PaletteEntry, query: string): number | null {
-  const name = entry.project.name.toLowerCase()
-  if (name === query) {
-    return 0
-  }
-  if (name.startsWith(query)) {
-    return 1
-  }
-  if (name.split(/[\s._-]+/).some(word => word.startsWith(query))) {
-    return 2
-  }
-  if (name.includes(query)) {
-    return 3
+  const byName = nameScore(entry.project.name, query)
+  if (byName !== null) {
+    return byName
   }
   if (entry.project.tags.some(tag => tag.includes(query)) || entry.trail.some(part => part.toLowerCase().includes(query))) {
-    return 4
-  }
-  if (entry.project.path.toLowerCase().includes(query)) {
     return 5
   }
-  return null
+  return entry.project.path.toLowerCase().includes(query) ? 6 : null
 }
 
 export function searchEntries(entries: PaletteEntry[], query: string, limit: number): PaletteEntry[] {

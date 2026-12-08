@@ -4,6 +4,8 @@ import ProjectFormDialog from '../../../../../app/components/project/dialogs/Pro
 import { project } from '../../../fixtures'
 
 const baseProps = { open: true, project: null, groups: [], pending: false, error: null }
+const group = { id: 'group', name: 'group', path: '/Users/dev/group', trail: [] }
+const web = { id: 'web', name: 'web', path: '/Users/dev/web', trail: [] }
 
 function field(name: string): HTMLInputElement | HTMLSelectElement {
   const element = document.body.querySelector<HTMLInputElement | HTMLSelectElement>(`[name="${name}"]`)
@@ -32,12 +34,15 @@ describe('ProjectFormDialog', () => {
 
   it('emits a normalized payload for a new project', async () => {
     const wrapper = await mountSuspended(ProjectFormDialog, {
-      props: { ...baseProps, groups: [{ id: 'group', label: 'group' }] },
+      props: { ...baseProps, groups: [group, web] },
     })
 
     await type('path', '/Users/dev/group/api')
     field('path').dispatchEvent(new Event('blur'))
-    await type('parentId', 'group')
+    field('parentId').dispatchEvent(new Event('focus'))
+    await type('parentId', 'gro')
+    await new Promise(resolve => setTimeout(resolve))
+    document.body.querySelector<HTMLElement>('[data-testid="group-result"]')?.click()
     await type('tags', 'Nuxt, api')
     await submit()
 
@@ -53,21 +58,32 @@ describe('ProjectFormDialog', () => {
     await submit()
 
     expect(wrapper.emitted('submit')).toBeUndefined()
-    expect(document.body.textContent).toContain('Path must be absolute')
+    expect(document.body.textContent).toContain('Path must be absolute or start with ~/')
     expect(document.body.textContent).toContain('Name is required')
   })
 
   it('prefills the form when editing', async () => {
     const editing = project({ id: 'api', name: 'api', path: '/Users/dev/group/api', parentId: 'group', tags: ['nuxt'], pinned: true })
     await mountSuspended(ProjectFormDialog, {
-      props: { ...baseProps, project: editing, groups: [{ id: 'group', label: 'group' }, { id: 'web', label: '\u00A0\u00A0\u00A0web' }] },
+      props: { ...baseProps, project: editing, groups: [group, web] },
     })
 
     expect(field('name').value).toBe('api')
     expect(field('tags').value).toBe('nuxt')
     expect(field('parentId').value).toBe('group')
-    expect([...field('parentId').querySelectorAll('option')].map(option => option.value)).toEqual(['', 'group', 'web'])
     expect(document.body.textContent).toContain('Save changes')
+  })
+
+  it('suggests the group whose folder contains the project folder', async () => {
+    const wrapper = await mountSuspended(ProjectFormDialog, { props: { ...baseProps, groups: [web, group] } })
+
+    await type('path', '~/group/api')
+    await new Promise(resolve => setTimeout(resolve))
+    document.body.querySelector<HTMLElement>('[data-testid="group-suggestion"]')?.click()
+    await type('name', 'api')
+    await submit()
+
+    expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({ path: '~/group/api', parentId: 'group' })
   })
 
   it('shows the server error', async () => {

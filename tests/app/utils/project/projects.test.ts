@@ -43,14 +43,15 @@ describe('project utils', () => {
     expect(computeProjectStats(tree, now)).toEqual({ projects: 5, groups: 2, pinned: 2, openedThisWeek: 1 })
   })
 
-  it('lists group options indented by depth', () => {
-    expect(groupOptions(tree, null).map(option => option.label)).toEqual([
-      'group',
-      '\u00A0\u00A0\u00A0api',
-      '\u00A0\u00A0\u00A0web',
-      '\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0ui',
-      'solo',
+  it('lists group options in tree order with their path and parent trail', () => {
+    expect(groupOptions(tree, null).map(option => [option.name, option.trail])).toEqual([
+      ['group', []],
+      ['api', ['group']],
+      ['web', ['group']],
+      ['ui', ['group', 'web']],
+      ['solo', []],
     ])
+    expect(groupOptions(tree, null)[3]?.path).toBe('/dev/group/web/ui')
   })
 
   it('excludes the edited project and its descendants from group options', () => {

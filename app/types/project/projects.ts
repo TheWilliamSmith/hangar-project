@@ -10,7 +10,13 @@ export interface ProjectStats {
 
 export interface GroupOption {
   id: string
-  label: string
+  name: string
+  path: string
+  trail: string[]
+}
+
+export interface RankedGroup extends GroupOption {
+  fits: boolean
 }
 
 export interface CardGroup {

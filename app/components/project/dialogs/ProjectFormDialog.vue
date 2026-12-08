@@ -3,8 +3,10 @@ import { computed, reactive, ref, watch } from 'vue'
 import { createProjectSchema, type CreateProjectInput } from '../../../../shared/schemas/project'
 import type { Project } from '../../../../shared/types/project'
 import type { GroupOption } from '../../../types/project/projects'
+import { closestGroup } from '../../../utils/project/groups'
 import { folderName, parseTagInput } from '../../../utils/project/projects'
 import AppDialog from '../../ui/AppDialog.vue'
+import GroupCombobox from './GroupCombobox.vue'
 
 type Field = 'name' | 'path' | 'parentId' | 'tags'
 
@@ -25,6 +27,7 @@ const form = reactive({ name: '', path: '', parentId: '', tags: '', pinned: fals
 const fieldErrors = ref<Partial<Record<Field, string>>>({})
 
 const editing = computed(() => props.project !== null)
+const suggestion = computed(() => (form.parentId ? null : closestGroup(props.groups, form.path)))
 
 watch(
   () => props.open,
@@ -107,17 +110,16 @@ function submit(): void {
         <span v-if="fieldErrors.name" class="field-error">{{ fieldErrors.name }}</span>
       </label>
 
-      <label class="field">
+      <div class="field">
         <span class="field-label">Group</span>
-        <select v-model="form.parentId" name="parentId" class="input">
-          <option value="">No group</option>
-          <option v-for="group in groups" :key="group.id" :value="group.id">
-            {{ group.label }}
-          </option>
-        </select>
+        <GroupCombobox v-model="form.parentId" :groups="groups" :folder="form.path" :invalid="Boolean(fieldErrors.parentId)" />
         <span v-if="fieldErrors.parentId" class="field-error">{{ fieldErrors.parentId }}</span>
+        <span v-else-if="suggestion" class="field-hint">
+          Its folder is inside {{ suggestion.name }}.
+          <button type="button" class="suggest" data-testid="group-suggestion" @click="form.parentId = suggestion.id">Put it in {{ suggestion.name }}</button>
+        </span>
         <span v-else class="field-hint">Any project can be a group. Its folder must contain this project folder.</span>
-      </label>
+      </div>
 
       <label class="field">
         <span class="field-label">Tags</span>
@@ -179,6 +181,22 @@ function submit(): void {
 .toggle input {
   margin-top: 3px;
   accent-color: var(--color-accent);
+}
+
+.suggest {
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.suggest:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .footer {

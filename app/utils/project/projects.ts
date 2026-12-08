@@ -4,7 +4,7 @@ import { homeOf } from '../../../shared/utils/home'
 import type { CardGroup, GroupOption, ProjectMetaOptions, ProjectStats } from '../../types/project/projects'
 import type { ProjectSort } from '../settings/projects'
 import { formatWhen } from '../ui/format'
-import { flattenNodes, flattenTree } from '../ui/tree'
+import { flattenNodes } from '../ui/tree'
 
 export const PROJECT_VIEWS = ['table', 'cards'] as const
 
@@ -96,9 +96,10 @@ export function groupOptions(nodes: ProjectNode[], excludedId: string | null): G
     excluded.add(target.id)
     descendantIds(target).forEach(id => excluded.add(id))
   }
-  return flattenTree(nodes)
-    .filter(item => !excluded.has(item.node.id))
-    .map(item => ({ id: item.node.id, label: `${'\u00A0'.repeat(item.depth * 3)}${item.node.name}` }))
+  const walk = (list: ProjectNode[], trail: string[]): GroupOption[] => list.flatMap(node => (excluded.has(node.id)
+    ? []
+    : [{ id: node.id, name: node.name, path: node.path, trail }, ...walk(node.children, [...trail, node.name])]))
+  return walk(nodes, [])
 }
 
 type ExtraTerms = (project: Project) => string[]
