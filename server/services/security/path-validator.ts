@@ -1,5 +1,6 @@
 import { realpath, stat } from 'node:fs/promises'
 import { isAbsolute, sep } from 'node:path'
+import { expandHome, homeOf } from '../../../shared/utils/home'
 import { DomainError } from '../../errors/domain-error'
 import type { PathValidator } from '../../types/project'
 
@@ -20,11 +21,15 @@ async function canonical(path: string): Promise<string | null> {
   }
 }
 
-export function createPathValidator(projectsRoot: string): PathValidator {
+export function createPathValidator(projectsRoot: string, home: string | null = homeOf(projectsRoot)): PathValidator {
   return {
-    async resolve(path: string): Promise<string> {
+    async resolve(input: string): Promise<string> {
+      const path = expandHome(input, home)
+      if (path === null) {
+        throw invalid('Hangar cannot tell which folder ~ stands for: use the full path')
+      }
       if (!isAbsolute(path)) {
-        throw invalid('Path must be absolute')
+        throw invalid('Path must be absolute or start with ~/')
       }
       if (path.split(sep).includes('..')) {
         throw invalid('Path must not contain ".." segments')

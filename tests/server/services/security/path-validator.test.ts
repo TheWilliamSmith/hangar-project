@@ -29,10 +29,33 @@ describe('createPathValidator', () => {
   })
 
   it.each([
-    ['a relative path', 'dev/hangar', 'Path must be absolute'],
+    ['a relative path', 'dev/hangar', 'Path must be absolute or start with ~/'],
+    ['a home path of another user', '~other/hangar', 'Path must be absolute or start with ~/'],
     ['a ".." segment', '/x/../y', 'Path must not contain ".." segments'],
   ])('rejects %s', async (_, path, message) => {
     await expect(validator.resolve(path)).rejects.toMatchObject({ kind: 'invalid_path', message })
+  })
+
+  it('expands ~ to the home folder before checking the path', async () => {
+    const home = createPathValidator(fixture.root, fixture.root)
+
+    await expect(home.resolve('~/group/api')).resolves.toBe(fixture.dir('group', 'api'))
+    await expect(home.resolve('~/hangar/')).resolves.toBe(fixture.dir('hangar'))
+  })
+
+  it('keeps every check on an expanded home path', async () => {
+    const home = createPathValidator(fixture.root, fixture.root)
+
+    await expect(home.resolve('~/../outside')).rejects.toMatchObject({ message: 'Path must not contain ".." segments' })
+    await expect(home.resolve('~/escape')).rejects.toMatchObject({ message: 'Path must be inside the projects root' })
+    await expect(home.resolve('~')).rejects.toMatchObject({ message: 'Path must be inside the projects root' })
+  })
+
+  it('refuses ~ when the projects root is not inside a home folder', async () => {
+    await expect(validator.resolve('~/hangar')).rejects.toMatchObject({
+      kind: 'invalid_path',
+      message: 'Hangar cannot tell which folder ~ stands for: use the full path',
+    })
   })
 
   it('rejects a traversal out of the root', async () => {

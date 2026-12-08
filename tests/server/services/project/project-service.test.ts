@@ -32,6 +32,14 @@ describe('ProjectService', () => {
   }
 
   describe('create', () => {
+    it('stores a path typed from the home folder as its full path', async () => {
+      const fromHome = createProjectService(createProjectRepository(database.prisma), createPathValidator(fixture.root, fixture.root))
+
+      const project = await fromHome.create({ name: 'group', path: '~/group', parentId: null, pinned: false, tags: [] })
+
+      expect(project.path).toBe(fixture.dir('group'))
+    })
+
     it('stores the canonical path and returns the project', async () => {
       const project = await service.create({
         name: 'hangar',

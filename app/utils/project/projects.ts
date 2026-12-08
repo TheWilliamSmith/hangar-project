@@ -1,5 +1,6 @@
 import type { ProjectInsight } from '../../../shared/types/insight'
 import type { Project, ProjectNode } from '../../../shared/types/project'
+import { homeOf } from '../../../shared/utils/home'
 import type { CardGroup, GroupOption, ProjectMetaOptions, ProjectStats } from '../../types/project/projects'
 import type { ProjectSort } from '../settings/projects'
 import { formatWhen } from '../ui/format'
@@ -125,7 +126,8 @@ export function filterProjectTree(nodes: ProjectNode[], query: string, extraTerm
 export const EMPTY_INSIGHT: ProjectInsight = { stacks: [], branch: null, remote: null }
 
 export function displayPath(path: string): string {
-  return path.replace(/^\/(?:Users|home)\/[^/]+(?=\/|$)/, '~')
+  const home = homeOf(path)
+  return home ? `~${path.slice(home.length)}` : path
 }
 
 export function projectMeta(project: Project, { branch, opened, now, dates }: ProjectMetaOptions): string {

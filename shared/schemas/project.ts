@@ -1,3 +1,4 @@
+import { isHomeRelative } from '../utils/home'
 import { projectLinksSchema } from './links'
 import { projectNotesSchema } from './notes'
 import { runCommandsSchema } from './run'
@@ -18,7 +19,7 @@ export const projectFields = {
     .trim()
     .min(1, 'Path is required')
     .max(1024)
-    .refine(value => value.startsWith('/'), 'Path must be absolute'),
+    .refine(value => value.startsWith('/') || isHomeRelative(value), 'Path must be absolute or start with ~/'),
   parentId: z.string().min(1).nullable(),
   pinned: z.boolean(),
   tags: z

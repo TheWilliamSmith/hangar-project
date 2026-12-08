@@ -85,13 +85,13 @@ function submit(): void {
           name="path"
           class="input mono"
           :class="{ invalid: fieldErrors.path }"
-          placeholder="/Users/you/dev/my-project"
+          placeholder="~/dev/my-project"
           autocomplete="off"
           spellcheck="false"
           @blur="fillName"
         >
         <span v-if="fieldErrors.path" class="field-error">{{ fieldErrors.path }}</span>
-        <span v-else class="field-hint">Absolute path inside your projects root.</span>
+        <span v-else class="field-hint">Full path or ~/… inside your projects root.</span>
       </label>
 
       <label class="field">

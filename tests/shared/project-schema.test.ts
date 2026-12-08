@@ -13,9 +13,14 @@ describe('createProjectSchema', () => {
     })
   })
 
+  it('accepts a path from the home folder', () => {
+    expect(createProjectSchema.parse({ name: 'ci', path: '~/Work/ci-components' }).path).toBe('~/Work/ci-components')
+  })
+
   it.each([
     ['an empty name', { name: ' ', path: '/dev/hangar' }],
     ['a relative path', { name: 'hangar', path: 'dev/hangar' }],
+    ['a home path of another user', { name: 'hangar', path: '~other/hangar' }],
     ['a tag with a comma', { name: 'hangar', path: '/dev/hangar', tags: ['a,b'] }],
     ['an empty parent id', { name: 'hangar', path: '/dev/hangar', parentId: '' }],
   ])('rejects %s', (_, input) => {
