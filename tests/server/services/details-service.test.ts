@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { DomainError } from '../../../server/errors/domain-error'
 import { createProjectRepository } from '../../../server/repositories/project-repository'
 import { createDetailsService } from '../../../server/services/details-service'
-import type { FileInspector, MakefileReader, ManifestReader } from '../../../server/types/details'
+import type { FileInspector, MakefileReader, ManifestReader, NodeVersionReader, ReadmeReader } from '../../../server/types/details'
 import type { GitInspector, ProjectInspector } from '../../../server/types/insight'
 import type { PathValidator } from '../../../server/types/project'
 import type { RunDetector } from '../../../server/types/run'
@@ -37,7 +37,8 @@ describe('DetailsService', () => {
     version: '1.0.0',
     description: null,
     packageManager: 'pnpm@10.0.0',
-    node: null,
+    node: '>=24',
+    volta: '24.1.0',
     homepage: 'https://gitlab.com/me/api#readme',
     bugs: null,
     scripts: [{ name: 'dev', command: 'nest start --watch' }],
@@ -58,9 +59,12 @@ describe('DetailsService', () => {
   const runs: RunDetector = { detect: async () => ['pnpm dev'] }
   const makefile = { file: 'Makefile', targets: [{ name: 'up', description: 'Start', recipe: ['docker compose up'] }], truncated: false }
   const makefiles: MakefileReader = { read: async () => makefile }
+  const readme = { file: 'README.md', blocks: [{ type: 'paragraph' as const, children: [{ type: 'text' as const, value: 'Hello' }] }], truncated: false }
+  const readmes: ReadmeReader = { read: async () => readme }
+  const nodeVersions: NodeVersionReader = { read: async () => [{ source: '.nvmrc', version: '24' }] }
 
   function service() {
-    return createDetailsService(createProjectRepository(database.prisma), paths, inspect, git, manifests, files, runs, makefiles)
+    return createDetailsService(createProjectRepository(database.prisma), paths, inspect, git, manifests, files, runs, makefiles, readmes, nodeVersions)
   }
 
   it('gathers every detail from the resolved project folder', async () => {
@@ -79,6 +83,8 @@ describe('DetailsService', () => {
       ],
       runSuggestions: ['pnpm dev'],
       makefile,
+      readme,
+      nodeVersions: [{ source: '.nvmrc', version: '24' }, { source: 'volta', version: '24.1.0' }, { source: 'engines', version: '>=24' }],
     })
     expect(inspected).toEqual(['/real/dev/api'])
   })
@@ -95,6 +101,8 @@ describe('DetailsService', () => {
       detectedLinks: [],
       runSuggestions: [],
       makefile: null,
+      readme: null,
+      nodeVersions: [],
     })
   })
 

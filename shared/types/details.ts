@@ -1,6 +1,8 @@
 import type { ProjectInsight } from './insight'
 import type { ProjectLink } from './links'
 import type { ProjectMakefile } from './makefile'
+import type { NodeVersionHint } from './node-version'
+import type { ProjectReadme } from './readme'
 
 export const PROJECT_FILES = [
   'readme',
@@ -29,6 +31,7 @@ export interface PackageManifest {
   description: string | null
   packageManager: string | null
   node: string | null
+  volta: string | null
   homepage: string | null
   bugs: string | null
   scripts: PackageScript[]
@@ -56,4 +59,6 @@ export interface ProjectDetails {
   detectedLinks: ProjectLink[]
   runSuggestions: string[]
   makefile: ProjectMakefile | null
+  readme: ProjectReadme | null
+  nodeVersions: NodeVersionHint[]
 }

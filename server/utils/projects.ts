@@ -11,6 +11,8 @@ import { createChangesService } from '../services/changes-service'
 import { createDetailsService } from '../services/details-service'
 import { createFileInspector } from '../services/file-inspector'
 import { createMakefileReader } from '../services/makefile-reader'
+import { createNodeVersionReader } from '../services/node-version-reader'
+import { createReadmeReader } from '../services/readme-reader'
 import { createManifestReader } from '../services/manifest-reader'
 import { createWorkingTreeInspector } from '../services/working-tree-inspector'
 import { createStackDetector } from '../services/stack-detector'
@@ -76,6 +78,8 @@ export function useDetailsService(event: H3Event): DetailsService {
     createFileInspector(),
     createRunDetector(manifests),
     createMakefileReader(),
+    createReadmeReader(),
+    createNodeVersionReader(),
   )
 }
 

@@ -54,3 +54,30 @@ export async function readFileTail(path: string, maxBytes: number): Promise<stri
     return null
   }
 }
+
+export interface FileHead {
+  content: string
+  truncated: boolean
+}
+
+export async function readFileHead(path: string, maxBytes: number): Promise<FileHead | null> {
+  try {
+    const entry = await lstat(path)
+    if (!entry.isFile()) {
+      return null
+    }
+    const length = Math.min(entry.size, maxBytes)
+    const handle = await open(path, 'r')
+    try {
+      const buffer = Buffer.alloc(length)
+      const { bytesRead } = await handle.read(buffer, 0, length, 0)
+      return { content: buffer.subarray(0, bytesRead).toString('utf8'), truncated: entry.size > maxBytes }
+    }
+    finally {
+      await handle.close()
+    }
+  }
+  catch {
+    return null
+  }
+}

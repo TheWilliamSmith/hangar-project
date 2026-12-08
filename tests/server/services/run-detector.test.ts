@@ -13,6 +13,7 @@ function manifest(scripts: string[], packageManager: string | null = null): Pack
     description: null,
     packageManager,
     node: null,
+    volta: null,
     homepage: null,
     bugs: null,
     scripts: scripts.map(name => ({ name, command: `run ${name}` })),

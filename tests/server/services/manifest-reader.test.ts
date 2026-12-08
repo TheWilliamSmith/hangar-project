@@ -32,6 +32,7 @@ describe('createManifestReader', () => {
       description: '  A demo app  ',
       packageManager: 'pnpm@10.0.0',
       engines: { node: '>=24' },
+      volta: { node: '24.1.0' },
       scripts: { dev: 'nuxt dev', test: 'vitest', broken: 42 },
       dependencies: { nuxt: '^4.0.0', vue: '^3.5.0' },
       devDependencies: { vitest: '^4.0.0' },
@@ -43,6 +44,7 @@ describe('createManifestReader', () => {
       description: 'A demo app',
       packageManager: 'pnpm@10.0.0',
       node: '>=24',
+      volta: '24.1.0',
       homepage: null,
       bugs: null,
       scripts: [{ name: 'dev', command: 'nuxt dev' }, { name: 'test', command: 'vitest' }],
@@ -52,7 +54,7 @@ describe('createManifestReader', () => {
   })
 
   it('ignores fields with unexpected types', async () => {
-    const path = await folder('odd', JSON.stringify({ name: 12, engines: 'node', scripts: [], dependencies: 'none' }))
+    const path = await folder('odd', JSON.stringify({ name: 12, engines: 'node', volta: 'node', scripts: [], dependencies: 'none' }))
 
     await expect(read(path)).resolves.toEqual({
       name: null,
@@ -60,6 +62,7 @@ describe('createManifestReader', () => {
       description: null,
       packageManager: null,
       node: null,
+      volta: null,
       homepage: null,
       bugs: null,
       scripts: [],

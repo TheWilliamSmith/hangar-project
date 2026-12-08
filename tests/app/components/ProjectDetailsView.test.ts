@@ -22,6 +22,7 @@ const details: ProjectDetails = {
     description: 'Public API',
     packageManager: 'pnpm@10.0.0',
     node: '>=24',
+    volta: null,
     homepage: null,
     bugs: null,
     scripts: [{ name: 'dev', command: 'nest start --watch' }, { name: 'test', command: 'vitest' }],
@@ -33,6 +34,8 @@ const details: ProjectDetails = {
   detectedLinks: [{ label: 'Repository', url: 'https://github.com/me/api', icon: 'github' }],
   runSuggestions: ['pnpm dev', 'docker compose up'],
   makefile: { file: 'Makefile', targets: [{ name: 'up', description: 'Start the stack', recipe: ['docker compose up -d'] }], truncated: false },
+  readme: { file: 'README.md', blocks: [{ type: 'heading', depth: 1, children: [{ type: 'text', value: 'Public API' }] }], truncated: false },
+  nodeVersions: [{ source: '.nvmrc', version: '24.1.0' }, { source: 'engines', version: '>=24' }],
 }
 
 function mount(overrides: Partial<{ details: ProjectDetails | null, project: typeof api }> = {}) {
@@ -128,5 +131,18 @@ describe('ProjectDetailsView', () => {
     expect(wrapper.find('[role="status"]').text()).toContain('cannot read this folder')
     expect(wrapper.text()).toContain('Not a git repository.')
     expect(wrapper.text()).toContain('No package.json in this folder.')
+  })
+
+  it('shows the README and the expected Node versions', async () => {
+    const wrapper = await mount()
+
+    expect(wrapper.find('[data-testid="readme"]').text()).toBe('Public API')
+    expect(wrapper.findAll('[data-testid="node-version"]').map(item => item.find('.mono').text())).toEqual(['24.1.0', '>=24'])
+  })
+
+  it('hides the README section when the project has none', async () => {
+    const wrapper = await mount({ details: { ...details, readme: null } })
+
+    expect(wrapper.find('[data-testid="readme"]').exists()).toBe(false)
   })
 })

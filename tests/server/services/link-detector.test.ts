@@ -8,6 +8,7 @@ const manifest: PackageManifest = {
   description: null,
   packageManager: null,
   node: null,
+  volta: null,
   homepage: null,
   bugs: null,
   scripts: [],

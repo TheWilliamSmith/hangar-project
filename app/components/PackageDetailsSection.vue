@@ -1,49 +1,73 @@
 <script setup lang="ts">
-import { Package } from 'lucide-vue-next'
+import { Package, TriangleAlert } from 'lucide-vue-next'
+import { computed } from 'vue'
 import type { PackageManifest } from '../../shared/types/details'
-import { dependencySummary, packageTitle } from '../utils/details'
+import type { NodeVersionHint } from '../../shared/types/node-version'
+import { dependencySummary, NODE_SOURCE_LABELS, nodeVersionConflict, packageTitle } from '../utils/details'
 import DetailSection from './DetailSection.vue'
 import SkeletonFacts from './SkeletonFacts.vue'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   manifest: PackageManifest | null
+  nodeVersions?: NodeVersionHint[]
   loading?: boolean
 }>(), {
+  nodeVersions: () => [],
   loading: false,
 })
+
+const conflict = computed(() => nodeVersionConflict(props.nodeVersions))
 </script>
 
 <template>
   <DetailSection title="Package" :icon="Package">
     <SkeletonFacts v-if="loading" :rows="4" />
-    <template v-else-if="manifest">
-      <dl class="facts">
-        <dt>Package</dt>
-        <dd class="mono">{{ packageTitle(manifest) ?? 'Unnamed' }}</dd>
-        <dt>Package manager</dt>
-        <dd class="mono">{{ manifest.packageManager ?? 'Not pinned' }}</dd>
+    <template v-else>
+      <dl v-if="manifest || nodeVersions.length" class="facts">
+        <template v-if="manifest">
+          <dt>Package</dt>
+          <dd class="mono">{{ packageTitle(manifest) ?? 'Unnamed' }}</dd>
+          <dt>Package manager</dt>
+          <dd class="mono">{{ manifest.packageManager ?? 'Not pinned' }}</dd>
+        </template>
         <dt>Node</dt>
-        <dd class="mono">{{ manifest.node ?? 'Any version' }}</dd>
-        <dt>Dependencies</dt>
-        <dd>{{ dependencySummary(manifest) }}</dd>
+        <dd>
+          <div v-if="nodeVersions.length" class="node-versions">
+            <span v-for="hint in nodeVersions" :key="hint.source" class="node-version" data-testid="node-version">
+              <span class="mono">{{ hint.version }}</span>
+              <span class="node-source">{{ NODE_SOURCE_LABELS[hint.source] }}</span>
+            </span>
+            <span v-if="conflict" class="node-conflict" role="status" data-testid="node-conflict">
+              <TriangleAlert :size="13" />
+              These files ask for different versions
+            </span>
+          </div>
+          <span v-else class="muted">Any version</span>
+        </dd>
+        <template v-if="manifest">
+          <dt>Dependencies</dt>
+          <dd>{{ dependencySummary(manifest) }}</dd>
+        </template>
       </dl>
-      <table v-if="manifest.scripts.length" class="scripts">
-        <thead>
-          <tr>
-            <th class="mono-label">Script</th>
-            <th class="mono-label">Command</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="script in manifest.scripts" :key="script.name" data-testid="script">
-            <td class="mono name">{{ script.name }}</td>
-            <td class="mono command" :title="script.command">{{ script.command }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <p v-else class="muted">No scripts.</p>
+      <template v-if="manifest">
+        <table v-if="manifest.scripts.length" class="scripts">
+          <thead>
+            <tr>
+              <th class="mono-label">Script</th>
+              <th class="mono-label">Command</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="script in manifest.scripts" :key="script.name" data-testid="script">
+              <td class="mono name">{{ script.name }}</td>
+              <td class="mono command" :title="script.command">{{ script.command }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-else class="muted">No scripts.</p>
+      </template>
+      <p v-else class="muted">No package.json in this folder.</p>
     </template>
-    <p v-else class="muted">No package.json in this folder.</p>
   </DetailSection>
 </template>
 
@@ -80,5 +104,36 @@ td {
 
 .command {
   color: var(--color-text-muted);
+}
+
+.node-versions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.node-version {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 12.5px;
+}
+
+.node-source {
+  color: var(--color-text-subtle);
+  font-size: 11.5px;
+}
+
+.node-conflict {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--color-warning);
+  font-size: 12.5px;
 }
 </style>

@@ -21,6 +21,7 @@ import PackageDetailsSection from './PackageDetailsSection.vue'
 import ProjectFolderBadge from './ProjectFolderBadge.vue'
 import ProjectLinksSection from './ProjectLinksSection.vue'
 import ProjectMakefileSection from './ProjectMakefileSection.vue'
+import ProjectReadmeSection from './ProjectReadmeSection.vue'
 import ProjectRunSection from './ProjectRunSection.vue'
 import ProjectShortcuts from './ProjectShortcuts.vue'
 import SkeletonFacts from './SkeletonFacts.vue'
@@ -148,6 +149,8 @@ const children = computed(() => props.project.children.map((child) => {
         </ul>
       </DetailSection>
 
+      <ProjectReadmeSection v-if="details?.readme" :readme="details.readme" class="wide rise" style="--i: 5" />
+
       <ProjectRunSection
         :project="project"
         :suggestions="details?.runSuggestions ?? []"
@@ -169,7 +172,7 @@ const children = computed(() => props.project.children.map((child) => {
 
       <ProjectLinksSection :project="project" :detected="details?.detectedLinks ?? []" class="wide rise" style="--i: 7" />
 
-      <PackageDetailsSection :manifest="details?.manifest ?? null" :loading="loading" class="wide rise" style="--i: 8" />
+      <PackageDetailsSection :manifest="details?.manifest ?? null" :node-versions="details?.nodeVersions ?? []" :loading="loading" class="wide rise" style="--i: 8" />
 
       <DetailSection v-if="project.children.length" title="Sub-projects" :icon="FolderTree" class="wide rise" style="--i: 9">
         <ul class="children">
