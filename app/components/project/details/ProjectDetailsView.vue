@@ -18,6 +18,7 @@ import DetailSection from './DetailSection.vue'
 import GitDetailsSection from './GitDetailsSection.vue'
 import PackageDetailsSection from './PackageDetailsSection.vue'
 import ProjectMakefileSection from './ProjectMakefileSection.vue'
+import ProjectNotesSection from './ProjectNotesSection.vue'
 import ProjectRunSection from './ProjectRunSection.vue'
 import ProjectLinksSection from './links/ProjectLinksSection.vue'
 import ProjectReadmeSection from './readme/ProjectReadmeSection.vue'
@@ -91,6 +92,8 @@ const children = computed(() => props.project.children.map((child) => {
     </p>
 
     <div class="grid">
+      <ProjectNotesSection :project="project" :now="now" class="wide rise" />
+
       <DetailSection title="Overview" :icon="Info" class="rise" style="--i: 1">
         <dl class="facts">
           <dt>Folder</dt>

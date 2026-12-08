@@ -161,6 +161,32 @@ describe('ProjectService', () => {
       await expect(database.prisma.project.findUniqueOrThrow({ where: { id: project.id } })).resolves.toMatchObject({ links: '' })
     })
 
+    it('saves notes with the time of the change and clears the time with the notes', async () => {
+      const clock = new Date('2026-12-08T09:00:00.000Z')
+      const timed = createProjectService(createProjectRepository(database.prisma), createPathValidator(fixture.root), () => clock)
+      const project = await timed.create({ name: 'hangar', path: fixture.dir('hangar'), parentId: null, pinned: false, tags: [] })
+
+      expect(project).toMatchObject({ notes: '', notesUpdatedAt: null })
+      await expect(timed.update(project.id, { notes: 'Ship the notes feature' })).resolves.toMatchObject({
+        notes: 'Ship the notes feature',
+        notesUpdatedAt: clock.toISOString(),
+      })
+      await expect(timed.update(project.id, { notes: '' })).resolves.toMatchObject({ notes: '', notesUpdatedAt: null })
+    })
+
+    it('keeps the notes date when other fields or the same notes are saved', async () => {
+      let clock = new Date('2026-12-08T09:00:00.000Z')
+      const timed = createProjectService(createProjectRepository(database.prisma), createPathValidator(fixture.root), () => clock)
+      const project = await timed.create({ name: 'hangar', path: fixture.dir('hangar'), parentId: null, pinned: false, tags: [] })
+      await timed.update(project.id, { notes: 'Remember the cache' })
+
+      clock = new Date('2026-12-09T09:00:00.000Z')
+      await timed.update(project.id, { pinned: true })
+      const same = await timed.update(project.id, { notes: 'Remember the cache' })
+
+      expect(same).toMatchObject({ notes: 'Remember the cache', notesUpdatedAt: '2026-12-08T09:00:00.000Z' })
+    })
+
     it('moves a project into a group and out of it', async () => {
       const group = await createGroup()
       const api = await service.create({ name: 'api', path: fixture.dir('group', 'api'), parentId: null, pinned: false, tags: [] })

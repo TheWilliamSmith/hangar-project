@@ -8,20 +8,22 @@ datasource db {
 }
 
 model Project {
-  id           String    @id @default(cuid())
-  name         String
-  path         String    @unique
-  parentId     String?
-  parent       Project?  @relation("ProjectTree", fields: [parentId], references: [id], onDelete: Cascade)
-  children     Project[] @relation("ProjectTree")
-  pinned       Boolean   @default(false)
-  hideChanges  Boolean   @default(false)
-  tags         String    @default("")
-  links        String    @default("")
-  runCommands  String    @default("")
-  lastOpenedAt DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id             String    @id @default(cuid())
+  name           String
+  path           String    @unique
+  parentId       String?
+  parent         Project?  @relation("ProjectTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children       Project[] @relation("ProjectTree")
+  pinned         Boolean   @default(false)
+  hideChanges    Boolean   @default(false)
+  tags           String    @default("")
+  links          String    @default("")
+  runCommands    String    @default("")
+  notes          String    @default("")
+  notesUpdatedAt DateTime?
+  lastOpenedAt   DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   @@index([parentId])
 }

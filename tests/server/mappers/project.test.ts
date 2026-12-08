@@ -13,6 +13,8 @@ function record(overrides: Partial<ProjectRecord>): ProjectRecord {
     tags: '',
     links: '',
     runCommands: '',
+    notes: '',
+    notesUpdatedAt: null,
     lastOpenedAt: null,
     createdAt: new Date('2026-12-01T10:00:00.000Z'),
     updatedAt: new Date('2026-12-02T10:00:00.000Z'),
@@ -49,6 +51,14 @@ describe('project mapper', () => {
     expect(toProject(record({ runCommands: '' })).runCommands).toEqual([])
     expect(parseRunCommands(JSON.stringify(['pnpm dev\nrm -rf ~']))).toEqual([])
     expect(parseRunCommands('[broken')).toEqual([])
+  })
+
+  it('returns the notes and the date they were last edited', () => {
+    expect(toProject(record({ notes: 'Fix the login bug', notesUpdatedAt: new Date('2026-12-04T10:00:00.000Z') }))).toMatchObject({
+      notes: 'Fix the login bug',
+      notesUpdatedAt: '2026-12-04T10:00:00.000Z',
+    })
+    expect(toProject(record({})).notesUpdatedAt).toBeNull()
   })
 
   it('serializes dates as ISO strings', () => {

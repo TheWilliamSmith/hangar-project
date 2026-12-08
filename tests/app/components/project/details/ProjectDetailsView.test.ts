@@ -54,6 +54,13 @@ describe('ProjectDetailsView', () => {
     expect(wrapper.findAll('[data-testid="stack-badge"]').map(badge => badge.text())).toEqual(['NestJS', 'Docker'])
   })
 
+  it('opens the sections with the project notes', async () => {
+    const wrapper = await mount()
+
+    expect(wrapper.findAll('.detail-title').map(title => title.text())[0]).toBe('Notes')
+    expect(wrapper.find('[data-testid="add-notes"]').exists()).toBe(true)
+  })
+
   it('shows git details with the current branch highlighted', async () => {
     const wrapper = await mount()
     const branches = wrapper.findAll('[data-testid="branch"]')

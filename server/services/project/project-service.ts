@@ -72,6 +72,8 @@ export function createProjectService(
         tags: serializeTags(input.tags),
         links: '',
         runCommands: '',
+        notes: '',
+        notesUpdatedAt: null,
       })
       return toProject(created)
     },
@@ -88,6 +90,7 @@ export function createProjectService(
         path,
         current,
       )
+      const notesChanged = input.notes !== undefined && input.notes !== current.notes
       const updated = await repository.update(id, {
         name: input.name,
         path,
@@ -97,6 +100,7 @@ export function createProjectService(
         tags: input.tags === undefined ? undefined : serializeTags(input.tags),
         links: input.links === undefined ? undefined : serializeList(input.links),
         runCommands: input.runCommands === undefined ? undefined : serializeList(input.runCommands),
+        ...(notesChanged ? { notes: input.notes, notesUpdatedAt: input.notes ? now() : null } : {}),
       })
       return toProject(updated)
     },

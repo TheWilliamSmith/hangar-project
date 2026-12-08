@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createProjectSchema, updateProjectSchema } from '../../shared/schemas/project'
+import { MAX_NOTES_LENGTH } from '../../shared/types/notes'
 
 describe('createProjectSchema', () => {
   it('applies defaults and normalizes values', () => {
@@ -42,5 +43,18 @@ describe('updateProjectSchema', () => {
     })
     expect(updateProjectSchema.safeParse({ links: [{ label: 'x', url: 'javascript:alert(1)', icon: 'link' }] }).success).toBe(false)
     expect(createProjectSchema.parse({ name: 'web', path: '/dev/web', links: [] })).not.toHaveProperty('links')
+  })
+
+  it('normalizes notes and keeps their line breaks', () => {
+    expect(updateProjectSchema.parse({ notes: 'Next: deploy\r\n\tthen tag  \n\n' })).toEqual({ notes: 'Next: deploy\n\tthen tag' })
+    expect(updateProjectSchema.parse({ notes: '   ' })).toEqual({ notes: '' })
+    expect(createProjectSchema.parse({ name: 'web', path: '/dev/web', notes: 'x' })).not.toHaveProperty('notes')
+  })
+
+  it('rejects notes that are too long or hide control characters', () => {
+    expect(updateProjectSchema.safeParse({ notes: 'a'.repeat(MAX_NOTES_LENGTH) }).success).toBe(true)
+    expect(updateProjectSchema.safeParse({ notes: 'a'.repeat(MAX_NOTES_LENGTH + 1) }).success).toBe(false)
+    expect(updateProjectSchema.safeParse({ notes: 'safe\u0000hidden' }).success).toBe(false)
+    expect(updateProjectSchema.safeParse({ notes: 'admin\u202Etxt.exe' }).success).toBe(false)
   })
 })

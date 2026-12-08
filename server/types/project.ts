@@ -13,6 +13,8 @@ export interface ProjectRecord {
   tags: string
   links: string
   runCommands: string
+  notes: string
+  notesUpdatedAt: Date | null
   lastOpenedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -27,6 +29,8 @@ export interface ProjectData {
   tags: string
   links: string
   runCommands: string
+  notes: string
+  notesUpdatedAt: Date | null
 }
 
 export interface ProjectRepository {
