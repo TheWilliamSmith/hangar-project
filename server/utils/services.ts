@@ -95,7 +95,7 @@ export function useChangesService(event?: H3Event): ChangesService {
   return createChangesService(repository, paths, createWorkingTreeInspector(), changeSnapshots)
 }
 
-export function useStatsService(event: H3Event): StatsService {
+export function useStatsService(event?: H3Event): StatsService {
   const { repository, paths } = buildServices(event)
   return createStatsService(repository, paths, histories)
 }

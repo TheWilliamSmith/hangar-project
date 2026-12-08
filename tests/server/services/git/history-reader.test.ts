@@ -102,6 +102,44 @@ describe('createCachedHistoryReader', () => {
     expect(read).toHaveBeenCalledTimes(2)
   })
 
+  it('serves an expired history at once while one background read replaces it', async () => {
+    const { read, cached, advance } = setup()
+    const newer: RepositoryHistory = { headAt: 2, commits: [] }
+    await cached.read('/a')
+    advance(1000)
+    let finish: (value: RepositoryHistory) => void = () => {}
+    read.mockImplementationOnce(() => new Promise((resolve) => {
+      finish = resolve
+    }))
+
+    await expect(cached.read('/a')).resolves.toBe(history)
+    await expect(cached.read('/a')).resolves.toBe(history)
+    expect(read).toHaveBeenCalledTimes(2)
+
+    finish(newer)
+    await vi.waitFor(async () => expect(await cached.read('/a')).toBe(newer))
+    expect(read).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps a cleared history out when a background read finishes late', async () => {
+    const { read, cached, advance } = setup()
+    const stale: RepositoryHistory = { headAt: 0, commits: [] }
+    await cached.read('/a')
+    advance(1000)
+    let finish: (value: RepositoryHistory) => void = () => {}
+    read.mockImplementationOnce(() => new Promise((resolve) => {
+      finish = resolve
+    }))
+    await cached.read('/a')
+
+    cached.clear()
+    await cached.read('/a')
+    finish(stale)
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    await expect(cached.read('/a')).resolves.toBe(history)
+  })
+
   it('reads again after a clear', async () => {
     const { read, cached } = setup()
 

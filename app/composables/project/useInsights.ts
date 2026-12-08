@@ -8,6 +8,7 @@ export function useInsights() {
     key: 'insights',
     server: false,
     lazy: true,
+    dedupe: 'defer',
     default: () => ({}),
   })
 

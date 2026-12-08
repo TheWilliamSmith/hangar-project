@@ -33,18 +33,42 @@ export function createHistoryReader(now: () => number = Date.now): HistoryReader
   }
 }
 
+interface CachedHistory {
+  at: number
+  history: Promise<RepositoryHistory | null>
+  revalidating: boolean
+}
+
 export function createCachedHistoryReader(reader: HistoryReader, ttlMs: number, now: () => number = Date.now): CachedHistoryReader {
-  const entries = new Map<string, { at: number, history: Promise<RepositoryHistory | null> }>()
+  const entries = new Map<string, CachedHistory>()
+
+  function load(path: string): Promise<RepositoryHistory | null> {
+    const history = reader.read(path).catch(() => null)
+    entries.set(path, { at: now(), history, revalidating: false })
+    return history
+  }
+
+  function revalidate(path: string, entry: CachedHistory): void {
+    entry.revalidating = true
+    const at = now()
+    void reader.read(path).catch(() => null).then((history) => {
+      if (entries.get(path) !== entry) {
+        return
+      }
+      entries.set(path, { at, history: Promise.resolve(history), revalidating: false })
+    })
+  }
 
   return {
     read(path: string) {
       const cached = entries.get(path)
-      if (cached && now() - cached.at < ttlMs) {
-        return cached.history
+      if (!cached) {
+        return load(path)
       }
-      const history = reader.read(path).catch(() => null)
-      entries.set(path, { at: now(), history })
-      return history
+      if (now() - cached.at >= ttlMs && !cached.revalidating) {
+        revalidate(path, cached)
+      }
+      return cached.history
     },
     clear() {
       entries.clear()
