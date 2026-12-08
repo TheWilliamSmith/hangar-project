@@ -2,6 +2,8 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-01',
   devtools: { enabled: false },
   css: ['~/assets/css/main.css'],
+  components: { dirs: [] },
+  imports: { scan: false },
   app: {
     pageTransition: { name: 'page', mode: 'out-in' },
     head: {

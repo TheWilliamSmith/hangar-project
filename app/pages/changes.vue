@@ -2,13 +2,19 @@
 import { CircleCheck, RefreshCw } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import type { Project } from '../../shared/types/project'
-import PageHeader from '../components/PageHeader.vue'
-import ProjectChangesCard from '../components/ProjectChangesCard.vue'
-import SkeletonChangeCards from '../components/SkeletonChangeCards.vue'
-import StatCard from '../components/StatCard.vue'
-import ToggleSwitch from '../components/ToggleSwitch.vue'
-import { changesSummary, changesView } from '../utils/changes'
-import { errorMessage } from '../utils/projects'
+import StatCard from '../components/charts/StatCard.vue'
+import PageHeader from '../components/layout/PageHeader.vue'
+import SkeletonChangeCards from '../components/skeletons/SkeletonChangeCards.vue'
+import ToggleSwitch from '../components/ui/ToggleSwitch.vue'
+import ProjectChangesCard from '../components/workspace/changes/ProjectChangesCard.vue'
+import { useInsights } from '../composables/project/useInsights'
+import { useLauncher } from '../composables/project/useLauncher'
+import { useProjects } from '../composables/project/useProjects'
+import { useSettings } from '../composables/settings/useSettings'
+import { useChanges } from '../composables/workspace/useChanges'
+import { errorMessage } from '../utils/ui/errors'
+import { isPending } from '../utils/ui/fetch'
+import { changesSummary, changesView } from '../utils/workspace/changes'
 
 useHead({ title: 'Changes · Hangar' })
 
@@ -24,7 +30,7 @@ const toggleError = ref<string | null>(null)
 
 const view = computed(() => changesView(projects.value, changes.value, showHidden.value))
 const summary = computed(() => changesSummary(view.value.entries))
-const loading = computed(() => status.value === 'pending' || status.value === 'idle')
+const loading = computed(() => isPending(status.value))
 
 async function reload(): Promise<void> {
   now.value = new Date()

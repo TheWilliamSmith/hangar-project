@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { accentStyle } from './utils/accent'
-import { themeColorMeta } from './utils/theme'
+import { useAccent } from './composables/settings/useAccent'
+import { useTheme } from './composables/settings/useTheme'
+import { accentStyle } from './utils/settings/accent'
+import { themeColorMeta } from './utils/settings/theme'
 
 const theme = useTheme()
 const accent = useAccent()

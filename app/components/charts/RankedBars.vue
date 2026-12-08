@@ -1,13 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-
-export interface RankedRow {
-  key: string
-  label: string
-  value: number
-  display: string
-  title?: string
-}
+import type { RankedRow } from '../../types/charts/chart-data'
 
 const props = withDefaults(defineProps<{
   rows: RankedRow[]

@@ -1,7 +1,7 @@
-import type { Settings } from '../../shared/types/settings'
 import type { CreateProjectInput, UpdateProjectInput } from '../../shared/schemas/project'
 import type { OpenResult, OpenTarget } from '../../shared/types/launch'
 import type { Project, ProjectNode } from '../../shared/types/project'
+import type { Settings } from '../../shared/types/settings'
 
 export interface ProjectRecord {
   id: string

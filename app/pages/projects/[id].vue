@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { ArrowLeft, Pencil, Pin, PinOff, SearchX, Trash2 } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
-import PageHeader from '../../components/PageHeader.vue'
-import ProjectDetailsView from '../../components/ProjectDetailsView.vue'
-import ProjectDialogs from '../../components/ProjectDialogs.vue'
-import { ancestorsOf, findProject } from '../../utils/projects'
+import PageHeader from '../../components/layout/PageHeader.vue'
+import ProjectDetailsView from '../../components/project/details/ProjectDetailsView.vue'
+import ProjectDialogs from '../../components/project/dialogs/ProjectDialogs.vue'
+import { useLauncher } from '../../composables/project/useLauncher'
+import { useProjectDetails } from '../../composables/project/useProjectDetails'
+import { useProjectEditor } from '../../composables/project/useProjectEditor'
+import { useProjects } from '../../composables/project/useProjects'
+import { ancestorsOf, findProject } from '../../utils/project/projects'
 
 const route = useRoute()
 const id = computed(() => String(route.params.id ?? ''))

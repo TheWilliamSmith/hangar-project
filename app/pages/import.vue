@@ -2,11 +2,13 @@
 import { CircleCheck, CircleDashed, FolderSearch, List, RefreshCw } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import type { ImportResult, ScanNode } from '../../shared/types/scan'
-import PageHeader from '../components/PageHeader.vue'
-import ScanTree from '../components/ScanTree.vue'
-import SegmentedControl from '../components/SegmentedControl.vue'
-import { errorMessage } from '../utils/projects'
-import { defaultSelection, filterScanTree, selectedItems, summarizeScan, toggleSelection, type ScanFilter } from '../utils/scan'
+import PageHeader from '../components/layout/PageHeader.vue'
+import SegmentedControl from '../components/ui/SegmentedControl.vue'
+import ScanTree from '../components/workspace/scan/ScanTree.vue'
+import { useScan } from '../composables/workspace/useScan'
+import { errorMessage } from '../utils/ui/errors'
+import { isPending } from '../utils/ui/fetch'
+import { defaultSelection, filterScanTree, selectedItems, summarizeScan, toggleSelection, type ScanFilter } from '../utils/workspace/scan'
 
 useHead({ title: 'Import · Hangar' })
 
@@ -20,7 +22,7 @@ const importError = ref<string | null>(null)
 const nodes = computed(() => scan.value?.nodes ?? [])
 const summary = computed(() => summarizeScan(nodes.value))
 const items = computed(() => selectedItems(nodes.value, selection.value))
-const scanning = computed(() => status.value === 'pending' || status.value === 'idle')
+const scanning = computed(() => isPending(status.value))
 
 const filter = ref<ScanFilter>('pending')
 const filterOptions = computed(() => [

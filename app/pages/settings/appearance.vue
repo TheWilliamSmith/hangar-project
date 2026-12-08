@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import AccentPicker from '../../components/AccentPicker.vue'
-import SettingsSection from '../../components/SettingsSection.vue'
-import ThemePicker from '../../components/ThemePicker.vue'
+import AccentPicker from '../../components/settings/AccentPicker.vue'
+import SettingsSection from '../../components/settings/SettingsSection.vue'
+import ThemePicker from '../../components/settings/ThemePicker.vue'
 
 useHead({ title: 'Appearance · Settings · Hangar' })
 </script>

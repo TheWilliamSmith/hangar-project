@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from 'vue'
-import CommandPalette from '../components/CommandPalette.vue'
-import LaunchToast from '../components/LaunchToast.vue'
+import AppSidebar from '../components/layout/AppSidebar.vue'
+import CommandPalette from '../components/layout/CommandPalette.vue'
+import LaunchToast from '../components/layout/LaunchToast.vue'
+import { useCommandPalette } from '../composables/layout/useCommandPalette'
+import { useSidebar } from '../composables/layout/useSidebar'
+import { useLauncher } from '../composables/project/useLauncher'
+import { useProjects } from '../composables/project/useProjects'
 
 const { projects } = useProjects()
 const { open } = useLauncher()

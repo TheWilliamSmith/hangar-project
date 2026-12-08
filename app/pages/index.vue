@@ -1,23 +1,29 @@
 <script setup lang="ts">
 import { FolderPlus, LayoutGrid, Plus, Rows3, Search } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
-import type { Shortcut } from '../../shared/types/settings'
 import type { Project } from '../../shared/types/project'
-import PageHeader from '../components/PageHeader.vue'
-import ProjectCardView from '../components/ProjectCardView.vue'
-import ProjectDialogs from '../components/ProjectDialogs.vue'
-import ProjectTable from '../components/ProjectTable.vue'
-import SegmentedControl from '../components/SegmentedControl.vue'
-import SkeletonProjects from '../components/SkeletonProjects.vue'
-import StatCard from '../components/StatCard.vue'
-import TreeControls from '../components/TreeControls.vue'
-import type { ProjectAction } from '../utils/project-menu'
-import { healthSummary } from '../utils/health'
-import { isShortcut } from '../utils/shortcuts'
-import { stackLabels } from '../utils/stacks'
-import { computeProjectStats, filterProjectTree, groupIds } from '../utils/projects'
-
-type ProjectView = 'table' | 'cards'
+import type { Shortcut } from '../../shared/types/settings'
+import StatCard from '../components/charts/StatCard.vue'
+import PageHeader from '../components/layout/PageHeader.vue'
+import ProjectDialogs from '../components/project/dialogs/ProjectDialogs.vue'
+import ProjectCardView from '../components/project/list/ProjectCardView.vue'
+import ProjectTable from '../components/project/list/ProjectTable.vue'
+import SkeletonProjects from '../components/skeletons/SkeletonProjects.vue'
+import SegmentedControl from '../components/ui/SegmentedControl.vue'
+import TreeControls from '../components/ui/TreeControls.vue'
+import { useCollapsedGroups } from '../composables/project/useCollapsedGroups'
+import { useHealth } from '../composables/project/useHealth'
+import { useInsights } from '../composables/project/useInsights'
+import { useLauncher } from '../composables/project/useLauncher'
+import { useProjectEditor } from '../composables/project/useProjectEditor'
+import { useProjects } from '../composables/project/useProjects'
+import { useCookieChoice } from '../composables/ui/useCookieChoice'
+import type { ProjectAction } from '../types/project/menu'
+import { healthSummary } from '../utils/project/health'
+import { computeProjectStats, filterProjectTree, groupIds, PROJECT_VIEWS } from '../utils/project/projects'
+import { isShortcut } from '../utils/project/shortcuts'
+import { stackLabels } from '../utils/project/stacks'
+import { isPending } from '../utils/ui/fetch'
 
 useHead({ title: 'Projects · Hangar' })
 
@@ -28,7 +34,7 @@ const now = ref(new Date())
 const stats = computed(() => computeProjectStats(projects.value, now.value))
 const healthState = computed(() => healthSummary(health.value))
 
-const view = useCookie<ProjectView>('hangar-view', { default: () => 'table', sameSite: 'lax' })
+const view = useCookieChoice('hangar-view', PROJECT_VIEWS, 'table')
 const viewOptions = [
   { value: 'table' as const, label: 'Table', icon: Rows3 },
   { value: 'cards' as const, label: 'Cards', icon: LayoutGrid },
@@ -144,7 +150,7 @@ function onAction(action: ProjectAction, project: Project): void {
           />
         </template>
 
-        <SkeletonProjects v-else-if="status === 'pending' || status === 'idle'" :variant="view" />
+        <SkeletonProjects v-else-if="isPending(status)" :variant="view" />
 
         <div v-else class="empty pop">
           <span class="empty-icon"><FolderPlus :size="22" /></span>

@@ -1,5 +1,5 @@
 import { createDatabaseProbe } from '../database/probe'
-import { createHealthChecker } from '../services/health'
+import { createHealthChecker } from '../services/health/health'
 
 export default defineEventHandler(async (event) => {
   const { projectsRoot } = useRuntimeConfig(event)

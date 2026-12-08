@@ -2,15 +2,20 @@
 import { CirclePause, CirclePlay, Container, RefreshCw, Square } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import type { RuntimeContainer, RuntimeGroup } from '../../shared/types/runtime'
-import ConfirmDialog from '../components/ConfirmDialog.vue'
-import PageHeader from '../components/PageHeader.vue'
-import RuntimeGroupCard from '../components/RuntimeGroupCard.vue'
-import SegmentedControl from '../components/SegmentedControl.vue'
-import SkeletonChangeCards from '../components/SkeletonChangeCards.vue'
-import StatCard from '../components/StatCard.vue'
-import { errorMessage, formatRelativeTime } from '../utils/projects'
-import { groupsOf, runtimeSummary, type RuntimeView } from '../utils/runtime'
-import { projectNames } from '../utils/stats'
+import StatCard from '../components/charts/StatCard.vue'
+import PageHeader from '../components/layout/PageHeader.vue'
+import SkeletonChangeCards from '../components/skeletons/SkeletonChangeCards.vue'
+import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
+import SegmentedControl from '../components/ui/SegmentedControl.vue'
+import RuntimeGroupCard from '../components/workspace/runtime/RuntimeGroupCard.vue'
+import { useLauncher } from '../composables/project/useLauncher'
+import { useProjects } from '../composables/project/useProjects'
+import { useCookieChoice } from '../composables/ui/useCookieChoice'
+import { useRuntime } from '../composables/workspace/useRuntime'
+import { errorMessage } from '../utils/ui/errors'
+import { formatRelativeTime } from '../utils/ui/format'
+import { groupsOf, RUNTIME_VIEWS, runtimeSummary } from '../utils/workspace/runtime'
+import { projectNames } from '../utils/workspace/stats'
 
 useHead({ title: 'Running · Hangar' })
 
@@ -21,13 +26,7 @@ const { relaunch, stop, error: launchError } = useLauncher()
 const confirmingStopAll = ref(false)
 const stopping = ref(false)
 
-const viewCookie = useCookie<string>('hangar-running-view', { default: () => 'running', sameSite: 'lax' })
-const view = computed<RuntimeView>({
-  get: () => (viewCookie.value === 'stopped' ? 'stopped' : 'running'),
-  set: (value) => {
-    viewCookie.value = value
-  },
-})
+const view = useCookieChoice('hangar-running-view', RUNTIME_VIEWS, 'running')
 
 const groups = computed(() => overview.value?.groups ?? [])
 const summary = computed(() => runtimeSummary(groups.value))

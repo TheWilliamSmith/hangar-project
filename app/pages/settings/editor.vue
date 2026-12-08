@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import SettingsSection from '../../components/SettingsSection.vue'
-import VscodeWindowPicker from '../../components/VscodeWindowPicker.vue'
+import SettingsSection from '../../components/settings/SettingsSection.vue'
+import VscodeWindowPicker from '../../components/settings/VscodeWindowPicker.vue'
 
 useHead({ title: 'Editor · Settings · Hangar' })
 </script>

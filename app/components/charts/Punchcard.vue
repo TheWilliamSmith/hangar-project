@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { WEEKDAYS } from '../../utils/stats'
+import { WEEKDAYS } from '../../utils/workspace/stats'
 
 const props = defineProps<{
   values: number[]

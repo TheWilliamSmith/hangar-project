@@ -1,16 +1,8 @@
 <script setup lang="ts">
 import { Table2 } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue'
-import { areaPath, labelIndexes, nearestIndex, niceMax, smoothPath, tickValues, toPoints } from '../../utils/chart'
-
-export interface ChartSeries {
-  key: string
-  label: string
-  color: string
-  values: number[]
-  area?: boolean
-  dashed?: boolean
-}
+import type { ChartSeries } from '../../types/charts/chart-data'
+import { areaPath, labelIndexes, nearestIndex, niceMax, smoothPath, tickValues, toPoints } from '../../utils/charts/geometry'
 
 const props = defineProps<{
   labels: string[]

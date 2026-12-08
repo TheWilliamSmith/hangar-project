@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import PageHeader from '../components/PageHeader.vue'
-import { SETTINGS_TABS } from '../utils/settings-tabs'
+import PageHeader from '../components/layout/PageHeader.vue'
+import { SETTINGS_TABS } from '../utils/settings/tabs'
 </script>
 
 <template>

@@ -1,14 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-
-export interface Segment {
-  key: string
-  label: string
-  value: number
-  color: string
-  ink: string
-  hint?: string
-}
+import type { Segment } from '../../types/charts/chart-data'
 
 const props = defineProps<{
   segments: Segment[]

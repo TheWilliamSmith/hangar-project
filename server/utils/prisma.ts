@@ -1,5 +1,5 @@
-import type { PrismaClient } from '../generated/prisma/client'
 import { createPrismaClient } from '../database/client'
+import type { PrismaClient } from '../generated/prisma/client'
 
 let client: PrismaClient | undefined
 

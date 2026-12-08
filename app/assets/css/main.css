@@ -444,6 +444,11 @@ select {
   white-space: nowrap;
 }
 
+.muted {
+  color: var(--color-text-subtle);
+  font-size: 13.5px;
+}
+
 .chip-dot {
   width: 6px;
   height: 6px;

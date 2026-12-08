@@ -1,4 +1,4 @@
-import { isCrossSiteWrite } from '../services/request-origin'
+import { isCrossSiteWrite } from '../services/security/request-origin'
 
 export default defineEventHandler((event) => {
   const headers = getRequestHeaders(event)

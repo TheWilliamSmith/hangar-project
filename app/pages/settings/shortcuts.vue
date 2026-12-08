@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import SettingsSection from '../../components/SettingsSection.vue'
-import ShortcutMatrix from '../../components/ShortcutMatrix.vue'
+import SettingsSection from '../../components/settings/SettingsSection.vue'
+import ShortcutMatrix from '../../components/settings/ShortcutMatrix.vue'
 
 useHead({ title: 'Shortcuts · Settings · Hangar' })
 </script>

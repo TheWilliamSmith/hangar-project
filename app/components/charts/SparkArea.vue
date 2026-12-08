@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-import { areaPath, smoothPath, toPoints } from '../../utils/chart'
+import { areaPath, smoothPath, toPoints } from '../../utils/charts/geometry'
 
 const props = defineProps<{
   values: number[]
