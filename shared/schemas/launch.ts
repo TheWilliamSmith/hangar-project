@@ -1,5 +1,5 @@
-import { z } from 'zod'
 import { OPEN_TARGETS } from '../types/launch'
+import { z } from './zod'
 
 export const openProjectSchema = z.object({
   target: z.enum(OPEN_TARGETS),

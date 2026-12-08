@@ -1,5 +1,5 @@
-import { z } from 'zod'
 import { SHORTCUTS, VSCODE_WINDOWS } from '../types/settings'
+import { z } from './zod'
 
 const shortcutList = z
   .array(z.enum(SHORTCUTS))

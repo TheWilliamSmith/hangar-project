@@ -1,10 +1,10 @@
-import { z } from 'zod'
 import { CONFIG_APP, CONFIG_VERSION, MAX_CONFIG_PROJECTS } from '../types/config'
 import { projectLinksSchema } from './links'
 import { projectNotesSchema } from './notes'
 import { projectFields } from './project'
 import { runCommandsSchema } from './run'
 import { updateSettingsSchema } from './settings'
+import { z } from './zod'
 
 const NOT_A_CONFIG = 'This file is not a Hangar config export'
 

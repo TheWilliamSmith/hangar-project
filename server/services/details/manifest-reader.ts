@@ -1,6 +1,6 @@
 import { join } from 'node:path'
-import { z } from 'zod'
 import { isWebUrl } from '../../../shared/schemas/links'
+import { z } from '../../../shared/schemas/zod'
 import type { PackageManifest, PackageScript } from '../../../shared/types/details'
 import type { ManifestReader } from '../../types/details'
 import { readRegularFile } from '../filesystem/safe-files'

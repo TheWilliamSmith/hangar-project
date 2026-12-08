@@ -1,7 +1,7 @@
-import { z } from 'zod'
 import { projectLinksSchema } from './links'
 import { projectNotesSchema } from './notes'
 import { runCommandsSchema } from './run'
+import { z } from './zod'
 
 export const tagSchema = z
   .string()

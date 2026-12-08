@@ -1,5 +1,5 @@
-import { z } from 'zod'
 import { createProjectSchema } from './project'
+import { z } from './zod'
 
 export const importProjectsSchema = z.object({
   items: z

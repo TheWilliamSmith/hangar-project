@@ -1,5 +1,5 @@
-import { z } from 'zod'
 import { MAX_RUN_COMMANDS, RUN_COMMAND_MAX_LENGTH } from '../types/run'
+import { z } from './zod'
 
 const HIDDEN_CHARACTERS = /[\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]/u
 

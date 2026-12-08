@@ -1,5 +1,5 @@
-import { z } from 'zod'
 import { STATS_RANGES } from '../types/stats'
+import { z } from './zod'
 
 const MAX_OFFSET_MINUTES = 840
 

@@ -1,6 +1,6 @@
-import { z } from 'zod'
 import { MAX_NOTES_LENGTH } from '../types/notes'
 import { normalizeNotes } from '../utils/notes'
+import { z } from './zod'
 
 const FORBIDDEN_CHARACTERS = /[^\P{Cc}\n\t]|\p{Bidi_Control}/u
 

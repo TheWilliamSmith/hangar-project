@@ -1,5 +1,5 @@
 import { basename } from 'node:path'
-import { z } from 'zod'
+import { z } from '../../../shared/schemas/zod'
 import { CONTAINER_STATES, type ContainerHealth, type RuntimeContainer, type RuntimeGroup, type RuntimePort } from '../../../shared/types/runtime'
 import { isActiveContainer } from '../../../shared/utils/runtime'
 import { isInside } from '../security/path-validator'

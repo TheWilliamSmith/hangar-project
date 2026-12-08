@@ -1,5 +1,5 @@
-import { z } from 'zod'
 import { LINK_ICONS, MAX_LINKS } from '../types/links'
+import { z } from './zod'
 
 const WEB_PROTOCOLS = new Set(['http:', 'https:'])
 
